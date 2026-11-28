@@ -240,6 +240,10 @@
 
       <!-- أزرار الإجراءات السريعة في الهيدر -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="openGlobalSearchModal()" title="بحث شامل في كل العمليات والعملاء (Ctrl + K)" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-emerald-500/15 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition active:scale-95">
+          <span>🔍</span>
+          <span class="hidden sm:inline">بحث شامل</span>
+        </button>
         <button type="button" onclick="openDailyClosingModal()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition active:scale-95">
           <span>📊</span>
           <span>تقفيل اليومية</span>
@@ -652,7 +656,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">سجل العمليات التفصيلي</h2>
           <div class="flex flex-wrap gap-2">
-            <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="بحث بالاسم، الرقم، أو ملاحظة..." class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none min-w-[190px]" />
+            <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="بحث بالاسم، الرقم، المبلغ، التاريخ، أو الوقت..." class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none min-w-[190px]" />
             <select id="historyChannelFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">كل الحسابات والمحافظ</option>
             </select>
@@ -1020,6 +1024,119 @@
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal('confirmModal')" class="flex-1 min-h-[44px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
         <button type="button" id="confirmModalOkBtn" class="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. نافذة البحث الشامل السريع (#globalSearchModal) ==================== -->
+  <div id="globalSearchModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 mt-4 sm:mt-10 text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔍</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black">البحث الشامل في دفتر الكاش</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">ابحث بالاسم، رقم الموبايل، المبلغ، التاريخ، الوقت، اسم المحفظة، أو الملاحظات</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('globalSearchModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="relative">
+          <input type="text" id="globalSearchInput" oninput="runGlobalSearch()" placeholder="اكتب اسم العميل، 010...، مبلغ مثل 1500، تاريخ 2026-11-28 أو 28/11، أو الساعة..." class="w-full min-h-[50px] pr-4 pl-10 py-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border-2 border-emerald-500/50 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white" />
+          <button type="button" onclick="document.getElementById('globalSearchInput').value=''; runGlobalSearch(); document.getElementById('globalSearchInput').focus();" title="مسح البحث" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-rose-500 font-bold">مسح</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="date" id="globalSearchDateFilter" onchange="runGlobalSearch()" dir="ltr" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold num-inline" />
+          <select id="globalSearchChannelFilter" onchange="runGlobalSearch()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
+            <option value="all">كل المحافظ والحسابات</option>
+          </select>
+          <button type="button" onclick="resetGlobalSearchFilters()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold text-slate-600 dark:text-slate-300">إعادة ضبط</button>
+          <span id="globalSearchCountBadge" class="mr-auto px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold num-inline">0 نتيجة</span>
+        </div>
+      </div>
+
+      <div id="globalSearchResultsList" class="max-h-[60vh] overflow-y-auto space-y-2.5 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 13. نافذة تعديل عملية مسجلة (#editTransactionModal) ==================== -->
+  <div id="editTransactionModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">✏️</span>
+          <h3 class="text-base sm:text-lg font-black">تعديل بيانات العملية</h3>
+        </div>
+        <button type="button" onclick="closeModal('editTransactionModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-800 dark:text-sky-200 leading-relaxed">
+        سيتم عكس أثر العملية القديمة وإعادة احتساب رصيد المحفظة/الحساب والدرج النقدي والربح تلقائياً فور الحفظ.
+      </div>
+
+      <input type="hidden" id="editTxId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="editTxChannel" class="block text-xs font-extrabold mb-1">الحساب / المحفظة / الماكينة</label>
+          <select id="editTxChannel" onchange="recalcEditTxProfit()" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold"></select>
+        </div>
+        <div>
+          <label for="editTxType" class="block text-xs font-extrabold mb-1">نوع العملية</label>
+          <select id="editTxType" onchange="recalcEditTxProfit()" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
+            <option value="out">دفع خدمة / تحويل للعميل (-)</option>
+            <option value="in">استلام على الحساب / سحب (+)</option>
+            <option value="topup">تغذية رصيد (+)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="editTxCustomerPaid" class="block text-xs font-extrabold mb-1">المأخوذ من العميل / المستلم (ج.م)</label>
+          <input type="number" id="editTxCustomerPaid" inputmode="decimal" step="any" oninput="recalcEditTxProfit()" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-base font-black num-inline" />
+        </div>
+        <div>
+          <label for="editTxMyPaid" class="block text-xs font-extrabold mb-1">المدفوع للخدمة / المُسلّم كاش (ج.م)</label>
+          <input type="number" id="editTxMyPaid" inputmode="decimal" step="any" oninput="recalcEditTxProfit()" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-base font-black num-inline text-rose-600 dark:text-rose-400" />
+        </div>
+
+        <div class="sm:col-span-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs">
+          <span class="font-bold text-emerald-800 dark:text-emerald-300">صافي ربح العملية بعد التعديل:</span>
+          <strong id="editTxProfitPreview" class="text-sm font-black num-inline text-emerald-600 dark:text-emerald-400">0.00 ج.م</strong>
+        </div>
+
+        <div>
+          <label for="editTxCustomerName" class="block text-xs font-extrabold mb-1">اسم العميل</label>
+          <input type="text" id="editTxCustomerName" list="customersDatalist" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label for="editTxCustomerPhone" class="block text-xs font-extrabold mb-1">رقم الهاتف / الحساب</label>
+          <input type="text" id="editTxCustomerPhone" inputmode="tel" dir="ltr" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm num-inline text-right" />
+        </div>
+
+        <div>
+          <label for="editTxSettlement" class="block text-xs font-extrabold mb-1">حالة السداد</label>
+          <select id="editTxSettlement" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
+            <option value="cash">💵 نقدي (خالص بالدرج فوراً)</option>
+            <option value="due_from_customer">⏳ آجل على العميل (لنا عنده)</option>
+            <option value="due_to_customer">📌 آجل للعميل (علينا له)</option>
+          </select>
+        </div>
+        <div>
+          <label for="editTxDate" class="block text-xs font-extrabold mb-1">تاريخ ووقت العملية</label>
+          <input type="datetime-local" id="editTxDate" dir="ltr" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs num-inline" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="editTxNote" class="block text-xs font-extrabold mb-1">ملاحظات إضافية</label>
+          <input type="text" id="editTxNote" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('editTransactionModal')" class="flex-1 min-h-[46px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="saveEditedTransaction()" class="flex-1 min-h-[46px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ حفظ التعديلات وتحديث الأرصدة</button>
       </div>
     </div>
   </div>
@@ -1602,6 +1719,10 @@
       if (chg && !chg.classList.contains('hidden') && e.key === 'Enter') {
         e.preventDefault();
         submitChangePin();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearchModal();
       }
     });
 
@@ -2885,6 +3006,7 @@
               </div>
               <div class="text-[10px] num-inline text-emerald-600 dark:text-emerald-400 font-extrabold">ربح: ${netProfit >= 0 ? '+' : ''}${formatMoney(netProfit)}</div>
             </div>
+            ${(tx.settlement !== 'debt_settled_in' && tx.settlement !== 'debt_settled_out') ? `<button type="button" onclick="openEditTransactionModal('${tx.id}')" title="تعديل العملية" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-sky-500/15 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-sky-500 flex items-center justify-center text-xs transition">✏️</button>` : ''}
             <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" title="حذف" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-rose-500/15 border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 flex items-center justify-center transition">✕</button>
           </div>
         </div>
@@ -2913,9 +3035,8 @@
         const d = tx.date || tx.createdAt;
         if (pF === 'today' && !isSameDay(d, now)) return false;
         if (pF === 'month' && !isSameMonth(d, now)) return false;
-        if (q) {
-          const hay = `${tx.customerName || ''} ${tx.customerPhone || ''} ${tx.note || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (q && !matchesTransactionSearch(tx, q)) {
+          return false;
         }
         return true;
       });
@@ -2923,6 +3044,229 @@
       container.innerHTML = filtered.length
         ? filtered.map(buildTxCardHtml).join('')
         : '<div class="p-8 text-center text-xs text-slate-400">لا توجد عمليات مطابقة للبحث.</div>';
+    }
+
+    function buildTransactionSearchHaystack(tx) {
+      const ch = getChannelById(tx.channel);
+      const dtObj = new Date(tx.date || tx.createdAt || Date.now());
+      const isoDate = toDateKey(dtObj); // YYYY-MM-DD
+      const d = String(dtObj.getDate()).padStart(2, '0');
+      const m = String(dtObj.getMonth() + 1).padStart(2, '0');
+      const y = dtObj.getFullYear();
+      const slashDate1 = `${d}/${m}/${y}`;
+      const slashDate2 = `${Number(d)}/${Number(m)}/${y}`;
+      const arDate = dtObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+      const time24 = `${String(dtObj.getHours()).padStart(2, '0')}:${String(dtObj.getMinutes()).padStart(2, '0')}`;
+      const timeAr = dtObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+      const amt = Number(tx.amount) || 0;
+      const profit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+
+      return [
+        tx.customerName || '',
+        tx.customerPhone || '',
+        tx.note || '',
+        ch?.name || '',
+        ch?.phone || '',
+        isoDate,
+        slashDate1,
+        slashDate2,
+        arDate,
+        time24,
+        timeAr,
+        String(amt),
+        String(custPaid),
+        String(myPaid),
+        String(profit),
+        formatMoney(amt),
+        formatMoney(custPaid),
+        formatMoney(myPaid)
+      ].join(' ').toLowerCase();
+    }
+
+    function matchesTransactionSearch(tx, query) {
+      const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return true;
+      const hay = buildTransactionSearchHaystack(tx);
+      return tokens.every(tok => hay.includes(tok));
+    }
+
+    /* ==================== البحث الشامل السريع ==================== */
+    function openGlobalSearchModal() {
+      const sel = document.getElementById('globalSearchChannelFilter');
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">كل المحافظ والحسابات</option>` +
+        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      sel.value = prev;
+
+      document.getElementById('globalSearchModal').classList.remove('hidden');
+      runGlobalSearch();
+      setTimeout(() => document.getElementById('globalSearchInput').focus(), 80);
+    }
+
+    function resetGlobalSearchFilters() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchDateFilter').value = '';
+      document.getElementById('globalSearchChannelFilter').value = 'all';
+      runGlobalSearch();
+    }
+
+    function runGlobalSearch() {
+      const q = (document.getElementById('globalSearchInput').value || '').trim();
+      const dateF = document.getElementById('globalSearchDateFilter').value;
+      const chF = document.getElementById('globalSearchChannelFilter').value;
+
+      const results = appData.transactions.filter(tx => {
+        if (chF !== 'all' && tx.channel !== chF) return false;
+        if (dateF && toDateKey(tx.date || tx.createdAt) !== dateF) return false;
+        if (q && !matchesTransactionSearch(tx, q)) return false;
+        return true;
+      });
+
+      document.getElementById('globalSearchCountBadge').textContent = `${results.length} نتيجة`;
+      const box = document.getElementById('globalSearchResultsList');
+
+      if (!results.length) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">لا توجد عمليات مطابقة لكلمات البحث أو التاريخ المحدد.</div>`;
+        return;
+      }
+
+      const displaySlice = results.slice(0, 60);
+      box.innerHTML = displaySlice.map(buildTxCardHtml).join('') +
+        (results.length > 60 ? `<div class="p-2 text-center text-[11px] text-slate-400">يتم عرض أول 60 نتيجة من إجمالي ${results.length} نتيجة — خصص البحث لعرض أدق.</div>` : '');
+    }
+
+    /* ==================== تعديل العمليات المسجلة مع عكس وتحديث الأرصدة ==================== */
+    function openEditTransactionModal(txId) {
+      const tx = appData.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') {
+        showToast('عمليات تسوية الآجل لا يمكن تعديلها مباشرة؛ يمكنك حذفها وإعادة تسجيلها.', 'info');
+        return;
+      }
+
+      const chSel = document.getElementById('editTxChannel');
+      chSel.innerHTML = appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+      document.getElementById('editTxId').value = tx.id;
+      chSel.value = appData.channels.some(c => c.id === tx.channel) ? tx.channel : (appData.channels[0]?.id || '');
+      document.getElementById('editTxType').value = tx.type || 'out';
+
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+      document.getElementById('editTxCustomerPaid').value = custPaid;
+      document.getElementById('editTxMyPaid').value = myPaid;
+
+      document.getElementById('editTxCustomerName').value = tx.customerName || '';
+      document.getElementById('editTxCustomerPhone').value = tx.customerPhone || '';
+      document.getElementById('editTxSettlement').value = ['cash', 'due_from_customer', 'due_to_customer'].includes(tx.settlement) ? tx.settlement : 'cash';
+      document.getElementById('editTxNote').value = tx.note || '';
+
+      const dt = new Date(tx.date || tx.createdAt || Date.now());
+      dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
+      document.getElementById('editTxDate').value = dt.toISOString().slice(0, 16);
+
+      recalcEditTxProfit();
+      document.getElementById('editTransactionModal').classList.remove('hidden');
+    }
+
+    function recalcEditTxProfit() {
+      const type = document.getElementById('editTxType').value;
+      const custPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
+      const myPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
+      const profit = type === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
+
+      const el = document.getElementById('editTxProfitPreview');
+      el.textContent = `${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`;
+      el.className = `text-sm font-black num-inline ${profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+    }
+
+    function saveEditedTransaction() {
+      const txId = document.getElementById('editTxId').value;
+      const idx = appData.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+
+      const oldTx = appData.transactions[idx];
+      const newChannelId = document.getElementById('editTxChannel').value;
+      const newType = document.getElementById('editTxType').value;
+      const newCustPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
+      const newMyPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
+      const newSettlement = document.getElementById('editTxSettlement').value;
+      const newCustomerName = document.getElementById('editTxCustomerName').value.trim() || 'عميل نقدي';
+      const newCustomerPhone = document.getElementById('editTxCustomerPhone').value.trim();
+      const newNote = document.getElementById('editTxNote').value.trim();
+      const newDateVal = document.getElementById('editTxDate').value;
+
+      if (newCustPaid <= 0 && newMyPaid <= 0) {
+        showToast('يرجى إدخال مبلغ صحيح للعملية.', 'error');
+        return;
+      }
+
+      // 1. عكس التأثير المالي للعملية القديمة على المحفظة والدرج
+      const oldCh = appData.channels.find(c => c.id === oldTx.channel);
+      const oldAmt = Number(oldTx.amount) || 0;
+      const oldCustPaid = oldTx.customerPaid !== undefined ? Number(oldTx.customerPaid) : oldAmt;
+      const oldMyPaid = oldTx.myPaid !== undefined ? Number(oldTx.myPaid) : oldAmt;
+
+      if (oldCh) {
+        if (oldTx.type === 'in' || oldTx.type === 'topup') {
+          oldCh.balance = Math.round(((Number(oldCh.balance) || 0) - oldCustPaid) * 100) / 100;
+        } else if (oldTx.type === 'out') {
+          oldCh.balance = Math.round(((Number(oldCh.balance) || 0) + oldMyPaid) * 100) / 100;
+        }
+      }
+      if (oldTx.settlement === 'cash') {
+        if (oldTx.type === 'out') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - oldCustPaid) * 100) / 100;
+        } else if (oldTx.type === 'in') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + oldMyPaid) * 100) / 100;
+        }
+      }
+
+      // 2. تطبيق التأثير المالي للقيم الجديدة على المحفظة والدرج
+      const newCh = getChannelById(newChannelId);
+      if (newCh) {
+        if (newType === 'out') {
+          newCh.balance = Math.round(((Number(newCh.balance) || 0) - newMyPaid) * 100) / 100;
+        } else if (newType === 'in' || newType === 'topup') {
+          newCh.balance = Math.round(((Number(newCh.balance) || 0) + newCustPaid) * 100) / 100;
+        }
+      }
+      if (newSettlement === 'cash') {
+        if (newType === 'out') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + newCustPaid) * 100) / 100;
+        } else if (newType === 'in') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - newMyPaid) * 100) / 100;
+        }
+      }
+
+      const newProfit = newType === 'topup' ? 0 : Math.round((newCustPaid - newMyPaid) * 100) / 100;
+      const newTxAmount = newType === 'out' ? newMyPaid : newCustPaid;
+
+      appData.transactions[idx] = {
+        ...oldTx,
+        channel: newCh ? newCh.id : newChannelId,
+        type: newType,
+        amount: newTxAmount,
+        customerPaid: newCustPaid,
+        myPaid: newMyPaid,
+        fee: newProfit,
+        networkFee: 0,
+        settlement: newSettlement,
+        customerName: newCustomerName,
+        customerPhone: newCustomerPhone,
+        note: newNote,
+        date: newDateVal ? new Date(newDateVal).toISOString() : oldTx.date
+      };
+
+      persistDataAndSync();
+      closeModal('editTransactionModal');
+      renderAll();
+      if (!document.getElementById('globalSearchModal').classList.contains('hidden')) {
+        runGlobalSearch();
+      }
+      showToast('تم حفظ التعديلات وإعادة حساب الأرصدة بنجاح ✓', 'success');
     }
 
     function confirmDeleteTransaction(txId) {
