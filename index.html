@@ -278,7 +278,7 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 space-y-5 select-text">
 
     <!-- (أ) شريط الملخص العلوي الشامل -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2.5 sm:gap-3">
+    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3">
       <!-- 1. الفلوس اللي معايا نقداً (رصيد الدرج) -->
       <div onclick="openDrawerEditModal()" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
@@ -339,8 +339,18 @@
         <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">تحويلات تجار + آجل عملاء</div>
       </div>
 
-      <!-- 7. صافي ربح اليوم -->
-      <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-500/15 via-white to-white dark:from-emerald-950/60 dark:via-[#111827] dark:to-[#111827] border border-emerald-500/30 rounded-2xl p-3.5 shadow-sm">
+      <!-- 7. مصاريف البيت (تُخصم تلقائياً من الدرج) -->
+      <div onclick="openHomeExpenseModal()" class="cursor-pointer bg-gradient-to-br from-orange-500/10 via-white to-white dark:from-orange-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-orange-500/50 border border-orange-500/30 rounded-2xl p-3.5 shadow-sm transition">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-[11px] font-bold text-orange-700 dark:text-orange-300 truncate">🏠 مصاريف البيت</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/15 text-orange-600 dark:text-orange-300 shrink-0">+ صرف</span>
+        </div>
+        <div id="kpiHomeExpensesToday" class="text-base sm:text-lg font-black num-inline text-orange-600 dark:text-orange-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
+        <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">إجمالي المصروف: <strong id="kpiHomeExpensesTotal" class="num-inline">0</strong> ج.م</div>
+      </div>
+
+      <!-- 8. صافي ربح اليوم -->
+      <div class="bg-gradient-to-br from-emerald-500/15 via-white to-white dark:from-emerald-950/60 dark:via-[#111827] dark:to-[#111827] border border-emerald-500/30 rounded-2xl p-3.5 shadow-sm">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">صافي ربح اليوم</span>
           <span id="kpiTodayCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 num-inline">0 عملية</span>
@@ -789,6 +799,45 @@
 
         <div id="merchantReceivablesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
+
+      <!-- 7. قسم مصاريف البيت (تُخصم تلقائياً من الفلوس النقدية اللي معايا) -->
+      <div id="homeExpensesSection" class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">7. مصاريف البيت (تُخصم تلقائياً من الفلوس اللي معايا)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">أي مبلغ تصرفه للبيت يتسجل هنا ويتخصم فوراً وبشكل تلقائي من إجمالي النقدية بالدرج</p>
+          </div>
+          <button type="button" onclick="openHomeExpenseModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">
+            + تسجيل مصروف بيت جديد
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-orange-700 dark:text-orange-300 block">مصاريف البيت اليوم</span>
+              <strong id="homeExpSectionToday" class="text-lg font-black num-inline text-orange-600 dark:text-orange-400">0.00 ج.م</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-black">اليوم</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-amber-700 dark:text-amber-300 block">مصاريف البيت هذا الشهر</span>
+              <strong id="homeExpSectionMonth" class="text-lg font-black num-inline text-amber-700 dark:text-amber-300">0.00 ج.م</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-black">الشهر</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">إجمالي مصاريف البيت المسجلة</span>
+              <strong id="homeExpSectionTotal" class="text-lg font-black num-inline text-slate-900 dark:text-white">0.00 ج.م</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-black">الإجمالي</span>
+          </div>
+        </div>
+
+        <div id="homeExpensesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
     </section>
 
     <!-- ==================== القسم 3: دفتر العملاء والآجل (الديون) ==================== -->
@@ -916,7 +965,7 @@
 
         <div class="space-y-2">
           <h4 class="text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400 print-text-muted">1. ملخص النقدية ورأس المال</h4>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
             <div class="print-box p-3 rounded-2xl bg-slate-50 dark:bg-[#1e293b]/60 border border-slate-200 dark:border-slate-800">
               <span class="text-[11px] text-slate-500 dark:text-slate-400 print-text-muted block">الفلوس النقدية (الدرج)</span>
               <strong id="closingSystemDrawer" class="text-sm font-black num-inline print-text-dark">0.00 ج.م</strong>
@@ -932,6 +981,10 @@
             <div class="print-box p-3 rounded-2xl bg-slate-50 dark:bg-[#1e293b]/60 border border-slate-200 dark:border-slate-800">
               <span class="text-[11px] text-slate-500 dark:text-slate-400 print-text-muted block">رصيد فوري</span>
               <strong id="closingFawryTotal" class="text-sm font-black num-inline print-text-dark">0.00 ج.م</strong>
+            </div>
+            <div class="print-box p-3 rounded-2xl bg-orange-500/10 border border-orange-500/30">
+              <span class="text-[11px] text-orange-700 dark:text-orange-300 print-text-muted block">مصاريف البيت (اليوم)</span>
+              <strong id="closingHomeExpensesToday" class="text-sm font-black num-inline text-orange-600 dark:text-orange-400 print-text-dark">0.00 ج.م</strong>
             </div>
             <div class="print-box p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
               <span class="text-[11px] text-indigo-700 dark:text-indigo-300 print-text-muted block">فلوس الناس (قروض)</span>
@@ -1451,6 +1504,64 @@
     </div>
   </div>
 
+  <!-- ==================== 17. نافذة تسجيل مصاريف البيت (#homeExpenseModal) ==================== -->
+  <div id="homeExpenseModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🏠</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black">مصاريف البيت (خصم تلقائي من الفلوس اللي معايا)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">أي مبلغ تسجله هنا بيتخصم تلقائياً من إجمالي الفلوس النقدية اللي معاك بالدرج</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('homeExpenseModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-orange-700 dark:text-orange-300">+ تسجيل مصروف جديد للبيت</span>
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">الرصيد النقدي الحالي: <strong id="homeExpModalCurrentCash" class="num-inline text-emerald-600 dark:text-emerald-400">0 ج.م</strong></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="homeExpAmountInput" class="block text-xs font-bold mb-1">المبلغ المصروف (ج.م)</label>
+            <input type="number" id="homeExpAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-orange-500 focus:outline-none text-lg font-black num-inline text-orange-600 dark:text-orange-400" />
+          </div>
+          <div>
+            <label for="homeExpTitleInput" class="block text-xs font-bold mb-1">البند / سبب الصرف</label>
+            <input type="text" id="homeExpTitleInput" placeholder="مثال: طلبات البيت / خضار / كهرباء / غاز..." class="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-orange-500 focus:outline-none text-xs font-bold" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setQuickHomeExpTitle('طلبات ومقاضي البيت')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-[11px] font-bold">🛒 طلبات البيت</button>
+          <button type="button" onclick="setQuickHomeExpTitle('فواتير البيت (كهرباء / مياه / غاز)')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-[11px] font-bold">💡 فواتير</button>
+          <button type="button" onclick="setQuickHomeExpTitle('مصروف شخصي / للأسرة')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-[11px] font-bold">👨‍👩‍👧 مصروف الأسرة</button>
+          <button type="button" onclick="setQuickHomeExpTitle('علاج / صيدلية')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-[11px] font-bold">💊 علاج</button>
+        </div>
+
+        <button type="button" onclick="addHomeExpense()" class="w-full min-h-[46px] py-2.5 px-5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-black shadow-md shadow-orange-600/20 transition active:scale-98">
+          ✓ حفظ وخصم من الفلوس اللي معايا تلقائياً
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-center">
+          <span class="text-[11px] font-bold text-orange-700 dark:text-orange-300 block">مصاريف البيت اليوم</span>
+          <strong id="homeExpModalToday" class="text-base font-black num-inline text-orange-600 dark:text-orange-400">0.00 ج.م</strong>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-100 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-center">
+          <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">إجمالي مصاريف البيت</span>
+          <strong id="homeExpModalTotal" class="text-base font-black num-inline">0.00 ج.م</strong>
+        </div>
+      </div>
+
+      <div id="homeExpModalList" class="max-h-64 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
   <!-- ==================== المنطق البرمجي الكامل للتطبيق ==================== -->
   <script>
     const STORAGE_KEY = 'daftar_cash_eg_v4_wallets';
@@ -1537,6 +1648,7 @@
         updatedAt: Date.now(),
         cashDrawer: 0,
         externalLoans: [],
+        homeExpenses: [],
         channels: [
           { id: 'vodafone',   brand: 'vodafone',  name: 'فودافون كاش',   category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
           { id: 'instapay',   brand: 'instapay',  name: 'انستاباي',      category: 'bank',   phone: '', balance: 0, dailyLimit: 120000, monthlyLimit: 400000, customLogo: '' },
@@ -1785,11 +1897,20 @@
         createdAt: l.createdAt || Date.now()
       })) : [];
 
+      const homeExpenses = Array.isArray(raw.homeExpenses) ? raw.homeExpenses.map(e => ({
+        id: e.id || ('hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        title: e.title || 'مصروف بيت',
+        amount: Number(e.amount) || 0,
+        date: e.date || new Date(e.createdAt || Date.now()).toISOString(),
+        createdAt: e.createdAt || Date.now()
+      })) : [];
+
       return {
-        version: 6,
+        version: 7,
         updatedAt: raw.updatedAt || Date.now(),
         cashDrawer,
         externalLoans,
+        homeExpenses,
         channels,
         transactions: txs
       };
@@ -2533,6 +2654,10 @@
       document.getElementById('kpiFawryBalance').innerHTML = `${formatMoney(fawrySum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiLoansEgp').innerHTML = `${formatMoney(loansTotals.egp)} <span class="text-[10px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiLoansUsd').innerHTML = `$${formatMoney(loansTotals.usd)} <span class="text-[10px] font-bold">USD</span>`;
+      const homeExpStats = getHomeExpensesStats(now);
+      document.getElementById('kpiHomeExpensesToday').innerHTML = `${formatMoney(homeExpStats.today)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
+      document.getElementById('kpiHomeExpensesTotal').textContent = formatMoney(homeExpStats.total);
+
       document.getElementById('kpiReceivablesBalance').innerHTML = `${formatMoney(receivablesSum)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
       document.getElementById('kpiTodayCount').textContent = `${todayCount} عملية`;
       document.getElementById('kpiTodayProfit').innerHTML = `${formatMoney(todayProfit)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
@@ -2976,6 +3101,7 @@
 
       renderExternalLoansSection();
       renderCashInHandAndReceivablesSections();
+      renderHomeExpensesSection();
     }
 
     function goToWalletsSubSection(sectionId) {
@@ -3284,6 +3410,140 @@
       });
     }
 
+
+    /* ==================== إدارة مصاريف البيت (خصم تلقائي من النقدية بالدرج) ==================== */
+    function getHomeExpensesStats(refDate = new Date()) {
+      const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
+      let today = 0, month = 0, total = 0;
+      for (const item of list) {
+        const amt = Number(item.amount) || 0;
+        const dt = item.date || item.createdAt || Date.now();
+        total += amt;
+        if (isSameDay(dt, refDate)) today += amt;
+        if (isSameMonth(dt, refDate)) month += amt;
+      }
+      return {
+        today: Math.round(today * 100) / 100,
+        month: Math.round(month * 100) / 100,
+        total: Math.round(total * 100) / 100
+      };
+    }
+
+    function renderHomeExpensesSection() {
+      const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
+      const stats = getHomeExpensesStats(new Date());
+
+      const secToday = document.getElementById('homeExpSectionToday');
+      const secMonth = document.getElementById('homeExpSectionMonth');
+      const secTotal = document.getElementById('homeExpSectionTotal');
+      if (secToday) secToday.textContent = `${formatMoney(stats.today)} ج.م`;
+      if (secMonth) secMonth.textContent = `${formatMoney(stats.month)} ج.م`;
+      if (secTotal) secTotal.textContent = `${formatMoney(stats.total)} ج.م`;
+
+      const modToday = document.getElementById('homeExpModalToday');
+      const modTotal = document.getElementById('homeExpModalTotal');
+      const modCash = document.getElementById('homeExpModalCurrentCash');
+      if (modToday) modToday.textContent = `${formatMoney(stats.today)} ج.م`;
+      if (modTotal) modTotal.textContent = `${formatMoney(stats.total)} ج.م`;
+      if (modCash) modCash.textContent = `${formatMoney(appData.cashDrawer)} ج.م`;
+
+      const buildItemHtml = (item) => {
+        const dtStr = new Date(item.date || item.createdAt || Date.now()).toLocaleString('ar-EG', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        return `
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-orange-500/25 flex items-center justify-between gap-2.5 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">🏠</span>
+                <span class="font-black text-xs sm:text-sm truncate">${escapeHtml(item.title || 'مصروف بيت')}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 num-inline">${dtStr}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-sm font-black num-inline text-orange-600 dark:text-orange-400">-${formatMoney(item.amount)} ج.م</strong>
+              <button type="button" onclick="deleteHomeExpense('${item.id}')" title="حذف وإرجاع المبلغ للدرج" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#090d16] hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+            </div>
+          </div>
+        `;
+      };
+
+      const grid = document.getElementById('homeExpensesGrid');
+      if (grid) {
+        grid.innerHTML = list.length
+          ? list.map(buildItemHtml).join('')
+          : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد مصاريف بيت مسجلة بعد. اضغط "+ تسجيل مصروف بيت جديد".</div>';
+      }
+
+      const modalList = document.getElementById('homeExpModalList');
+      if (modalList) {
+        modalList.innerHTML = list.length
+          ? list.map(buildItemHtml).join('')
+          : '<div class="p-6 text-center text-xs text-slate-400">لا توجد مصاريف بيت مسجلة بعد.</div>';
+      }
+    }
+
+    function openHomeExpenseModal() {
+      document.getElementById('homeExpAmountInput').value = '';
+      document.getElementById('homeExpTitleInput').value = '';
+      renderHomeExpensesSection();
+      document.getElementById('homeExpenseModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('homeExpAmountInput').focus(), 80);
+    }
+
+    function setQuickHomeExpTitle(text) {
+      document.getElementById('homeExpTitleInput').value = text;
+      document.getElementById('homeExpAmountInput').focus();
+    }
+
+    function addHomeExpense() {
+      const amount = parseFloat(document.getElementById('homeExpAmountInput').value);
+      const title = document.getElementById('homeExpTitleInput').value.trim() || 'مصروف بيت';
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast('أدخل مبلغ مصروف البيت أولاً.', 'error');
+        return;
+      }
+
+      const cleanAmount = Math.round(amount * 100) / 100;
+      if (!Array.isArray(appData.homeExpenses)) appData.homeExpenses = [];
+
+      appData.homeExpenses.unshift({
+        id: 'hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        amount: cleanAmount,
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+
+      // خصم المبلغ تلقائياً من إجمالي الفلوس النقدية اللي معايا بالدرج
+      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - cleanAmount) * 100) / 100;
+
+      persistDataAndSync();
+      document.getElementById('homeExpAmountInput').value = '';
+      document.getElementById('homeExpTitleInput').value = '';
+      renderAll();
+      showToast(`تم تسجيل مصروف بيت (${formatMoney(cleanAmount)} ج.م) وخصمه تلقائياً من الفلوس اللي معاك ✓`, 'success');
+    }
+
+    function deleteHomeExpense(expId) {
+      const item = (appData.homeExpenses || []).find(e => e.id === expId);
+      if (!item) return;
+      showConfirmModal({
+        title: 'حذف مصروف البيت',
+        message: `سيتم حذف "${item.title}" وإرجاع مبلغ ${formatMoney(item.amount)} ج.م تلقائياً إلى الفلوس النقدية اللي معاك. هل تريد المتابعة؟`,
+        confirmText: 'حذف وإرجاع المبلغ',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => {
+          appData.homeExpenses = (appData.homeExpenses || []).filter(e => e.id !== expId);
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(item.amount) || 0)) * 100) / 100;
+          persistDataAndSync();
+          renderAll();
+          showToast('تم حذف المصروف وإرجاع المبلغ إلى الفلوس اللي معاك ✓', 'info');
+        }
+      });
+    }
+
     function openDrawerEditModal() {
       document.getElementById('editDrawerBalanceInput').value = appData.cashDrawer || 0;
       document.getElementById('drawerEditModal').classList.remove('hidden');
@@ -3476,11 +3736,15 @@
       const fawryTotal = appData.channels.filter(c => c.category === 'fawry').reduce((s, c) => s + (Number(c.balance) || 0), 0);
       const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal;
       const loansTotals = getExternalLoansTotals();
+      const homeExpDayTotal = (Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [])
+        .filter(e => toDateKey(e.date || e.createdAt) === dateKey)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
       document.getElementById('closingSystemDrawer').textContent = `${formatMoney(systemDrawer)} ج.م`;
       document.getElementById('closingWalletsTotal').textContent = `${formatMoney(walletsTotal)} ج.م`;
       document.getElementById('closingInstapayTotal').textContent = `${formatMoney(instapayTotal)} ج.م`;
       document.getElementById('closingFawryTotal').textContent = `${formatMoney(fawryTotal)} ج.م`;
+      document.getElementById('closingHomeExpensesToday').textContent = `${formatMoney(homeExpDayTotal)} ج.م`;
       document.getElementById('closingExternalLoans').textContent = `${formatMoney(loansTotals.egp)} ج.م | $${formatMoney(loansTotals.usd)}`;
       document.getElementById('closingGrandCapital').textContent = `${formatMoney(grandCapital)} ج.م`;
 
@@ -3548,7 +3812,7 @@
         : '<div class="text-slate-400 text-center">لا توجد مبالغ آجلة معلقة حالياً ✓</div>';
 
       lastClosingSnapshot = {
-        dateKey, nowStr, systemDrawer, walletsTotal, instapayTotal, fawryTotal, grandCapital, loansTotals,
+        dateKey, nowStr, systemDrawer, walletsTotal, instapayTotal, fawryTotal, grandCapital, loansTotals, homeExpDayTotal,
         txCount, outTotal, inTotal, netProfit, channelRows, totalDueFrom, totalDueTo, debtFromList, debtToList
       };
 
@@ -3615,6 +3879,7 @@
         `• إجمالي المحافظ الإلكترونية: *${formatMoney(s.walletsTotal)} ج.م*`,
         `• رصيد انستاباي: *${formatMoney(s.instapayTotal)} ج.م*`,
         `• رصيد فوري (ماي فوري + الماكينات): *${formatMoney(s.fawryTotal)} ج.م*`,
+        `• مصاريف البيت (اليوم): *${formatMoney(s.homeExpDayTotal || 0)} ج.م*`,
         `• فلوس الناس (قروض): *${formatMoney(s.loansTotals?.egp || 0)} ج.م* | *$${formatMoney(s.loansTotals?.usd || 0)} USD*`,
         `🏦 *إجمالي رأس المال الكلي: ${formatMoney(s.grandCapital)} ج.م*`,
         `━━━━━━━━━━━━━━━`,
