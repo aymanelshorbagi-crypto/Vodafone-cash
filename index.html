@@ -277,16 +277,16 @@
   <!-- ==================== 3. المحتوى الرئيسي ==================== -->
   <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 space-y-5 select-text">
 
-    <!-- (أ) شريط الملخص العلوي (5 بطاقات: الدرج + المحافظ + انستاباي + فوري + صافي الربح) -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-      <!-- 1. رصيد الدرج النقدي -->
+    <!-- (أ) شريط الملخص العلوي الشامل -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2.5 sm:gap-3">
+      <!-- 1. الفلوس اللي معايا نقداً (رصيد الدرج) -->
       <div onclick="openDrawerEditModal()" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
-          <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">رصيد الدرج النقدي</span>
+          <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">💵 الفلوس اللي معايا نقداً</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">تعديل</span>
         </div>
-        <div id="kpiDrawerBalance" class="text-base sm:text-xl font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
-        <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">النقدية الفعلية بالخزنة</div>
+        <div id="kpiDrawerBalance" class="text-base sm:text-lg font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
+        <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">النقدية الفعلية بالدرج / الخزنة</div>
       </div>
 
       <!-- 2. إجمالي المحافظ الإلكترونية -->
@@ -295,7 +295,7 @@
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">إجمالي المحافظ</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">محافظ</span>
         </div>
-        <div id="kpiWalletsBalance" class="text-base sm:text-xl font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
+        <div id="kpiWalletsBalance" class="text-base sm:text-lg font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
         <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">فودافون + أكسس + وي</div>
       </div>
 
@@ -305,7 +305,7 @@
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">رصيد انستاباي</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300">بنكي</span>
         </div>
-        <div id="kpiInstapayBalance" class="text-base sm:text-xl font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
+        <div id="kpiInstapayBalance" class="text-base sm:text-lg font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
         <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">حسابات انستاباي المضافة</div>
       </div>
 
@@ -315,17 +315,37 @@
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">رصيد فوري</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">POS</span>
         </div>
-        <div id="kpiFawryBalance" class="text-base sm:text-xl font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
+        <div id="kpiFawryBalance" class="text-base sm:text-lg font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[11px] font-medium text-slate-400">ج.م</span></div>
         <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">ماي فوري + الماكينتين</div>
       </div>
 
-      <!-- 5. صافي ربح اليوم -->
+      <!-- 5. الفلوس اللي واخدها من الناس (قروض / أمانات بالمصري والدولار) -->
+      <div onclick="openExternalLoansModal()" class="cursor-pointer bg-gradient-to-br from-indigo-500/10 via-white to-white dark:from-indigo-950/50 dark:via-[#111827] dark:to-[#111827] hover:border-indigo-500/50 border border-indigo-500/30 rounded-2xl p-3.5 shadow-sm transition">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 truncate">🏦 فلوس الناس (قروض)</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 shrink-0">إدارة</span>
+        </div>
+        <div id="kpiLoansEgp" class="text-sm sm:text-base font-black num-inline text-slate-900 dark:text-white">0 <span class="text-[10px] font-medium text-slate-400">ج.م</span></div>
+        <div id="kpiLoansUsd" class="text-xs font-black num-inline text-emerald-600 dark:text-emerald-400 mt-0.5">$0 <span class="text-[10px] font-bold">USD</span></div>
+      </div>
+
+      <!-- 6. الفلوس اللي ليا عند العملاء والتجار -->
+      <div onclick="switchView('customers'); document.getElementById('customerDebtFilter').value='has_debt'; renderCustomers();" class="cursor-pointer bg-gradient-to-br from-rose-500/10 via-white to-white dark:from-rose-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-rose-500/50 border border-rose-500/30 rounded-2xl p-3.5 shadow-sm transition">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 truncate">🤝 ليا عند العملاء/التجار</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">كشف</span>
+        </div>
+        <div id="kpiReceivablesBalance" class="text-base sm:text-lg font-black num-inline text-rose-600 dark:text-rose-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
+        <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">تحويلات تجار + آجل عملاء</div>
+      </div>
+
+      <!-- 7. صافي ربح اليوم -->
       <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-500/15 via-white to-white dark:from-emerald-950/60 dark:via-[#111827] dark:to-[#111827] border border-emerald-500/30 rounded-2xl p-3.5 shadow-sm">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">صافي ربح اليوم</span>
           <span id="kpiTodayCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 num-inline">0 عملية</span>
         </div>
-        <div id="kpiTodayProfit" class="text-base sm:text-xl font-black num-inline text-emerald-600 dark:text-emerald-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
+        <div id="kpiTodayProfit" class="text-base sm:text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
         <div class="mt-1 text-[10px] text-slate-600 dark:text-slate-400 truncate">إجمالي الأرباح: <strong id="kpiTotalProfit" class="num-inline">0</strong> ج.م</div>
       </div>
     </section>
@@ -442,6 +462,48 @@
             <span id="step3ChannelBadge" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400"></span>
           </div>
 
+          <!-- أزرار كروت الفكة الجاهزة الخاصة بفوري -->
+          <div id="fawryQuickCardsBox" class="hidden p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <span class="text-xs font-black text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                <span>⚡</span>
+                <span>أزرار كروت الفكة الجاهزة (فوري) — اضغط لحساب الداخل والخارج والربح تلقائياً:</span>
+              </span>
+              <span class="text-[10px] font-bold text-amber-700 dark:text-amber-400">يحسب فوراً بضغطة واحدة</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="applyFawryPresetCard(20, 19, 'كارت فكة رقم 1 (20 / خصم 19)')" class="min-h-[56px] p-3 rounded-xl bg-white dark:bg-[#090d16] hover:bg-amber-500/15 border border-amber-500/40 text-right transition active:scale-98 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-xs text-slate-900 dark:text-white">🎫 كارت فكة رقم 1</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-black num-inline">ربح +1 ج.م</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 num-inline">
+                  الداخل (العميل): <strong class="text-slate-800 dark:text-slate-200">20</strong> | الخارج (يخصم): <strong class="text-rose-500">19</strong>
+                </div>
+              </button>
+
+              <button type="button" onclick="applyFawryPresetCard(25, 22.5, 'كارت فكة رقم 2 (25 / خصم 22.5)')" class="min-h-[56px] p-3 rounded-xl bg-white dark:bg-[#090d16] hover:bg-amber-500/15 border border-amber-500/40 text-right transition active:scale-98 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-xs text-slate-900 dark:text-white">🎫 كارت فكة رقم 2</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-black num-inline">ربح +2.5 ج.م</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 num-inline">
+                  الداخل (العميل): <strong class="text-slate-800 dark:text-slate-200">25</strong> | الخارج (يخصم): <strong class="text-rose-500">22.5</strong>
+                </div>
+              </button>
+
+              <button type="button" onclick="applyFawryPresetCard(35, 30, 'كارت فكة رقم 3 (35 / خصم 30)')" class="min-h-[56px] p-3 rounded-xl bg-white dark:bg-[#090d16] hover:bg-amber-500/15 border border-amber-500/40 text-right transition active:scale-98 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-xs text-slate-900 dark:text-white">🎫 كارت فكة رقم 3</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-black num-inline">ربح +5 ج.م</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 num-inline">
+                  الداخل (العميل): <strong class="text-slate-800 dark:text-slate-200">35</strong> | الخارج (يخصم): <strong class="text-rose-500">30</strong>
+                </div>
+              </button>
+            </div>
+          </div>
+
           <!-- الحقول الثلاثة الموحدة لكل المحافظ وحسابات انستاباي وماي فوري وماكينتي فوري -->
           <div id="standardTwoBoxCalc" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <!-- 1. الفلوس اللي أخدتها من العميل (العميل دفعها) -->
@@ -538,7 +600,7 @@
               <label for="txSettlementSelect" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">حالة السداد النقدي (نقدي أم آجل)</label>
               <select id="txSettlementSelect" onchange="renderWizardFinalSummary()" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white">
                 <option value="cash">💵 نقدي (خالص بالدرج فوراً)</option>
-                <option value="due_from_customer">⏳ آجل على العميل (لنا عنده)</option>
+                <option value="due_from_customer">🤝 ليا عند العميل / التاجر (بعتله كاش وهيجيب نقدي)</option>
                 <option value="due_to_customer">📌 آجل للعميل (علينا له)</option>
               </select>
             </div>
@@ -617,6 +679,38 @@
           </button>
         </div>
         <div id="fawryChannelsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- 4. قسم الفلوس اللي واخدها من الناس وبشتغل بيها (قروض / أمانات بالمصري والدولار الأمريكي) -->
+      <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">4. الفلوس اللي واخدها من الناس وبشتغل بيها (قروض / رأس مال خارجي)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">تسجيل المبالغ المأخوذة من الأشخاص للعمل بها بالجنيه المصري (EGP) أو الدولار الأمريكي (USD)</p>
+          </div>
+          <button type="button" onclick="openExternalLoansModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
+            + إضافة مبلغ / قرض جديد
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300 block">إجمالي المبالغ المستلمة بالمصري (EGP)</span>
+              <strong id="loansSectionTotalEgp" class="text-lg font-black num-inline text-slate-900 dark:text-white">0.00 ج.م</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-black">EGP</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300 block">إجمالي المبالغ المستلمة بالدولار الأمريكي (USD)</span>
+              <strong id="loansSectionTotalUsd" class="text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">$0.00 USD</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-black">USD $</span>
+          </div>
+        </div>
+
+        <div id="externalLoansGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
@@ -745,9 +839,9 @@
 
         <div class="space-y-2">
           <h4 class="text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400 print-text-muted">1. ملخص النقدية ورأس المال</h4>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <div class="print-box p-3 rounded-2xl bg-slate-50 dark:bg-[#1e293b]/60 border border-slate-200 dark:border-slate-800">
-              <span class="text-[11px] text-slate-500 dark:text-slate-400 print-text-muted block">رصيد الدرج</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 print-text-muted block">الفلوس النقدية (الدرج)</span>
               <strong id="closingSystemDrawer" class="text-sm font-black num-inline print-text-dark">0.00 ج.م</strong>
             </div>
             <div class="print-box p-3 rounded-2xl bg-slate-50 dark:bg-[#1e293b]/60 border border-slate-200 dark:border-slate-800">
@@ -762,7 +856,11 @@
               <span class="text-[11px] text-slate-500 dark:text-slate-400 print-text-muted block">رصيد فوري</span>
               <strong id="closingFawryTotal" class="text-sm font-black num-inline print-text-dark">0.00 ج.م</strong>
             </div>
-            <div class="col-span-2 sm:col-span-1 print-box p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+            <div class="print-box p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
+              <span class="text-[11px] text-indigo-700 dark:text-indigo-300 print-text-muted block">فلوس الناس (قروض)</span>
+              <strong id="closingExternalLoans" class="text-xs font-black num-inline print-text-dark block">0 ج.م | $0</strong>
+            </div>
+            <div class="print-box p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
               <span class="text-[11px] text-emerald-700 dark:text-emerald-300 print-text-muted block">إجمالي رأس المال</span>
               <strong id="closingGrandCapital" class="text-sm font-black num-inline text-emerald-700 dark:text-emerald-400 print-text-dark">0.00 ج.م</strong>
             </div>
@@ -1141,6 +1239,65 @@
     </div>
   </div>
 
+  <!-- ==================== 14. نافذة إدارة الفلوس المأخوذة من الناس (قروض / أمانات بالمصري والدولار) (#externalLoansModal) ==================== -->
+  <div id="externalLoansModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🏦</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black">الفلوس اللي واخدها من الناس وبشتغل بيها</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">سجّل كل مبلغ مأخوذ كقرض أو رأس مال عمل بالجنيه المصري أو الدولار الأمريكي</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('externalLoansModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- نموذج إضافة مبلغ / قرض جديد -->
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="text-xs font-black text-indigo-600 dark:text-indigo-400">+ إضافة مبلغ جديد مستلم للعمل به</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="loanPersonNameInput" class="block text-xs font-bold mb-1">اسم الشخص / الجهة</label>
+            <input type="text" id="loanPersonNameInput" placeholder="مثال: الحاج محمد / أحمد" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="loanAmountInput" class="block text-xs font-bold mb-1">المبلغ</label>
+            <input type="number" id="loanAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-sm font-black num-inline" />
+          </div>
+          <div>
+            <label for="loanCurrencySelect" class="block text-xs font-bold mb-1">العملة</label>
+            <select id="loanCurrencySelect" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
+              <option value="EGP">🇪🇬 جنيه مصري (EGP)</option>
+              <option value="USD">🇺🇸 دولار أمريكي (USD $)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="loanNoteInput" placeholder="ملاحظة (مثال: قرض بدون فوائد / موعد السداد...)" class="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs" />
+          <button type="button" onclick="addExternalLoan()" class="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shrink-0 transition">
+            + حفظ المبلغ
+          </button>
+        </div>
+      </div>
+
+      <!-- ملخص العملتين -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-center">
+          <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 block">إجمالي المصري (EGP)</span>
+          <strong id="modalLoansTotalEgp" class="text-base font-black num-inline">0.00 ج.م</strong>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+          <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 block">إجمالي الدولار (USD)</span>
+          <strong id="modalLoansTotalUsd" class="text-base font-black num-inline text-emerald-600 dark:text-emerald-400">$0.00 USD</strong>
+        </div>
+      </div>
+
+      <!-- قائمة القروض / المبالغ المسجلة -->
+      <div id="modalLoansList" class="max-h-64 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
   <!-- ==================== المنطق البرمجي الكامل للتطبيق ==================== -->
   <script>
     const STORAGE_KEY = 'daftar_cash_eg_v4_wallets';
@@ -1226,6 +1383,7 @@
         version: 5,
         updatedAt: Date.now(),
         cashDrawer: 0,
+        externalLoans: [],
         channels: [
           { id: 'vodafone',   brand: 'vodafone',  name: 'فودافون كاش',   category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
           { id: 'instapay',   brand: 'instapay',  name: 'انستاباي',      category: 'bank',   phone: '', balance: 0, dailyLimit: 120000, monthlyLimit: 400000, customLogo: '' },
@@ -1465,10 +1623,20 @@
         };
       }) : [];
 
+      const externalLoans = Array.isArray(raw.externalLoans) ? raw.externalLoans.map(l => ({
+        id: l.id || ('loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        personName: l.personName || 'بدون اسم',
+        amount: Number(l.amount) || 0,
+        currency: l.currency === 'USD' ? 'USD' : 'EGP',
+        note: l.note || '',
+        createdAt: l.createdAt || Date.now()
+      })) : [];
+
       return {
-        version: 5,
+        version: 6,
         updatedAt: raw.updatedAt || Date.now(),
         cashDrawer,
+        externalLoans,
         channels,
         transactions: txs
       };
@@ -2178,6 +2346,13 @@
       renderCustomers();
     }
 
+    function getExternalLoansTotals() {
+      const loans = Array.isArray(appData.externalLoans) ? appData.externalLoans : [];
+      const egp = loans.filter(l => l.currency !== 'USD').reduce((s, l) => s + (Number(l.amount) || 0), 0);
+      const usd = loans.filter(l => l.currency === 'USD').reduce((s, l) => s + (Number(l.amount) || 0), 0);
+      return { egp, usd };
+    }
+
     function renderTopKpis() {
       const now = new Date();
       const walletsSum = appData.channels.filter(c => c.category === 'wallet').reduce((s, c) => s + (Number(c.balance) || 0), 0);
@@ -2195,10 +2370,17 @@
         }
       }
 
+      const loansTotals = getExternalLoansTotals();
+      const customers = buildCustomersSummary();
+      const receivablesSum = customers.reduce((s, c) => s + c.dueFromCustomer, 0);
+
       document.getElementById('kpiDrawerBalance').innerHTML = `${formatMoney(appData.cashDrawer)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiWalletsBalance').innerHTML = `${formatMoney(walletsSum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiInstapayBalance').innerHTML = `${formatMoney(instapaySum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiFawryBalance').innerHTML = `${formatMoney(fawrySum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
+      document.getElementById('kpiLoansEgp').innerHTML = `${formatMoney(loansTotals.egp)} <span class="text-[10px] font-medium text-slate-400">ج.م</span>`;
+      document.getElementById('kpiLoansUsd').innerHTML = `$${formatMoney(loansTotals.usd)} <span class="text-[10px] font-bold">USD</span>`;
+      document.getElementById('kpiReceivablesBalance').innerHTML = `${formatMoney(receivablesSum)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
       document.getElementById('kpiTodayCount').textContent = `${todayCount} عملية`;
       document.getElementById('kpiTodayProfit').innerHTML = `${formatMoney(todayProfit)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
       document.getElementById('kpiTotalProfit').textContent = formatMoney(totalProfit);
@@ -2252,6 +2434,7 @@
     function selectWizardChannel(id) {
       wizardState.channelId = id;
       renderWizardChannelCards();
+      updateStep3FieldLabels();
       updateWizardCalculation();
     }
 
@@ -2289,6 +2472,35 @@
         lblCust.textContent = '🔄 قيمة التغذية المضافة للحساب (ج.م)';
         lblMy.textContent = '💳 التكلفة المدفوعة للتغذية (ج.م)';
       }
+
+      const activeCh = getChannelById(wizardState.channelId);
+      const fawryBox = document.getElementById('fawryQuickCardsBox');
+      if (fawryBox) {
+        if (activeCh && activeCh.category === 'fawry') {
+          fawryBox.classList.remove('hidden');
+        } else {
+          fawryBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function applyFawryPresetCard(custPaid, myPaid, cardLabel) {
+      wizardState.type = 'out';
+      updateWizardStepUI();
+      updateStep3FieldLabels();
+
+      document.getElementById('txCustomerPaidInput').value = custPaid;
+      document.getElementById('txMyPaidInput').value = myPaid;
+      myPaidManuallyEdited = true;
+
+      const noteEl = document.getElementById('txNoteInput');
+      if (noteEl && !noteEl.value.trim()) {
+        noteEl.value = cardLabel;
+      }
+
+      updateWizardCalculation();
+      const profit = Math.round((custPaid - myPaid) * 100) / 100;
+      showToast(`${cardLabel}: الداخل ${custPaid} ج.م | الخارج ${myPaid} ج.م | الربح +${profit} ج.م`, 'success');
     }
 
     function updateWizardStepUI() {
@@ -2608,6 +2820,121 @@
       fawryContainer.innerHTML = fawryList.length
         ? fawryList.map(buildCard).join('')
         : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد حسابات فوري مضافة.</div>';
+
+      renderExternalLoansSection();
+    }
+
+    function renderExternalLoansSection() {
+      const loans = Array.isArray(appData.externalLoans) ? appData.externalLoans : [];
+      const totals = getExternalLoansTotals();
+
+      const secEgp = document.getElementById('loansSectionTotalEgp');
+      const secUsd = document.getElementById('loansSectionTotalUsd');
+      if (secEgp) secEgp.textContent = `${formatMoney(totals.egp)} ج.م`;
+      if (secUsd) secUsd.textContent = `$${formatMoney(totals.usd)} USD`;
+
+      const modEgp = document.getElementById('modalLoansTotalEgp');
+      const modUsd = document.getElementById('modalLoansTotalUsd');
+      if (modEgp) modEgp.textContent = `${formatMoney(totals.egp)} ج.م`;
+      if (modUsd) modUsd.textContent = `$${formatMoney(totals.usd)} USD`;
+
+      const buildLoanItemHtml = (l) => {
+        const isUsd = l.currency === 'USD';
+        const badge = isUsd
+          ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">🇺🇸 USD</span>'
+          : '<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-black">🇪🇬 EGP</span>';
+        const amtText = isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`;
+        const dtStr = new Date(l.createdAt || Date.now()).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+        return `
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-xs sm:text-sm truncate">${escapeHtml(l.personName)}</span>
+                ${badge}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                <span class="num-inline">${dtStr}</span>${l.note ? ` • ${escapeHtml(l.note)}` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-sm font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-300'}">${amtText}</strong>
+              <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف / تم السداد" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#090d16] hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+            </div>
+          </div>
+        `;
+      };
+
+      const grid = document.getElementById('externalLoansGrid');
+      if (grid) {
+        grid.innerHTML = loans.length
+          ? loans.map(buildLoanItemHtml).join('')
+          : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد مبالغ مأخوذة من الناس مسجلة حالياً. اضغط "+ إضافة مبلغ / قرض جديد".</div>';
+      }
+
+      const modalList = document.getElementById('modalLoansList');
+      if (modalList) {
+        modalList.innerHTML = loans.length
+          ? loans.map(buildLoanItemHtml).join('')
+          : '<div class="p-6 text-center text-xs text-slate-400">لا توجد مبالغ مسجلة بعد.</div>';
+      }
+    }
+
+    function openExternalLoansModal() {
+      document.getElementById('loanPersonNameInput').value = '';
+      document.getElementById('loanAmountInput').value = '';
+      document.getElementById('loanCurrencySelect').value = 'EGP';
+      document.getElementById('loanNoteInput').value = '';
+      renderExternalLoansSection();
+      document.getElementById('externalLoansModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('loanPersonNameInput').focus(), 80);
+    }
+
+    function addExternalLoan() {
+      const personName = document.getElementById('loanPersonNameInput').value.trim();
+      const amount = parseFloat(document.getElementById('loanAmountInput').value);
+      const currency = document.getElementById('loanCurrencySelect').value === 'USD' ? 'USD' : 'EGP';
+      const note = document.getElementById('loanNoteInput').value.trim();
+
+      if (!personName) {
+        showToast('أدخل اسم الشخص أو الجهة أولاً.', 'error');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من صفر.', 'error');
+        return;
+      }
+
+      if (!Array.isArray(appData.externalLoans)) appData.externalLoans = [];
+      appData.externalLoans.unshift({
+        id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        personName,
+        amount: Math.round(amount * 100) / 100,
+        currency,
+        note,
+        createdAt: Date.now()
+      });
+
+      persistDataAndSync();
+      document.getElementById('loanPersonNameInput').value = '';
+      document.getElementById('loanAmountInput').value = '';
+      document.getElementById('loanNoteInput').value = '';
+      renderAll();
+      showToast(`تم تسجيل مبلغ ${currency === 'USD' ? '$' + formatMoney(amount) : formatMoney(amount) + ' ج.م'} باسم ${personName} ✓`, 'success');
+    }
+
+    function deleteExternalLoan(loanId) {
+      showConfirmModal({
+        title: 'حذف / تسوية مبلغ مأخوذ',
+        message: 'هل تم سداد هذا المبلغ وتريد حذفه من القائمة؟',
+        confirmText: 'حذف من القائمة',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => {
+          appData.externalLoans = (appData.externalLoans || []).filter(l => l.id !== loanId);
+          persistDataAndSync();
+          renderAll();
+          showToast('تم تحديث قائمة الفلوس المأخوذة من الناس.', 'info');
+        }
+      });
     }
 
     function openDrawerEditModal() {
@@ -2801,11 +3128,13 @@
       const instapayTotal = appData.channels.filter(c => c.category === 'bank').reduce((s, c) => s + (Number(c.balance) || 0), 0);
       const fawryTotal = appData.channels.filter(c => c.category === 'fawry').reduce((s, c) => s + (Number(c.balance) || 0), 0);
       const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal;
+      const loansTotals = getExternalLoansTotals();
 
       document.getElementById('closingSystemDrawer').textContent = `${formatMoney(systemDrawer)} ج.م`;
       document.getElementById('closingWalletsTotal').textContent = `${formatMoney(walletsTotal)} ج.م`;
       document.getElementById('closingInstapayTotal').textContent = `${formatMoney(instapayTotal)} ج.م`;
       document.getElementById('closingFawryTotal').textContent = `${formatMoney(fawryTotal)} ج.م`;
+      document.getElementById('closingExternalLoans').textContent = `${formatMoney(loansTotals.egp)} ج.م | $${formatMoney(loansTotals.usd)}`;
       document.getElementById('closingGrandCapital').textContent = `${formatMoney(grandCapital)} ج.م`;
 
       let txCount = 0, outTotal = 0, inTotal = 0, netProfit = 0;
@@ -2872,7 +3201,7 @@
         : '<div class="text-slate-400 text-center">لا توجد مبالغ آجلة معلقة حالياً ✓</div>';
 
       lastClosingSnapshot = {
-        dateKey, nowStr, systemDrawer, walletsTotal, instapayTotal, fawryTotal, grandCapital,
+        dateKey, nowStr, systemDrawer, walletsTotal, instapayTotal, fawryTotal, grandCapital, loansTotals,
         txCount, outTotal, inTotal, netProfit, channelRows, totalDueFrom, totalDueTo, debtFromList, debtToList
       };
 
@@ -2939,6 +3268,7 @@
         `• إجمالي المحافظ الإلكترونية: *${formatMoney(s.walletsTotal)} ج.م*`,
         `• رصيد انستاباي: *${formatMoney(s.instapayTotal)} ج.م*`,
         `• رصيد فوري (ماي فوري + الماكينات): *${formatMoney(s.fawryTotal)} ج.م*`,
+        `• فلوس الناس (قروض): *${formatMoney(s.loansTotals?.egp || 0)} ج.م* | *$${formatMoney(s.loansTotals?.usd || 0)} USD*`,
         `🏦 *إجمالي رأس المال الكلي: ${formatMoney(s.grandCapital)} ج.م*`,
         `━━━━━━━━━━━━━━━`,
         `📈 *حركة وأرباح اليوم:*`,
