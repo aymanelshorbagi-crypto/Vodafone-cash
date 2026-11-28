@@ -330,7 +330,7 @@
       </div>
 
       <!-- 6. الفلوس اللي ليا عند العملاء والتجار -->
-      <div onclick="switchView('customers'); document.getElementById('customerDebtFilter').value='has_debt'; renderCustomers();" class="cursor-pointer bg-gradient-to-br from-rose-500/10 via-white to-white dark:from-rose-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-rose-500/50 border border-rose-500/30 rounded-2xl p-3.5 shadow-sm transition">
+      <div onclick="goToWalletsSubSection('merchantReceivablesSection')" class="cursor-pointer bg-gradient-to-br from-rose-500/10 via-white to-white dark:from-rose-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-rose-500/50 border border-rose-500/30 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 truncate">🤝 ليا عند العملاء/التجار</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">كشف</span>
@@ -711,6 +711,83 @@
         </div>
 
         <div id="externalLoansGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 5. قسم الفلوس النقدى اللي في إيدي (الدرج / الخزنة) -->
+      <div id="myCashHandSection" class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">5. الفلوس النقدى اللي في إيدي (الدرج / الخزنة)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">متابعة النقدية الفعلية اللي في إيدك وتحديثها أو تعديلها مباشرة في أي وقت</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openCashAdjustModal('add')" class="min-h-[40px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+              + إضافة كاش للدرج
+            </button>
+            <button type="button" onclick="openCashAdjustModal('sub')" class="min-h-[40px] px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+              - سحب من الدرج
+            </button>
+            <button type="button" onclick="openDrawerEditModal()" class="min-h-[40px] px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+              تعديل الرصيد
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div onclick="openDrawerEditModal()" class="cursor-pointer p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-white to-white dark:from-emerald-950/50 dark:via-[#111827] dark:to-[#111827] hover:border-emerald-500/60 border border-emerald-500/40 flex items-center justify-between transition">
+            <div>
+              <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300 block">💵 إجمالي الفلوس النقدى اللي في إيدي</span>
+              <strong id="cashInHandSectionTotal" class="text-xl font-black num-inline text-slate-900 dark:text-white">0.00 ج.م</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-black">نقدي باليد</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">داخل الدرج اليوم (كاش)</span>
+              <strong id="cashInHandTodayIn" class="text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">+0.00 ج.م</strong>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">وارد</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">خارج من الدرج اليوم (كاش)</span>
+              <strong id="cashInHandTodayOut" class="text-lg font-black num-inline text-rose-600 dark:text-rose-400">-0.00 ج.م</strong>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-extrabold">صادر</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. قسم الفلوس اللي باعتها للتجار وواجبة التحصيل -->
+      <div id="merchantReceivablesSection" class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">6. الفلوس اللي باعتها للتجار وواجبة التحصيل</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">متابعة كل مبلغ باعته لتاجر أو عميل آجل وواجب التحصيل وتحصيله نقداً بضغطة واحدة</p>
+          </div>
+          <button type="button" onclick="openMerchantReceivableModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+            + إضافة مبلغ باعته لتاجر (واجب التحصيل)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-rose-700 dark:text-rose-300 block">إجمالي الفلوس اللي عند التجار والعملاء (واجبة التحصيل)</span>
+              <strong id="merchantReceivablesSectionTotal" class="text-lg font-black num-inline text-rose-600 dark:text-rose-400">0.00 ج.م</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-black">واجب التحصيل</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-amber-700 dark:text-amber-300 block">عدد التجار / العملاء المطلوب التحصيل منهم</span>
+              <strong id="merchantReceivablesCount" class="text-lg font-black num-inline text-amber-700 dark:text-amber-300">0 تاجر / عميل</strong>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-black">متابعة التحصيل</span>
+          </div>
+        </div>
+
+        <div id="merchantReceivablesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
@@ -1295,6 +1372,82 @@
 
       <!-- قائمة القروض / المبالغ المسجلة -->
       <div id="modalLoansList" class="max-h-64 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 15. نافذة إضافة مبلغ باعته لتاجر وواجب التحصيل (#merchantReceivableModal) ==================== -->
+  <div id="merchantReceivableModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🤝</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black">تسجيل فلوس باعتها لتاجر (واجبة التحصيل)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">سجّل المبلغ الذي أرسلته لتاجر أو عميل آجل لمتابعة تحصيله نقداً</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('merchantReceivableModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="merchNameInput" class="block text-xs font-bold mb-1">اسم التاجر / العميل</label>
+            <input type="text" id="merchNameInput" list="customersDatalist" placeholder="مثال: تاجر محمد / محل الأمل" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="merchPhoneInput" class="block text-xs font-bold mb-1">رقم الهاتف (اختياري)</label>
+            <input type="text" id="merchPhoneInput" inputmode="tel" dir="ltr" placeholder="010xxxxxxxx" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs num-inline text-right" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="merchAmountInput" class="block text-xs font-bold mb-1">المبلغ الواجب تحصيله (ج.م)</label>
+            <input type="number" id="merchAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-base font-black num-inline text-rose-600 dark:text-rose-400" />
+          </div>
+          <div>
+            <label for="merchSourceSelect" class="block text-xs font-bold mb-1">تم الإرسال من</label>
+            <select id="merchSourceSelect" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
+              <option value="none">تسجيل كدين مستحق فقط (بدون خصم)</option>
+              <option value="drawer">خصم من الفلوس النقدى اللي في إيدي (الدرج)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="merchNoteInput" class="block text-xs font-bold mb-1">ملاحظة / تفاصيل التحويل</label>
+          <input type="text" id="merchNoteInput" placeholder="مثال: تحويل رصيد للتاجر / بضاعة آجل..." class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('merchantReceivableModal')" class="flex-1 min-h-[44px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitMerchantReceivable()" class="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">✓ حفظ المبلغ المستحق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 16. نافذة إضافة أو سحب سريع من الفلوس النقدى اللي في إيدي (#cashAdjustModal) ==================== -->
+  <div id="cashAdjustModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="cashAdjustModalTitle" class="text-base font-black">إضافة كاش للفلوس اللي في إيدي</h3>
+        <button type="button" onclick="closeModal('cashAdjustModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="cashAdjustMode" value="add" />
+      <div>
+        <label for="cashAdjustAmountInput" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">المبلغ (ج.م)</label>
+        <input type="number" id="cashAdjustAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-lg font-black num-inline" />
+      </div>
+      <div>
+        <label for="cashAdjustNoteInput" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">السبب / ملاحظة (اختياري)</label>
+        <input type="text" id="cashAdjustNoteInput" placeholder="مثال: تغذية الدرج نقداً / مصروفات..." class="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('cashAdjustModal')" class="flex-1 min-h-[44px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" id="cashAdjustSubmitBtn" onclick="submitCashAdjust()" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">حفظ</button>
+      </div>
     </div>
   </div>
 
@@ -2822,6 +2975,200 @@
         : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد حسابات فوري مضافة.</div>';
 
       renderExternalLoansSection();
+      renderCashInHandAndReceivablesSections();
+    }
+
+    function goToWalletsSubSection(sectionId) {
+      switchView('wallets');
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function renderCashInHandAndReceivablesSections() {
+      // 1. تحديث قسم الفلوس النقدى اللي في إيدي
+      const cashEl = document.getElementById('cashInHandSectionTotal');
+      if (cashEl) cashEl.textContent = `${formatMoney(appData.cashDrawer)} ج.م`;
+
+      const now = new Date();
+      let todayCashIn = 0;
+      let todayCashOut = 0;
+      for (const tx of appData.transactions) {
+        if (!isSameDay(tx.date || tx.createdAt, now)) continue;
+        const amt = Number(tx.amount) || 0;
+        const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
+        const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
+        if (tx.settlement === 'debt_settled_in') {
+          todayCashIn += amt;
+        } else if (tx.settlement === 'debt_settled_out') {
+          todayCashOut += amt;
+        } else if (tx.settlement === 'cash') {
+          if (tx.type === 'out') todayCashIn += custPaid;
+          else if (tx.type === 'in') todayCashOut += myPaid;
+        }
+      }
+
+      const inEl = document.getElementById('cashInHandTodayIn');
+      const outEl = document.getElementById('cashInHandTodayOut');
+      if (inEl) inEl.textContent = `+${formatMoney(todayCashIn)} ج.م`;
+      if (outEl) outEl.textContent = `-${formatMoney(todayCashOut)} ج.م`;
+
+      // 2. تحديث قسم الفلوس اللي باعتها للتجار وواجبة التحصيل
+      const customers = buildCustomersSummary();
+      const receivablesList = customers.filter(c => c.dueFromCustomer > 0.01);
+      const totalReceivables = receivablesList.reduce((s, c) => s + c.dueFromCustomer, 0);
+
+      const recTotalEl = document.getElementById('merchantReceivablesSectionTotal');
+      const recCountEl = document.getElementById('merchantReceivablesCount');
+      if (recTotalEl) recTotalEl.textContent = `${formatMoney(totalReceivables)} ج.م`;
+      if (recCountEl) recCountEl.textContent = `${receivablesList.length} تاجر / عميل`;
+
+      const grid = document.getElementById('merchantReceivablesGrid');
+      if (grid) {
+        grid.innerHTML = receivablesList.length
+          ? receivablesList.map(c => {
+              const safeNameAttr = escapeHtml(c.name).replace(/'/g, "\'");
+              const safePhoneAttr = escapeHtml(c.phone || '').replace(/'/g, "\'");
+              const lastTxWithNote = [...c.txs].find(t => t.settlement === 'due_from_customer' && t.note);
+              return `
+                <div class="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-rose-500/30 flex flex-col justify-between gap-3 shadow-sm">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-black text-sm text-slate-900 dark:text-white truncate">${escapeHtml(c.name)}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 num-inline mt-0.5">${escapeHtml(c.phone || 'بدون رقم مسجل')}</div>
+                      ${lastTxWithNote ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">📝 ${escapeHtml(lastTxWithNote.note)}</div>` : ''}
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-black num-inline shrink-0">
+                      ${formatMoney(c.dueFromCustomer)} ج.م
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="settleCustomerDebt('${safeNameAttr}', '${safePhoneAttr}', ${c.dueFromCustomer}, 'in')" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                      ✓ تحصيل للدرج الآن
+                    </button>
+                    <button type="button" onclick="openCustomerDetail('${safeNameAttr}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+                      التفاصيل
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد مبالغ باعتها للتجار أو العملاء واجبة التحصيل حالياً ✓</div>';
+      }
+    }
+
+    function openCashAdjustModal(mode) {
+      document.getElementById('cashAdjustMode').value = mode;
+      document.getElementById('cashAdjustAmountInput').value = '';
+      document.getElementById('cashAdjustNoteInput').value = '';
+      const titleEl = document.getElementById('cashAdjustModalTitle');
+      const btnEl = document.getElementById('cashAdjustSubmitBtn');
+      if (mode === 'add') {
+        titleEl.textContent = '+ إضافة كاش للفلوس اللي في إيدي';
+        btnEl.textContent = '✓ إضافة للدرج';
+        btnEl.className = 'flex-1 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold';
+      } else {
+        titleEl.textContent = '- سحب كاش من الفلوس اللي في إيدي';
+        btnEl.textContent = '✓ خصم من الدرج';
+        btnEl.className = 'flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold';
+      }
+      document.getElementById('cashAdjustModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('cashAdjustAmountInput').focus(), 80);
+    }
+
+    function submitCashAdjust() {
+      const mode = document.getElementById('cashAdjustMode').value;
+      const amount = parseFloat(document.getElementById('cashAdjustAmountInput').value);
+      const note = document.getElementById('cashAdjustNoteInput').value.trim();
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من صفر.', 'error');
+        return;
+      }
+
+      if (mode === 'add') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      } else {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      }
+
+      persistDataAndSync();
+      closeModal('cashAdjustModal');
+      renderAll();
+      showToast(
+        mode === 'add'
+          ? `تمت إضافة ${formatMoney(amount)} ج.م إلى الفلوس النقدى اللي في إيدك${note ? ' (' + note + ')' : ''} ✓`
+          : `تم خصم ${formatMoney(amount)} ج.م من الفلوس النقدى اللي في إيدك${note ? ' (' + note + ')' : ''} ✓`,
+        'success'
+      );
+    }
+
+    function openMerchantReceivableModal() {
+      document.getElementById('merchNameInput').value = '';
+      document.getElementById('merchPhoneInput').value = '';
+      document.getElementById('merchAmountInput').value = '';
+      document.getElementById('merchNoteInput').value = '';
+
+      const sel = document.getElementById('merchSourceSelect');
+      sel.innerHTML = `
+        <option value="none">تسجيل كدين مستحق فقط (بدون خصم من رصيد)</option>
+        <option value="drawer">خصم من الفلوس النقدى اللي في إيدي (الدرج)</option>
+      ` + appData.channels.map(c => `<option value="ch:${c.id}">تحويل من: ${escapeHtml(c.name)}</option>`).join('');
+
+      document.getElementById('merchantReceivableModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('merchNameInput').focus(), 80);
+    }
+
+    function submitMerchantReceivable() {
+      const name = document.getElementById('merchNameInput').value.trim();
+      const phone = document.getElementById('merchPhoneInput').value.trim();
+      const amount = parseFloat(document.getElementById('merchAmountInput').value);
+      const source = document.getElementById('merchSourceSelect').value;
+      const note = document.getElementById('merchNoteInput').value.trim();
+
+      if (!name) {
+        showToast('أدخل اسم التاجر أو العميل أولاً.', 'error');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من صفر.', 'error');
+        return;
+      }
+
+      let channelId = appData.channels[0]?.id || 'vodafone';
+      if (source === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      } else if (source.startsWith('ch:')) {
+        channelId = source.slice(3);
+        const ch = getChannelById(channelId);
+        if (ch) {
+          ch.balance = Math.round(((Number(ch.balance) || 0) - amount) * 100) / 100;
+        }
+      }
+
+      appData.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: channelId,
+        type: 'out',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'extra',
+        settlement: 'due_from_customer',
+        customerName: name,
+        customerPhone: phone,
+        note: note || 'فلوس مرسلة للتاجر وواجبة التحصيل',
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+
+      persistDataAndSync();
+      closeModal('merchantReceivableModal');
+      renderAll();
+      showToast(`تم تسجيل ${formatMoney(amount)} ج.م واجبة التحصيل على ${name} ✓`, 'success');
     }
 
     function renderExternalLoansSection() {
