@@ -3760,7 +3760,6 @@
       if (fromId === toId) {
         warns.push('لا يمكن التحويل من وإلى نفس الحساب! اختر حساباً مختلفاً.');
       }
-      const fromBal = getTransferAccountBalance(fromId);
       if (totalDeducted > fromBal && totalDeducted > 0) {
         warns.push(`تنبيه: إجمالي المخصوم (${formatMoney(totalDeducted)} ج.م) أكبر من رصيد ${getTransferAccountName(fromId)} الحالي (${formatMoney(fromBal)} ج.م).`);
       }
