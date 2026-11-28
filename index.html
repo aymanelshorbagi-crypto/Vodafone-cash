@@ -609,8 +609,8 @@
       <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">3. برنامج ماي فوري (MyFawry) وماكينات فوري</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">إدارة رصيد برنامج ماي فوري + ماكينة فوري 1 + ماكينة فوري 2 بنفس نظام حساب الفرق والربح</p>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">3. برنامج ماي فوري وماكينتي فوري (أساسي + Air Time)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ماي فوري + ماكينة فوري 1 (أساسي / Air Time) + ماكينة فوري 2 (أساسي / Air Time) برصيد وربح مستقل لكل حساب</p>
           </div>
           <button type="button" onclick="openAddWalletModal('fawry')" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
             + إضافة حساب / ماكينة فوري
@@ -1211,7 +1211,13 @@
         else if (channelObj?.category === 'fawry') brand = 'fawry_pos';
         else brand = 'vodafone';
       }
-      const svg = OFFICIAL_LOGOS[brand] || OFFICIAL_LOGOS.vodafone;
+      let svg = OFFICIAL_LOGOS[brand] || OFFICIAL_LOGOS.vodafone;
+      if (channelObj && (channelObj.id?.endsWith('_air') || /air\s*time/i.test(channelObj.name || ''))) {
+        svg = svg
+          .replace('fill="#005596"', 'fill="#0284C7"')
+          .replace('fill="#FFD100"', 'fill="#38BDF8"')
+          .replace('fill="#005596"', 'fill="#0F172A"');
+      }
       return svg.replace('w-10 h-10', sizeClass);
     }
 
@@ -1225,9 +1231,11 @@
           { id: 'instapay',   brand: 'instapay',  name: 'انستاباي',      category: 'bank',   phone: '', balance: 0, dailyLimit: 120000, monthlyLimit: 400000, customLogo: '' },
           { id: 'axis',       brand: 'axis',      name: 'أكسس باي',      category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
           { id: 'wepay',      brand: 'wepay',     name: 'وي باي',        category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
-          { id: 'myfawry',    brand: 'myfawry',   name: 'ماي فوري',      category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
-          { id: 'fawry_pos1', brand: 'fawry_pos', name: 'ماكينة فوري 1', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
-          { id: 'fawry_pos2', brand: 'fawry_pos', name: 'ماكينة فوري 2', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
+          { id: 'myfawry',          brand: 'myfawry',   name: 'ماي فوري',                  category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+          { id: 'fawry_pos1_main',  brand: 'fawry_pos', name: 'ماكينة فوري 1 (أساسي)',    category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+          { id: 'fawry_pos1_air',   brand: 'fawry_pos', name: 'ماكينة فوري 1 (Air Time)', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+          { id: 'fawry_pos2_main',  brand: 'fawry_pos', name: 'ماكينة فوري 2 (أساسي)',    category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+          { id: 'fawry_pos2_air',   brand: 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
         ],
         transactions: []
       };
@@ -1337,10 +1345,31 @@
 
     /* ==================== مواءمة البيانات وضمان وجود ماي فوري وماكينتي فوري ==================== */
     function ensureFawryChannelsPresent(channels) {
+      // ترقية تلقائية لماكينتي فوري القديمتين إلى (أساسي + Air Time) مع الحفاظ على أي رصيد أو بيانات سابقة
+      const pos1OldIdx = channels.findIndex(c => c.id === 'fawry_pos1');
+      if (pos1OldIdx !== -1) {
+        const old1 = channels[pos1OldIdx];
+        channels.splice(pos1OldIdx, 1,
+          { id: 'fawry_pos1_main', brand: old1.brand || 'fawry_pos', name: 'ماكينة فوري 1 (أساسي)', category: 'fawry', phone: old1.phone || '', balance: Number(old1.balance) || 0, dailyLimit: Number(old1.dailyLimit) || 100000, monthlyLimit: Number(old1.monthlyLimit) || 500000, customLogo: old1.customLogo || '' },
+          { id: 'fawry_pos1_air',  brand: old1.brand || 'fawry_pos', name: 'ماكينة فوري 1 (Air Time)', category: 'fawry', phone: old1.phone || '', balance: 0, dailyLimit: Number(old1.dailyLimit) || 100000, monthlyLimit: Number(old1.monthlyLimit) || 500000, customLogo: old1.customLogo || '' }
+        );
+      }
+
+      const pos2OldIdx = channels.findIndex(c => c.id === 'fawry_pos2');
+      if (pos2OldIdx !== -1) {
+        const old2 = channels[pos2OldIdx];
+        channels.splice(pos2OldIdx, 1,
+          { id: 'fawry_pos2_main', brand: old2.brand || 'fawry_pos', name: 'ماكينة فوري 2 (أساسي)', category: 'fawry', phone: old2.phone || '', balance: Number(old2.balance) || 0, dailyLimit: Number(old2.dailyLimit) || 100000, monthlyLimit: Number(old2.monthlyLimit) || 500000, customLogo: old2.customLogo || '' },
+          { id: 'fawry_pos2_air',  brand: old2.brand || 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry', phone: old2.phone || '', balance: 0, dailyLimit: Number(old2.dailyLimit) || 100000, monthlyLimit: Number(old2.monthlyLimit) || 500000, customLogo: old2.customLogo || '' }
+        );
+      }
+
       const defaults = [
-        { id: 'myfawry',    brand: 'myfawry',   name: 'ماي فوري',      category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
-        { id: 'fawry_pos1', brand: 'fawry_pos', name: 'ماكينة فوري 1', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
-        { id: 'fawry_pos2', brand: 'fawry_pos', name: 'ماكينة فوري 2', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
+        { id: 'myfawry',         brand: 'myfawry',   name: 'ماي فوري',                  category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+        { id: 'fawry_pos1_main', brand: 'fawry_pos', name: 'ماكينة فوري 1 (أساسي)',    category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+        { id: 'fawry_pos1_air',  brand: 'fawry_pos', name: 'ماكينة فوري 1 (Air Time)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+        { id: 'fawry_pos2_main', brand: 'fawry_pos', name: 'ماكينة فوري 2 (أساسي)',    category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+        { id: 'fawry_pos2_air',  brand: 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
       ];
       for (const def of defaults) {
         if (!channels.some(c => c.id === def.id)) {
@@ -1413,9 +1442,13 @@
         const customerPaid = t.customerPaid !== undefined ? Number(t.customerPaid) : (normType === 'out' ? amount + fee : amount);
         const myPaid = t.myPaid !== undefined ? Number(t.myPaid) : (normType === 'out' ? amount + networkFee : Math.max(0, amount - fee + networkFee));
 
+        let normChannel = t.channel || t.walletId || 'vodafone';
+        if (normChannel === 'fawry_pos1') normChannel = 'fawry_pos1_main';
+        if (normChannel === 'fawry_pos2') normChannel = 'fawry_pos2_main';
+
         return {
           id: t.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-          channel: t.channel || t.walletId || 'vodafone',
+          channel: normChannel,
           type: normType,
           amount,
           customerPaid,
