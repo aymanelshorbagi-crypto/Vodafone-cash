@@ -244,6 +244,10 @@
           <span>🔍</span>
           <span class="hidden sm:inline">بحث شامل</span>
         </button>
+        <button type="button" onclick="openInternalTransferModal()" title="تحويل بين الحسابات والدرج بالرسوم" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-sky-500/20 flex items-center gap-1.5 transition active:scale-95">
+          <span>⇄</span>
+          <span class="hidden sm:inline">تحويل بين الحسابات</span>
+        </button>
         <button type="button" onclick="openDailyClosingModal()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition active:scale-95">
           <span>📊</span>
           <span>تقفيل اليومية</span>
@@ -649,6 +653,18 @@
 
     <!-- ==================== القسم 2: محافظي وانستاباي وفوري ==================== -->
     <section id="view-wallets" class="app-view hidden lg:block space-y-6">
+      <div class="p-3.5 rounded-2xl bg-gradient-to-l from-sky-500/15 via-white to-white dark:from-sky-950/50 dark:via-[#111827] dark:to-[#111827] border border-sky-500/30 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="font-black text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>⇄</span>
+            <span>التحويل الداخلي بين الحسابات والدرج (مع خصم رسوم التحويل)</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">حوّل رصيد بين المحافظ أو انستاباي أو فوري أو الدرج النقدي، وتُخصم رسوم التحويل من الحساب المُرسِل والرصيد الكلي تلقائياً.</p>
+        </div>
+        <button type="button" onclick="openInternalTransferModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+          ⇄ إجراء تحويل داخلي بالرسوم
+        </button>
+      </div>
       <!-- 1. قسم المحافظ الإلكترونية -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -885,6 +901,7 @@
               <option value="out">دفع خدمة / صادر (-)</option>
               <option value="in">استلام / وارد (+)</option>
               <option value="topup">تغذية رصيد</option>
+              <option value="internal_transfer">⇄ تحويل بين الحسابات</option>
             </select>
             <select id="historyPeriodFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">كل الأوقات</option>
@@ -1562,6 +1579,89 @@
     </div>
   </div>
 
+  <!-- ==================== 18. نافذة التحويل بين الحسابات والدرج بالرسوم (#internalTransferModal) ==================== -->
+  <div id="internalTransferModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⇄</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black">التحويل بين الحسابات والدرج بالرسوم</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">يصل المبلغ الصافي للحساب المُستقبِل، وتُخصم الرسوم من المُرسِل والرصيد الكلي</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('internalTransferModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="transferFromSelect" class="block text-xs font-extrabold mb-1 text-rose-600 dark:text-rose-400">من حساب (المُرسِل — يُخصم منه)</label>
+            <select id="transferFromSelect" onchange="updateInternalTransferPreview()" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold"></select>
+          </div>
+          <div>
+            <label for="transferToSelect" class="block text-xs font-extrabold mb-1 text-emerald-600 dark:text-emerald-400">إلى حساب (المُستقبِل — يُضاف له)</label>
+            <select id="transferToSelect" onchange="updateInternalTransferPreview()" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="transferAmountInput" class="block text-xs font-extrabold mb-1">المبلغ المُحوَّل (ج.م)</label>
+            <input type="number" id="transferAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateInternalTransferPreview()" class="w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-sky-500 focus:outline-none text-lg font-black num-inline" />
+          </div>
+          <div>
+            <label for="transferFeeInput" class="block text-xs font-extrabold mb-1 text-amber-600 dark:text-amber-400">رسوم التحويل (تُخصم من الكلي)</label>
+            <input type="number" id="transferFeeInput" inputmode="decimal" min="0" step="any" value="0" placeholder="0" oninput="updateInternalTransferPreview()" class="w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-amber-500/40 focus:border-amber-500 focus:outline-none text-lg font-black num-inline text-amber-600 dark:text-amber-400" />
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              <button type="button" onclick="setQuickTransferFee(0)" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#1e293b] text-[10px] font-bold num-inline">0</button>
+              <button type="button" onclick="setQuickTransferFee(1)" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold num-inline">1 ج</button>
+              <button type="button" onclick="setQuickTransferFee(5)" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold num-inline">5 ج</button>
+              <button type="button" onclick="setQuickTransferFee(10)" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold num-inline">10 ج</button>
+              <button type="button" onclick="setQuickTransferFee(15)" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold num-inline">15 ج</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="transferNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
+          <input type="text" id="transferNoteInput" placeholder="مثال: شحن محفظة من انستاباي / إيداع كاش..." class="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
+        </div>
+
+        <!-- ملخص الحسبة الفورية -->
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">إجمالي المخصوم من المُرسِل (المبلغ + الرسوم):</span>
+            <strong id="transferTotalDeductedLabel" class="num-inline text-rose-600 dark:text-rose-400 font-black">-0.00 ج.م</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">المُضاف الصافي للحساب المُستقبِل:</span>
+            <strong id="transferNetAddedLabel" class="num-inline text-emerald-600 dark:text-emerald-400 font-black">+0.00 ج.م</strong>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-slate-200 dark:border-slate-800">
+            <span class="font-bold text-amber-700 dark:text-amber-300">التأثير على الرصيد الكلي (رسوم التحويل):</span>
+            <strong id="transferCapitalImpactLabel" class="num-inline text-amber-600 dark:text-amber-400 font-black">-0.00 ج.م</strong>
+          </div>
+        </div>
+
+        <div id="transferWarningBox" class="hidden p-3 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-xs font-bold text-rose-600 dark:text-rose-300"></div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('internalTransferModal')" class="flex-1 min-h-[46px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitInternalTransfer()" class="flex-1 min-h-[46px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-black shadow-md shadow-sky-600/20">✓ تأكيد التحويل وخصم الرسوم</button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-extrabold text-slate-600 dark:text-slate-300">سجل التحويلات الداخلية الأخيرة:</span>
+          <span class="text-amber-600 dark:text-amber-400 font-bold">إجمالي الرسوم: <strong id="totalTransferFeesBadge" class="num-inline">0.00</strong> ج.م</span>
+        </div>
+        <div id="internalTransfersRecentList" class="max-h-44 overflow-y-auto space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== المنطق البرمجي الكامل للتطبيق ==================== -->
   <script>
     const STORAGE_KEY = 'daftar_cash_eg_v4_wallets';
@@ -1882,6 +1982,9 @@
           settlement,
           customerName: t.customerName || t.clientName || 'عميل نقدي',
           customerPhone: t.customerPhone || t.clientPhone || '',
+          fromChannel: t.fromChannel || '',
+          toChannel: t.toChannel || '',
+          transferId: t.transferId || '',
           note: t.note || '',
           date: t.date || new Date(t.createdAt || Date.now()).toISOString(),
           createdAt: t.createdAt || Date.now()
@@ -1905,12 +2008,24 @@
         createdAt: e.createdAt || Date.now()
       })) : [];
 
+      const internalTransfers = Array.isArray(raw.internalTransfers) ? raw.internalTransfers.map(tr => ({
+        id: tr.id || ('itr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        fromId: tr.fromId || 'drawer',
+        toId: tr.toId || 'vodafone',
+        amount: Number(tr.amount) || 0,
+        fee: Number(tr.fee) || 0,
+        note: tr.note || '',
+        date: tr.date || new Date(tr.createdAt || Date.now()).toISOString(),
+        createdAt: tr.createdAt || Date.now()
+      })) : [];
+
       return {
-        version: 7,
+        version: 8,
         updatedAt: raw.updatedAt || Date.now(),
         cashDrawer,
         externalLoans,
         homeExpenses,
+        internalTransfers,
         channels,
         transactions: txs
       };
@@ -2521,7 +2636,7 @@
 
       for (const tx of appData.transactions) {
         if (tx.channel !== channelId) continue;
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
+        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.type === 'internal_transfer') continue;
 
         const amt = Number(tx.amount) || 0;
         const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
@@ -2563,6 +2678,7 @@
     function buildCustomersSummary() {
       const map = new Map();
       for (const tx of appData.transactions) {
+        if (tx.type === 'internal_transfer') continue;
         const name = (tx.customerName || 'عميل نقدي').trim();
         const key = name.toLowerCase();
         if (!map.has(key)) {
@@ -2639,7 +2755,7 @@
         const p = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
         totalProfit += p;
         if (isSameDay(tx.date || tx.createdAt, now)) {
-          todayCount++;
+          if (tx.type !== 'internal_transfer') todayCount++;
           todayProfit += p;
         }
       }
@@ -3544,6 +3660,215 @@
       });
     }
 
+    /* ==================== التحويل بين الحسابات والدرج بالرسوم ==================== */
+    function getTransferAccountName(accId) {
+      if (accId === 'drawer') return '💵 الدرج النقدي (الفلوس اللي معايا)';
+      const ch = appData.channels.find(c => c.id === accId);
+      return ch ? ch.name : accId;
+    }
+
+    function getTransferAccountBalance(accId) {
+      if (accId === 'drawer') return Number(appData.cashDrawer) || 0;
+      const ch = appData.channels.find(c => c.id === accId);
+      return ch ? (Number(ch.balance) || 0) : 0;
+    }
+
+    function buildTransferAccountOptionsHtml() {
+      const drawerOpt = `<option value="drawer">💵 الدرج النقدي — الرصيد: ${formatMoney(appData.cashDrawer)} ج.م</option>`;
+      const chOpts = appData.channels.map(c =>
+        `<option value="${c.id}">${escapeHtml(c.name)} — الرصيد: ${formatMoney(c.balance)} ج.م</option>`
+      ).join('');
+      return drawerOpt + chOpts;
+    }
+
+    function openInternalTransferModal() {
+      const fromSel = document.getElementById('transferFromSelect');
+      const toSel = document.getElementById('transferToSelect');
+      const optsHtml = buildTransferAccountOptionsHtml();
+      fromSel.innerHTML = optsHtml;
+      toSel.innerHTML = optsHtml;
+
+      if (appData.channels.length >= 2) {
+        fromSel.value = appData.channels[0].id;
+        toSel.value = appData.channels[1].id;
+      } else if (appData.channels.length === 1) {
+        fromSel.value = appData.channels[0].id;
+        toSel.value = 'drawer';
+      }
+
+      document.getElementById('transferAmountInput').value = '';
+      document.getElementById('transferFeeInput').value = '0';
+      document.getElementById('transferNoteInput').value = '';
+      updateInternalTransferPreview();
+      renderInternalTransfersList();
+      document.getElementById('internalTransferModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('transferAmountInput').focus(), 80);
+    }
+
+    function setQuickTransferFee(val) {
+      document.getElementById('transferFeeInput').value = val;
+      updateInternalTransferPreview();
+    }
+
+    function updateInternalTransferPreview() {
+      const fromId = document.getElementById('transferFromSelect').value;
+      const toId = document.getElementById('transferToSelect').value;
+      const amount = Math.max(0, parseFloat(document.getElementById('transferAmountInput').value) || 0);
+      const fee = Math.max(0, parseFloat(document.getElementById('transferFeeInput').value) || 0);
+      const totalDeducted = Math.round((amount + fee) * 100) / 100;
+
+      document.getElementById('transferTotalDeductedLabel').textContent = `-${formatMoney(totalDeducted)} ج.م`;
+      document.getElementById('transferNetAddedLabel').textContent = `+${formatMoney(amount)} ج.م`;
+      document.getElementById('transferCapitalImpactLabel').textContent = `-${formatMoney(fee)} ج.م`;
+
+      const warnBox = document.getElementById('transferWarningBox');
+      const warns = [];
+      if (fromId === toId) {
+        warns.push('لا يمكن التحويل من وإلى نفس الحساب! اختر حساباً مختلفاً.');
+      }
+      const fromBal = getTransferAccountBalance(fromId);
+      if (totalDeducted > fromBal && totalDeducted > 0) {
+        warns.push(`تنبيه: إجمالي المخصوم (${formatMoney(totalDeducted)} ج.م) أكبر من رصيد ${getTransferAccountName(fromId)} الحالي (${formatMoney(fromBal)} ج.م).`);
+      }
+
+      if (warns.length) {
+        warnBox.innerHTML = warns.join('<br/>');
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+    }
+
+    function submitInternalTransfer() {
+      const fromId = document.getElementById('transferFromSelect').value;
+      const toId = document.getElementById('transferToSelect').value;
+      const amount = Math.round((parseFloat(document.getElementById('transferAmountInput').value) || 0) * 100) / 100;
+      const fee = Math.round((parseFloat(document.getElementById('transferFeeInput').value) || 0) * 100) / 100;
+      const note = document.getElementById('transferNoteInput').value.trim();
+
+      if (fromId === toId) {
+        showToast('اختر حسابين مختلفين لإتمام التحويل.', 'error');
+        return;
+      }
+      if (amount <= 0) {
+        showToast('أدخل مبلغ التحويل أولاً.', 'error');
+        return;
+      }
+      if (fee < 0) {
+        showToast('رسوم التحويل لا يمكن أن تكون سالبة.', 'error');
+        return;
+      }
+
+      const totalDeducted = Math.round((amount + fee) * 100) / 100;
+
+      // 1. خصم (المبلغ + رسوم التحويل) من الحساب المُرسِل
+      if (fromId === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - totalDeducted) * 100) / 100;
+      } else {
+        const fromCh = getChannelById(fromId);
+        if (fromCh) {
+          fromCh.balance = Math.round(((Number(fromCh.balance) || 0) - totalDeducted) * 100) / 100;
+        }
+      }
+
+      // 2. إضافة المبلغ الصافي إلى الحساب المُستقبِل
+      if (toId === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      } else {
+        const toCh = getChannelById(toId);
+        if (toCh) {
+          toCh.balance = Math.round(((Number(toCh.balance) || 0) + amount) * 100) / 100;
+        }
+      }
+
+      const fromName = getTransferAccountName(fromId);
+      const toName = getTransferAccountName(toId);
+      const transferId = 'itr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const nowIso = new Date().toISOString();
+
+      if (!Array.isArray(appData.internalTransfers)) appData.internalTransfers = [];
+      appData.internalTransfers.unshift({
+        id: transferId,
+        fromId,
+        toId,
+        amount,
+        fee,
+        note,
+        date: nowIso,
+        createdAt: Date.now()
+      });
+
+      // تسجيل الحركة في سجل العمليات العام مع خصم رسوم التحويل (-fee) من صافي الربح والرصيد الكلي
+      const logChannelId = fromId !== 'drawer' ? fromId : (toId !== 'drawer' ? toId : (appData.channels[0]?.id || 'vodafone'));
+      appData.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: logChannelId,
+        fromChannel: fromId,
+        toChannel: toId,
+        transferId,
+        type: 'internal_transfer',
+        amount,
+        customerPaid: amount,
+        myPaid: totalDeducted,
+        fee: fee > 0 ? -fee : 0,
+        networkFee: 0,
+        feeMode: 'extra',
+        settlement: 'cash',
+        customerName: `تحويل: ${fromName} ← ${toName}`,
+        customerPhone: '',
+        note: note || (fee > 0 ? `تحويل داخلي (رسوم: ${formatMoney(fee)} ج.م خُصمت من الرصيد الكلي)` : 'تحويل داخلي بدون رسوم'),
+        date: nowIso,
+        createdAt: Date.now()
+      });
+
+      persistDataAndSync();
+      document.getElementById('transferAmountInput').value = '';
+      document.getElementById('transferFeeInput').value = '0';
+      document.getElementById('transferNoteInput').value = '';
+      updateInternalTransferPreview();
+      renderInternalTransfersList();
+      renderAll();
+
+      showToast(
+        fee > 0
+          ? `تم تحويل ${formatMoney(amount)} ج.م من ${fromName} إلى ${toName} وخصم رسوم ${formatMoney(fee)} ج.م من الرصيد الكلي ✓`
+          : `تم تحويل ${formatMoney(amount)} ج.م من ${fromName} إلى ${toName} بنجاح ✓`,
+        'success'
+      );
+    }
+
+    function renderInternalTransfersList() {
+      const list = Array.isArray(appData.internalTransfers) ? appData.internalTransfers : [];
+      const totalFees = list.reduce((s, item) => s + (Number(item.fee) || 0), 0);
+      const badgeEl = document.getElementById('totalTransferFeesBadge');
+      if (badgeEl) badgeEl.textContent = formatMoney(totalFees);
+
+      const box = document.getElementById('internalTransfersRecentList');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div class="p-4 text-center text-[11px] text-slate-400">لا توجد تحويلات داخلية مسجلة بعد.</div>';
+        return;
+      }
+
+      box.innerHTML = list.slice(0, 15).map(tr => {
+        const dtStr = new Date(tr.date || tr.createdAt || Date.now()).toLocaleString('ar-EG', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(getTransferAccountName(tr.fromId))} ← ${escapeHtml(getTransferAccountName(tr.toId))}</div>
+              <div class="text-slate-400 num-inline">${dtStr}${tr.note ? ` • ${escapeHtml(tr.note)}` : ''}</div>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="font-black num-inline text-sky-600 dark:text-sky-400">${formatMoney(tr.amount)} ج.م</div>
+              <div class="text-[10px] num-inline text-amber-600 dark:text-amber-400 font-bold">رسوم: -${formatMoney(tr.fee)} ج.م</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function openDrawerEditModal() {
       document.getElementById('editDrawerBalanceInput').value = appData.cashDrawer || 0;
       document.getElementById('drawerEditModal').classList.remove('hidden');
@@ -3752,7 +4077,7 @@
       for (const tx of appData.transactions) {
         if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
         if (toDateKey(tx.date || tx.createdAt) !== dateKey) continue;
-        txCount++;
+        if (tx.type !== 'internal_transfer') txCount++;
         const amt = Number(tx.amount) || 0;
         if (tx.type === 'out') outTotal += amt;
         else if (tx.type === 'in' || tx.type === 'topup') inTotal += amt;
@@ -3946,7 +4271,8 @@
       const typeBadges = {
         out: '<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">دفع خدمة (-)</span>',
         in: '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold">استلام (+)</span>',
-        topup: '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-extrabold">تغذية (+)</span>'
+        topup: '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-extrabold">تغذية (+)</span>',
+        internal_transfer: '<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold">⇄ تحويل داخلي</span>'
       };
       const settleBadges = {
         due_from_customer: '<span class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">آجل عليه</span>',
@@ -3970,18 +4296,23 @@
                 ${tx.note ? ` • <span>${escapeHtml(tx.note)}</span>` : ''}
               </div>
               <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 num-inline">
-                العميل: <strong>${formatMoney(custPaid)}</strong> | الخدمة: <strong>${formatMoney(myPaid)}</strong>
+                ${tx.type === 'internal_transfer'
+                  ? `المُحوَّل: <strong>${formatMoney(tx.amount)}</strong> | رسوم التحويل (خُصمت من الكلي): <strong class="text-amber-600 dark:text-amber-400">${formatMoney(Math.abs(netProfit))} ج.م</strong>`
+                  : `العميل: <strong>${formatMoney(custPaid)}</strong> | الخدمة: <strong>${formatMoney(myPaid)}</strong>`
+                }
               </div>
             </div>
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
             <div class="text-left">
-              <div class="text-xs sm:text-sm font-black num-inline ${tx.type === 'out' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
-                ${tx.type === 'out' ? '-' : '+'}${formatMoney(tx.amount)} ج.م
+              <div class="text-xs sm:text-sm font-black num-inline ${tx.type === 'internal_transfer' ? 'text-indigo-600 dark:text-indigo-300' : (tx.type === 'out' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')}">
+                ${tx.type === 'internal_transfer' ? '⇄ ' : (tx.type === 'out' ? '-' : '+')}${formatMoney(tx.amount)} ج.م
               </div>
-              <div class="text-[10px] num-inline text-emerald-600 dark:text-emerald-400 font-extrabold">ربح: ${netProfit >= 0 ? '+' : ''}${formatMoney(netProfit)}</div>
+              <div class="text-[10px] num-inline ${netProfit < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} font-extrabold">
+                ${tx.type === 'internal_transfer' ? `رسوم: -${formatMoney(Math.abs(netProfit))}` : `ربح: ${netProfit >= 0 ? '+' : ''}${formatMoney(netProfit)}`}
+              </div>
             </div>
-            ${(tx.settlement !== 'debt_settled_in' && tx.settlement !== 'debt_settled_out') ? `<button type="button" onclick="openEditTransactionModal('${tx.id}')" title="تعديل العملية" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-sky-500/15 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-sky-500 flex items-center justify-center text-xs transition">✏️</button>` : ''}
+            ${(tx.settlement !== 'debt_settled_in' && tx.settlement !== 'debt_settled_out' && tx.type !== 'internal_transfer') ? `<button type="button" onclick="openEditTransactionModal('${tx.id}')" title="تعديل العملية" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-sky-500/15 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-sky-500 flex items-center justify-center text-xs transition">✏️</button>` : ''}
             <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" title="حذف" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-rose-500/15 border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 flex items-center justify-center transition">✕</button>
           </div>
         </div>
@@ -4259,7 +4590,25 @@
           const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
           const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
 
-          if (tx.settlement === 'debt_settled_in') {
+          if (tx.type === 'internal_transfer') {
+            const trFee = Math.abs(Number(tx.fee) || 0);
+            const totalDeducted = Math.round((amt + trFee) * 100) / 100;
+            if (tx.fromChannel === 'drawer') {
+              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + totalDeducted) * 100) / 100;
+            } else {
+              const fromCh = appData.channels.find(c => c.id === tx.fromChannel);
+              if (fromCh) fromCh.balance = Math.round(((Number(fromCh.balance) || 0) + totalDeducted) * 100) / 100;
+            }
+            if (tx.toChannel === 'drawer') {
+              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+            } else {
+              const toCh = appData.channels.find(c => c.id === tx.toChannel);
+              if (toCh) toCh.balance = Math.round(((Number(toCh.balance) || 0) - amt) * 100) / 100;
+            }
+            if (Array.isArray(appData.internalTransfers) && tx.transferId) {
+              appData.internalTransfers = appData.internalTransfers.filter(it => it.id !== tx.transferId);
+            }
+          } else if (tx.settlement === 'debt_settled_in') {
             appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
           } else if (tx.settlement === 'debt_settled_out') {
             appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
