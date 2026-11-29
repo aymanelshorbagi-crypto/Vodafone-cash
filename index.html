@@ -343,14 +343,14 @@
         <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">تحويلات تجار + آجل عملاء</div>
       </div>
 
-      <!-- 7. مصاريف البيت (تُخصم من الحساب المختار) -->
+      <!-- 7. مصاريف البيت (تُخصم تلقائياً من الدرج) -->
       <div onclick="openHomeExpenseModal()" class="cursor-pointer bg-gradient-to-br from-orange-500/10 via-white to-white dark:from-orange-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-orange-500/50 border border-orange-500/30 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-orange-700 dark:text-orange-300 truncate">🏠 مصاريف البيت</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/15 text-orange-600 dark:text-orange-300 shrink-0">+ صرف</span>
         </div>
         <div id="kpiHomeExpensesToday" class="text-base sm:text-lg font-black num-inline text-orange-600 dark:text-orange-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
-        <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">تُخصم من الحساب المختار</div>
+        <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">إجمالي المصروف: <strong id="kpiHomeExpensesTotal" class="num-inline">0</strong> ج.م</div>
       </div>
 
       <!-- 8. صافي ربح اليوم -->
@@ -816,12 +816,12 @@
         <div id="merchantReceivablesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- 7. قسم مصاريف البيت (تُخصم من الحساب المختار) -->
+      <!-- 7. قسم مصاريف البيت (تُخصم تلقائياً من الفلوس النقدية اللي معايا) -->
       <div id="homeExpensesSection" class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">7. مصاريف البيت (تُخصم من الحساب المختار)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">حدد الحساب اللي دفعت منه (الدرج النقدي، انستاباي، فودافون كاش، فوري...) ليتم خصم المصروف منه تلقائياً</p>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">7. مصاريف البيت (تُخصم تلقائياً من الفلوس اللي معايا)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">أي مبلغ تصرفه للبيت يتسجل هنا ويتخصم فوراً وبشكل تلقائي من إجمالي النقدية بالدرج</p>
           </div>
           <button type="button" onclick="openHomeExpenseModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold transition">
             + تسجيل مصروف بيت جديد
@@ -1528,22 +1528,17 @@
         <div class="flex items-center gap-2">
           <span class="text-xl">🏠</span>
           <div>
-            <h3 class="text-base sm:text-lg font-black">مصاريف البيت (تحديد الحساب المخصوم منه)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">اختر الحساب اللي دفعت منه (الدرج النقدي، انستاباي، فودافون كاش...) ليُخصم منه تلقائياً</p>
+            <h3 class="text-base sm:text-lg font-black">مصاريف البيت (خصم تلقائي من الفلوس اللي معايا)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">أي مبلغ تسجله هنا بيتخصم تلقائياً من إجمالي الفلوس النقدية اللي معاك بالدرج</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('homeExpenseModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
 
       <div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-1">
+        <div class="flex items-center justify-between">
           <span class="text-xs font-black text-orange-700 dark:text-orange-300">+ تسجيل مصروف جديد للبيت</span>
-          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">رصيد الحساب المختار: <strong id="homeExpModalCurrentCash" class="num-inline text-emerald-600 dark:text-emerald-400">0 ج.م</strong></span>
-        </div>
-
-        <div>
-          <label for="homeExpAccountSelect" class="block text-xs font-extrabold mb-1 text-slate-800 dark:text-slate-200">💳 يتخصم من أي حساب؟</label>
-          <select id="homeExpAccountSelect" onchange="updateHomeExpSelectedBalance()" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#090d16] border border-orange-500/40 focus:border-orange-500 focus:outline-none text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white"></select>
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">الرصيد النقدي الحالي: <strong id="homeExpModalCurrentCash" class="num-inline text-emerald-600 dark:text-emerald-400">0 ج.م</strong></span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1565,7 +1560,7 @@
         </div>
 
         <button type="button" onclick="addHomeExpense()" class="w-full min-h-[46px] py-2.5 px-5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-black shadow-md shadow-orange-600/20 transition active:scale-98">
-          ✓ حفظ وخصم من الحساب المختار
+          ✓ حفظ وخصم من الفلوس اللي معايا تلقائياً
         </button>
       </div>
 
@@ -1877,7 +1872,6 @@
 
     /* ==================== مواءمة البيانات وضمان وجود ماي فوري وماكينتي فوري ==================== */
     function ensureFawryChannelsPresent(channels) {
-      // ترقية تلقائية لماكينتي فوري القديمتين إلى (أساسي + Air Time) مع الحفاظ على أي رصيد أو بيانات سابقة
       const pos1OldIdx = channels.findIndex(c => c.id === 'fawry_pos1');
       if (pos1OldIdx !== -1) {
         const old1 = channels[pos1OldIdx];
@@ -2013,7 +2007,6 @@
         id: e.id || ('hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         title: e.title || 'مصروف بيت',
         amount: Number(e.amount) || 0,
-        accountId: e.accountId || 'drawer',
         date: e.date || new Date(e.createdAt || Date.now()).toISOString(),
         createdAt: e.createdAt || Date.now()
       })) : [];
@@ -2655,7 +2648,7 @@
             totalOut += deducted;
             if (txKey === refKey) dayOut += deducted;
             if (isSameMonth(txDate, refDate)) monthOut += deducted;
-            const trFee = Number(tx.fee) || 0; // سالب لأنها رسوم مخصومة
+            const trFee = Number(tx.fee) || 0;
             totalProfit += trFee;
             if (txKey === refKey) dayProfit += trFee;
           } else if (tx.toChannel === channelId) {
@@ -3084,66 +3077,67 @@
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">نوع العملية:</span><strong>${typeNames[wizardState.type]}</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الفلوس اللي أخدتها من العميل:</span><strong class="num-inline">${formatMoney(customerPaid)} ج.م</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الفلوس اللي دفعتها للخدمة:</span><strong class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(myPaid)} ج.م</strong></div>
-        <div class="flex justify-between pt-1.5 border-t border-slate-200 dark:border-slate-800"><span class="font-bold">صافي الربح (الفرق):</span><strong class="num-inline text-emerald-600 dark:text-emerald-400 text-sm">${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">حالة السداد:</span><strong>${settleNames[settlement]}</strong></div>
+        <div class="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800"><span class="text-slate-500 dark:text-slate-400">الربح المحسوب تلقائياً:</span><strong class="num-inline text-emerald-600 dark:text-emerald-400 font-black">${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م</strong></div>
       `;
     }
 
     function submitTransaction() {
+      const ch = getChannelById(wizardState.channelId);
       const { customerPaid, myPaid, profit } = getParsedWizardNumbers();
       if (customerPaid <= 0 && myPaid <= 0) {
-        showToast('أدخل المبلغ المدفوع للعملية أولاً.', 'error');
-        goToWizardStep(3);
+        showToast('يرجى إدخال المبلغ أولاً.', 'error');
         return;
       }
 
-      const settlement = document.getElementById('txSettlementSelect').value;
       const customerName = document.getElementById('txCustomerName').value.trim() || 'عميل نقدي';
       const customerPhone = document.getElementById('txCustomerPhone').value.trim();
+      const settlement = document.getElementById('txSettlementSelect').value;
       const note = document.getElementById('txNoteInput').value.trim();
-      const dateVal = document.getElementById('txDateInput').value || new Date().toISOString();
+      const dateRaw = document.getElementById('txDateInput').value;
+      const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
 
-      const ch = getChannelById(wizardState.channelId);
+      let baseAmount = wizardState.type === 'out' ? myPaid : customerPaid;
 
-      // تحديث رصيد الحساب / المحفظة / ماكينة فوري
       if (wizardState.type === 'out') {
         ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
-      } else if (wizardState.type === 'in' || wizardState.type === 'topup') {
+        if (settlement === 'cash') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + customerPaid) * 100) / 100;
+        }
+      } else if (wizardState.type === 'in') {
+        ch.balance = Math.round(((Number(ch.balance) || 0) + customerPaid) * 100) / 100;
+        if (settlement === 'cash') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
+        }
+      } else {
         ch.balance = Math.round(((Number(ch.balance) || 0) + customerPaid) * 100) / 100;
       }
 
-      // تحديث رصيد الدرج النقدي إذا كانت العملية نقدية
-      if (settlement === 'cash') {
-        if (wizardState.type === 'out') {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + customerPaid) * 100) / 100;
-        } else if (wizardState.type === 'in') {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
-        }
-      }
-
-      const txAmount = wizardState.type === 'out' ? myPaid : customerPaid;
-      const tx = {
+      appData.transactions.unshift({
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: ch.id,
         type: wizardState.type,
-        amount: txAmount,
+        amount: baseAmount,
         customerPaid,
         myPaid,
         fee: profit,
         networkFee: 0,
-        feeMode: 'extra',
+        feeMode: 'auto_diff',
         settlement,
         customerName,
         customerPhone,
         note,
-        date: new Date(dateVal).toISOString(),
+        date: isoDate,
         createdAt: Date.now()
-      };
+      });
 
-      appData.transactions.unshift(tx);
       persistDataAndSync();
+      resetWizardForm();
+      renderAll();
+      showToast(`تم تسجيل العملية! الربح المحسوب: ${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`, 'success');
+    }
 
-      // تصفير الحقول للعملية التالية
+    function resetWizardForm() {
       document.getElementById('txCustomerPaidInput').value = '';
       document.getElementById('txMyPaidInput').value = '';
       myPaidManuallyEdited = false;
@@ -3151,124 +3145,281 @@
       document.getElementById('txCustomerPhone').value = '';
       document.getElementById('txNoteInput').value = '';
       document.getElementById('txSettlementSelect').value = 'cash';
-      setNowInDateInput();
-
-      goToWizardStep(1);
-      renderAll();
-      showToast(`تم تسجيل العملية على ${ch.name} (الربح: ${formatMoney(profit)} ج.م)`, 'success');
+      setDefaultTxDateInput();
+      wizardState.step = 1;
+      updateWizardStepUI();
+      updateWizardCalculation();
     }
 
-    /* ==================== عرض بطاقات المحافظ وانستاباي وفوري ==================== */
-    function renderWalletsSections() {
-      const walletsContainer = document.getElementById('electronicWalletsGrid');
-      const instapayContainer = document.getElementById('instapayWalletsGrid');
-      const fawryContainer = document.getElementById('fawryChannelsGrid');
+    function setDefaultTxDateInput() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('txDateInput').value = now.toISOString().slice(0, 16);
+    }
 
-      const buildCard = (ch) => {
-        const st = computeChannelStats(ch.id);
-        const dailyPct = st.dailyLimit > 0 ? Math.min(100, Math.round((st.dayOut / st.dailyLimit) * 100)) : 0;
-        const monthlyPct = st.monthlyLimit > 0 ? Math.min(100, Math.round((st.monthOut / st.monthlyLimit) * 100)) : 0;
-        const dailyColor = dailyPct >= 90 ? 'bg-rose-500' : dailyPct >= 70 ? 'bg-amber-400' : 'bg-emerald-500';
-        const monthlyColor = monthlyPct >= 90 ? 'bg-rose-500' : monthlyPct >= 70 ? 'bg-amber-400' : 'bg-sky-500';
+    /* ==================== عرض الأقسام الثلاثة في تبويب حساباتي ==================== */
+    function renderChannelCardHtml(ch, isDefaultProtected) {
+      const st = computeChannelStats(ch.id);
+      const dailyPct = Math.min(100, Math.round((st.dayOut / (st.dailyLimit || 1)) * 100));
+      const monthlyPct = Math.min(100, Math.round((st.monthOut / (st.monthlyLimit || 1)) * 100));
+      const dailyBarColor = dailyPct >= 90 ? 'bg-rose-500' : dailyPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+      const monthlyBarColor = monthlyPct >= 90 ? 'bg-rose-500' : monthlyPct >= 70 ? 'bg-amber-500' : 'bg-sky-500';
 
-        return `
-          <div onclick="openWalletEditModal('${ch.id}')" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm transition space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${getChannelLogoHtml(ch, 'w-12 h-12')}
-                <div class="truncate">
-                  <div class="font-black text-sm text-slate-900 dark:text-white truncate">${escapeHtml(ch.name)}</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || 'اضغط للتعديل أو إضافة صورة')}</div>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0">تعديل</span>
-            </div>
-
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between">
-              <span class="text-xs text-slate-500 dark:text-slate-400">الرصيد الحالي:</span>
-              <span class="text-lg font-black num-inline text-slate-900 dark:text-white">${formatMoney(st.balance)} <span class="text-xs font-medium text-slate-400">ج.م</span></span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-50 dark:bg-[#090d16] rounded-xl p-2 text-center text-[11px]">
-              <div>
-                <span class="text-slate-400 block text-[10px]">الوارد</span>
-                <strong class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(st.totalIn)}</strong>
-              </div>
-              <div>
-                <span class="text-slate-400 block text-[10px]">المدفوع</span>
-                <strong class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(st.totalOut)}</strong>
-              </div>
-              <div>
-                <span class="text-slate-400 block text-[10px]">الربح</span>
-                <strong class="num-inline text-amber-600 dark:text-amber-300">${formatMoney(st.totalProfit)}</strong>
+      return `
+        <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-sm hover:border-emerald-500/40 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              ${getChannelLogoHtml(ch, 'w-11 h-11')}
+              <div class="truncate">
+                <h3 class="font-black text-slate-900 dark:text-white text-sm sm:text-base truncate">${escapeHtml(ch.name)}</h3>
+                <div class="text-xs text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || 'اضغط تعديل لإضافة الرقم/الكود')}</div>
               </div>
             </div>
+            <button type="button" onclick="openEditWalletModal('${ch.id}', ${isDefaultProtected})" class="min-h-[34px] px-3 py-1 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold shrink-0">
+              تعديل
+            </button>
+          </div>
 
-            <div class="space-y-1">
-              <div class="flex justify-between text-[10px]">
-                <span class="text-slate-500 dark:text-slate-400">الليمت اليومي المتبقي: <strong class="num-inline text-slate-800 dark:text-slate-200">${formatMoney(st.dailyRemaining)}</strong></span>
-                <span class="num-inline text-slate-400">${dailyPct}%</span>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">الرصيد الحالي:</span>
+            <span class="text-lg sm:text-xl font-black num-inline text-slate-900 dark:text-white">${formatMoney(st.balance)} <span class="text-xs text-slate-400">ج.م</span></span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-[#1e293b]/50">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 block">داخل اليوم</span>
+              <strong class="num-inline text-emerald-600 dark:text-emerald-400">+${formatMoney(st.dayIn)}</strong>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-[#1e293b]/50">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 block">خارج اليوم</span>
+              <strong class="num-inline text-rose-600 dark:text-rose-400">-${formatMoney(st.dayOut)}</strong>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-[#1e293b]/50">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 block">إجمالي الربح</span>
+              <strong class="num-inline text-amber-600 dark:text-amber-300">+${formatMoney(st.totalProfit)}</strong>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-500 dark:text-slate-400">متبقي الليمت اليومي:</span>
+                <span class="font-bold num-inline">${formatMoney(st.dailyRemaining)} / ${formatMoney(st.dailyLimit)} ج.م</span>
               </div>
-              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="${dailyColor} h-full rounded-full" style="width:${dailyPct}%"></div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full ${dailyBarColor} transition-all" style="width: ${dailyPct}%"></div>
               </div>
             </div>
-
-            <div class="space-y-1">
-              <div class="flex justify-between text-[10px]">
-                <span class="text-slate-500 dark:text-slate-400">الليمت الشهري المتبقي: <strong class="num-inline text-slate-800 dark:text-slate-200">${formatMoney(st.monthlyRemaining)}</strong></span>
-                <span class="num-inline text-slate-400">${monthlyPct}%</span>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-500 dark:text-slate-400">متبقي الليمت الشهري:</span>
+                <span class="font-bold num-inline">${formatMoney(st.monthlyRemaining)} / ${formatMoney(st.monthlyLimit)} ج.م</span>
               </div>
-              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="${monthlyColor} h-full rounded-full" style="width:${monthlyPct}%"></div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full ${monthlyBarColor} transition-all" style="width: ${monthlyPct}%"></div>
               </div>
             </div>
           </div>
-        `;
-      };
 
-      const walletsList = appData.channels.filter(c => c.category === 'wallet');
-      const bankList = appData.channels.filter(c => c.category === 'bank');
+          <div class="pt-1">
+            <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+              + تسجيل عملية على ${escapeHtml(ch.name)}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWalletsSections() {
+      const protectedIds = ['vodafone', 'instapay', 'axis', 'wepay', 'myfawry', 'fawry_pos1_main', 'fawry_pos1_air', 'fawry_pos2_main', 'fawry_pos2_air'];
+
+      const wallets = appData.channels.filter(c => c.category === 'wallet');
+      const banks = appData.channels.filter(c => c.category === 'bank');
       const fawryList = appData.channels.filter(c => c.category === 'fawry');
 
-      walletsContainer.innerHTML = walletsList.length
-        ? walletsList.map(buildCard).join('')
-        : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد محافظ إلكترونية مضافة.</div>';
+      document.getElementById('electronicWalletsGrid').innerHTML = wallets.map(c => renderChannelCardHtml(c, protectedIds.includes(c.id))).join('');
+      document.getElementById('instapayWalletsGrid').innerHTML = banks.length
+        ? banks.map(c => renderChannelCardHtml(c, protectedIds.includes(c.id))).join('')
+        : '<div class="col-span-full text-center py-6 text-xs text-slate-400">لا توجد حسابات انستاباي.</div>';
 
-      instapayContainer.innerHTML = bankList.length
-        ? bankList.map(buildCard).join('')
-        : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد حسابات انستاباي مضافة بعد. اضغط "+ إضافة حساب انستاباي بصورة".</div>';
-
-      fawryContainer.innerHTML = fawryList.length
-        ? fawryList.map(buildCard).join('')
-        : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد حسابات فوري مضافة.</div>';
-
+      document.getElementById('fawryChannelsGrid').innerHTML = fawryList.map(c => renderChannelCardHtml(c, protectedIds.includes(c.id))).join('');
       renderExternalLoansSection();
-      renderCashInHandAndReceivablesSections();
+      renderMyCashAndReceivablesSections();
       renderHomeExpensesSection();
     }
 
-    function goToWalletsSubSection(sectionId) {
-      switchView('wallets');
-      setTimeout(() => {
-        const el = document.getElementById(sectionId);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+    /* ==================== إدارة الفلوس المأخوذة من الناس (قروض بالمصري والدولار) ==================== */
+    function renderExternalLoansSection() {
+      const totals = getExternalLoansTotals();
+      const egpEl = document.getElementById('loansSectionTotalEgp');
+      const usdEl = document.getElementById('loansSectionTotalUsd');
+      if (egpEl) egpEl.textContent = `${formatMoney(totals.egp)} ج.م`;
+      if (usdEl) usdEl.textContent = `$${formatMoney(totals.usd)} USD`;
+
+      const grid = document.getElementById('externalLoansGrid');
+      if (!grid) return;
+
+      const loans = Array.isArray(appData.externalLoans) ? appData.externalLoans : [];
+      if (!loans.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 px-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-dashed border-slate-300 dark:border-slate-800 text-xs text-slate-500">لا توجد مبالغ مسجلة مأخوذة من أشخاص حالياً. اضغط "+ إضافة مبلغ / قرض جديد" للتسجيل بالمصري أو الدولار.</div>`;
+        return;
+      }
+
+      grid.innerHTML = loans.map(l => {
+        const isUsd = l.currency === 'USD';
+        const badgeClass = isUsd
+          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+          : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30';
+        const formattedAmt = isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`;
+        const dateStr = new Date(l.createdAt || Date.now()).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        return `
+          <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-sm text-slate-900 dark:text-white truncate">👤 ${escapeHtml(l.personName)}</div>
+                <div class="text-[11px] text-slate-400 num-inline mt-0.5">${dateStr}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-black shrink-0 ${badgeClass}">${isUsd ? '🇺🇸 USD' : '🇪🇬 EGP'}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs text-slate-500">المبلغ المستلم:</span>
+              <strong class="text-base font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${formattedAmt}</strong>
+            </div>
+            ${l.note ? `<div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1e293b]/50 px-2.5 py-1.5 rounded-lg">${escapeHtml(l.note)}</div>` : ''}
+            <div class="flex items-center justify-end gap-1.5 pt-1">
+              <button type="button" onclick="settleOrDeleteExternalLoan('${l.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">✓ تم السداد / حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function renderCashInHandAndReceivablesSections() {
-      // 1. تحديث قسم الفلوس النقدى اللي في إيدي
-      const cashEl = document.getElementById('cashInHandSectionTotal');
-      if (cashEl) cashEl.textContent = `${formatMoney(appData.cashDrawer)} ج.م`;
+    function openExternalLoansModal() {
+      document.getElementById('loanPersonNameInput').value = '';
+      document.getElementById('loanAmountInput').value = '';
+      document.getElementById('loanCurrencySelect').value = 'EGP';
+      document.getElementById('loanNoteInput').value = '';
+      renderExternalLoansModalList();
+      document.getElementById('externalLoansModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('loanPersonNameInput').focus(), 100);
+    }
 
+    function renderExternalLoansModalList() {
+      const totals = getExternalLoansTotals();
+      document.getElementById('modalLoansTotalEgp').textContent = `${formatMoney(totals.egp)} ج.م`;
+      document.getElementById('modalLoansTotalUsd').textContent = `$${formatMoney(totals.usd)} USD`;
+
+      const listEl = document.getElementById('modalLoansList');
+      const loans = Array.isArray(appData.externalLoans) ? appData.externalLoans : [];
+      if (!loans.length) {
+        listEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لا توجد قروض أو مبالغ مسجلة بعد.</div>';
+        return;
+      }
+
+      listEl.innerHTML = loans.map(l => {
+        const isUsd = l.currency === 'USD';
+        const formattedAmt = isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(l.personName)} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${isUsd ? 'دولار USD' : 'مصري EGP'}</span></div>
+              ${l.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(l.note)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-sm font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${formattedAmt}</strong>
+              <button type="button" onclick="settleOrDeleteExternalLoan('${l.id}')" title="سداد / حذف" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addExternalLoan() {
+      const personName = document.getElementById('loanPersonNameInput').value.trim();
+      const amount = parseFloat(document.getElementById('loanAmountInput').value) || 0;
+      const currency = document.getElementById('loanCurrencySelect').value === 'USD' ? 'USD' : 'EGP';
+      const note = document.getElementById('loanNoteInput').value.trim();
+
+      if (!personName) {
+        showToast('أدخل اسم الشخص أو الجهة.', 'error');
+        return;
+      }
+      if (amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من الصفر.', 'error');
+        return;
+      }
+
+      if (!Array.isArray(appData.externalLoans)) appData.externalLoans = [];
+      appData.externalLoans.unshift({
+        id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        personName,
+        amount,
+        currency,
+        note,
+        createdAt: Date.now()
+      });
+
+      persistDataAndSync();
+      document.getElementById('loanPersonNameInput').value = '';
+      document.getElementById('loanAmountInput').value = '';
+      document.getElementById('loanNoteInput').value = '';
+      renderExternalLoansModalList();
+      renderAll();
+      showToast(`تم تسجيل ${currency === 'USD' ? '$' + formatMoney(amount) + ' USD' : formatMoney(amount) + ' ج.م'} من (${personName})`, 'success');
+    }
+
+    function settleOrDeleteExternalLoan(loanId) {
+      const loan = (appData.externalLoans || []).find(l => l.id === loanId);
+      if (!loan) return;
+      const amtStr = loan.currency === 'USD' ? `$${formatMoney(loan.amount)} USD` : `${formatMoney(loan.amount)} ج.م`;
+      showConfirmModal({
+        title: 'تأكيد سداد / حذف المبلغ',
+        message: `هل تم سداد مبلغ (${amtStr}) إلى (${loan.personName}) وتريد حذفه من القائمة؟`,
+        confirmText: 'نعم، تم السداد',
+        confirmClass: 'bg-emerald-600 hover:bg-emerald-500',
+        onConfirm: () => {
+          appData.externalLoans = appData.externalLoans.filter(l => l.id !== loanId);
+          persistDataAndSync();
+          renderExternalLoansModalList();
+          renderAll();
+          showToast('تم تسجيل السداد وتحديث الرصيد.', 'success');
+        }
+      });
+    }
+
+    function quickStartTxForChannel(channelId) {
+      wizardState.channelId = channelId;
+      wizardState.step = 2;
+      switchView('home');
+      renderWizardChannelCards();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==================== إدارة الفلوس النقدى اللي في إيدي + الفلوس اللي باعتها للتجار وواجبة التحصيل ==================== */
+    function goToWalletsSubSection(elementId) {
+      switchView('wallets');
+      setTimeout(() => {
+        const el = document.getElementById(elementId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
+    function renderMyCashAndReceivablesSections() {
       const now = new Date();
-      let todayCashIn = 0;
-      let todayCashOut = 0;
+      let todayCashIn = 0, todayCashOut = 0;
+
       for (const tx of appData.transactions) {
         if (!isSameDay(tx.date || tx.createdAt, now)) continue;
+        if (tx.type === 'internal_transfer') {
+          if (tx.toChannel === 'drawer') todayCashIn += Number(tx.amount) || 0;
+          if (tx.fromChannel === 'drawer') todayCashOut += Number(tx.myPaid) || ((Number(tx.amount) || 0) + Math.abs(Number(tx.fee) || 0));
+          continue;
+        }
         const amt = Number(tx.amount) || 0;
         const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
         const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
+
         if (tx.settlement === 'debt_settled_in') {
           todayCashIn += amt;
         } else if (tx.settlement === 'debt_settled_out') {
@@ -3279,53 +3430,59 @@
         }
       }
 
-      const inEl = document.getElementById('cashInHandTodayIn');
-      const outEl = document.getElementById('cashInHandTodayOut');
-      if (inEl) inEl.textContent = `+${formatMoney(todayCashIn)} ج.م`;
-      if (outEl) outEl.textContent = `-${formatMoney(todayCashOut)} ج.م`;
+      const handTotalEl = document.getElementById('cashInHandSectionTotal');
+      const handInEl = document.getElementById('cashInHandTodayIn');
+      const handOutEl = document.getElementById('cashInHandTodayOut');
+      if (handTotalEl) handTotalEl.textContent = `${formatMoney(appData.cashDrawer)} ج.م`;
+      if (handInEl) handInEl.textContent = `+${formatMoney(todayCashIn)} ج.م`;
+      if (handOutEl) handOutEl.textContent = `-${formatMoney(todayCashOut)} ج.م`;
 
-      // 2. تحديث قسم الفلوس اللي باعتها للتجار وواجبة التحصيل
       const customers = buildCustomersSummary();
-      const receivablesList = customers.filter(c => c.dueFromCustomer > 0.01);
-      const totalReceivables = receivablesList.reduce((s, c) => s + c.dueFromCustomer, 0);
+      const debtors = customers.filter(c => c.dueFromCustomer > 0);
+      const totalReceivables = debtors.reduce((s, c) => s + c.dueFromCustomer, 0);
 
       const recTotalEl = document.getElementById('merchantReceivablesSectionTotal');
       const recCountEl = document.getElementById('merchantReceivablesCount');
+      const recGridEl = document.getElementById('merchantReceivablesGrid');
       if (recTotalEl) recTotalEl.textContent = `${formatMoney(totalReceivables)} ج.م`;
-      if (recCountEl) recCountEl.textContent = `${receivablesList.length} تاجر / عميل`;
+      if (recCountEl) recCountEl.textContent = `${debtors.length} تاجر / عميل`;
 
-      const grid = document.getElementById('merchantReceivablesGrid');
-      if (grid) {
-        grid.innerHTML = receivablesList.length
-          ? receivablesList.map(c => {
-              const safeNameAttr = escapeHtml(c.name).replace(/'/g, "\'");
-              const safePhoneAttr = escapeHtml(c.phone || '').replace(/'/g, "\'");
-              const lastTxWithNote = [...c.txs].find(t => t.settlement === 'due_from_customer' && t.note);
-              return `
-                <div class="p-4 rounded-2xl bg-white dark:bg-[#111827] border border-rose-500/30 flex flex-col justify-between gap-3 shadow-sm">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="font-black text-sm text-slate-900 dark:text-white truncate">${escapeHtml(c.name)}</div>
-                      <div class="text-[11px] text-slate-500 dark:text-slate-400 num-inline mt-0.5">${escapeHtml(c.phone || 'بدون رقم مسجل')}</div>
-                      ${lastTxWithNote ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">📝 ${escapeHtml(lastTxWithNote.note)}</div>` : ''}
-                    </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-black num-inline shrink-0">
-                      ${formatMoney(c.dueFromCustomer)} ج.م
-                    </span>
-                  </div>
-                  <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <button type="button" onclick="settleCustomerDebt('${safeNameAttr}', '${safePhoneAttr}', ${c.dueFromCustomer}, 'in')" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
-                      ✓ تحصيل للدرج الآن
-                    </button>
-                    <button type="button" onclick="openCustomerDetail('${safeNameAttr}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
-                      التفاصيل
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('')
-          : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد مبالغ باعتها للتجار أو العملاء واجبة التحصيل حالياً ✓</div>';
+      if (!recGridEl) return;
+      if (!debtors.length) {
+        recGridEl.innerHTML = `<div class="col-span-full text-center py-6 px-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-dashed border-slate-300 dark:border-slate-800 text-xs text-slate-500">لا توجد مبالغ واجبة التحصيل عند التجار أو العملاء حالياً. اضغط "+ إضافة مبلغ باعته لتاجر (واجب التحصيل)" للتسجيل.</div>`;
+        return;
       }
+
+      recGridEl.innerHTML = debtors.map(c => {
+        const lastDueTx = [...c.txs].find(t => t.settlement === 'due_from_customer');
+        const dateStr = lastDueTx ? new Date(lastDueTx.date || lastDueTx.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : '';
+        const noteStr = lastDueTx?.note || '';
+
+        return `
+          <div class="bg-white dark:bg-[#111827] border border-rose-500/35 rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-sm text-slate-900 dark:text-white truncate">🤝 ${escapeHtml(c.name)}</div>
+                <div class="text-[11px] text-slate-400 num-inline mt-0.5">${escapeHtml(c.phone || 'بدون رقم')} ${dateStr ? '• ' + dateStr : ''}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-black shrink-0">واجب التحصيل</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-800 dark:text-rose-200">المبلغ المطلوب تحصيله:</span>
+              <strong class="text-base font-black num-inline text-rose-600 dark:text-rose-400">${formatMoney(c.dueFromCustomer)} ج.م</strong>
+            </div>
+            ${noteStr ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1e293b]/50 px-2.5 py-1.5 rounded-lg truncate">${escapeHtml(noteStr)}</div>` : ''}
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="settleCustomerDebt('${encodeURIComponent(c.name)}', 'from_customer')" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                ✓ تم التحصيل (إضافة للدرج)
+              </button>
+              <button type="button" onclick="openCustomerDetail('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">
+                التفاصيل
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function openCashAdjustModal(mode) {
@@ -3335,25 +3492,25 @@
       const titleEl = document.getElementById('cashAdjustModalTitle');
       const btnEl = document.getElementById('cashAdjustSubmitBtn');
       if (mode === 'add') {
-        titleEl.textContent = '+ إضافة كاش للفلوس اللي في إيدي';
-        btnEl.textContent = '✓ إضافة للدرج';
+        titleEl.textContent = '💵 إضافة كاش إلى الفلوس اللي في إيدي';
+        btnEl.textContent = '+ إضافة للدرج';
         btnEl.className = 'flex-1 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold';
       } else {
-        titleEl.textContent = '- سحب كاش من الفلوس اللي في إيدي';
-        btnEl.textContent = '✓ خصم من الدرج';
+        titleEl.textContent = '💸 سحب كاش من الفلوس اللي في إيدي';
+        btnEl.textContent = '- خصم من الدرج';
         btnEl.className = 'flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold';
       }
       document.getElementById('cashAdjustModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('cashAdjustAmountInput').focus(), 80);
+      setTimeout(() => document.getElementById('cashAdjustAmountInput').focus(), 100);
     }
 
     function submitCashAdjust() {
       const mode = document.getElementById('cashAdjustMode').value;
-      const amount = parseFloat(document.getElementById('cashAdjustAmountInput').value);
+      const amount = parseFloat(document.getElementById('cashAdjustAmountInput').value) || 0;
       const note = document.getElementById('cashAdjustNoteInput').value.trim();
 
-      if (isNaN(amount) || amount <= 0) {
-        showToast('أدخل مبلغاً صحيحاً أكبر من صفر.', 'error');
+      if (amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من الصفر.', 'error');
         return;
       }
 
@@ -3363,74 +3520,74 @@
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
       }
 
+      appData.transactions.unshift({
+        id: 'tx_cash_' + Date.now(),
+        channel: appData.channels[0]?.id || 'vodafone',
+        type: mode === 'add' ? 'in' : 'out',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'cash_adjust',
+        settlement: mode === 'add' ? 'debt_settled_in' : 'debt_settled_out',
+        customerName: mode === 'add' ? 'إضافة نقدية للدرج' : 'سحب نقدي من الدرج',
+        customerPhone: '',
+        note: note || (mode === 'add' ? 'تغذية الفلوس النقدية باليد' : 'سحب من الفلوس النقدية باليد'),
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+
       persistDataAndSync();
       closeModal('cashAdjustModal');
       renderAll();
-      showToast(
-        mode === 'add'
-          ? `تمت إضافة ${formatMoney(amount)} ج.م إلى الفلوس النقدى اللي في إيدك${note ? ' (' + note + ')' : ''} ✓`
-          : `تم خصم ${formatMoney(amount)} ج.م من الفلوس النقدى اللي في إيدك${note ? ' (' + note + ')' : ''} ✓`,
-        'success'
-      );
+      showToast(mode === 'add' ? `تمت إضافة ${formatMoney(amount)} ج.م للفلوس اللي في إيدك.` : `تم خصم ${formatMoney(amount)} ج.م من الفلوس اللي في إيدك.`, 'success');
     }
 
     function openMerchantReceivableModal() {
       document.getElementById('merchNameInput').value = '';
       document.getElementById('merchPhoneInput').value = '';
       document.getElementById('merchAmountInput').value = '';
+      document.getElementById('merchSourceSelect').value = 'none';
       document.getElementById('merchNoteInput').value = '';
-
-      const sel = document.getElementById('merchSourceSelect');
-      sel.innerHTML = `
-        <option value="none">تسجيل كدين مستحق فقط (بدون خصم من رصيد)</option>
-        <option value="drawer">خصم من الفلوس النقدى اللي في إيدي (الدرج)</option>
-      ` + appData.channels.map(c => `<option value="ch:${c.id}">تحويل من: ${escapeHtml(c.name)}</option>`).join('');
-
       document.getElementById('merchantReceivableModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('merchNameInput').focus(), 80);
+      setTimeout(() => document.getElementById('merchNameInput').focus(), 100);
     }
 
     function submitMerchantReceivable() {
       const name = document.getElementById('merchNameInput').value.trim();
       const phone = document.getElementById('merchPhoneInput').value.trim();
-      const amount = parseFloat(document.getElementById('merchAmountInput').value);
+      const amount = parseFloat(document.getElementById('merchAmountInput').value) || 0;
       const source = document.getElementById('merchSourceSelect').value;
       const note = document.getElementById('merchNoteInput').value.trim();
 
       if (!name) {
-        showToast('أدخل اسم التاجر أو العميل أولاً.', 'error');
+        showToast('أدخل اسم التاجر أو العميل.', 'error');
         return;
       }
-      if (isNaN(amount) || amount <= 0) {
-        showToast('أدخل مبلغاً صحيحاً أكبر من صفر.', 'error');
+      if (amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من الصفر.', 'error');
         return;
       }
 
-      let channelId = appData.channels[0]?.id || 'vodafone';
       if (source === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
-      } else if (source.startsWith('ch:')) {
-        channelId = source.slice(3);
-        const ch = getChannelById(channelId);
-        if (ch) {
-          ch.balance = Math.round(((Number(ch.balance) || 0) - amount) * 100) / 100;
-        }
       }
 
       appData.transactions.unshift({
-        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        channel: channelId,
+        id: 'tx_merch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: appData.channels[0]?.id || 'vodafone',
         type: 'out',
         amount,
         customerPaid: amount,
         myPaid: amount,
         fee: 0,
         networkFee: 0,
-        feeMode: 'extra',
+        feeMode: 'merchant_receivable',
         settlement: 'due_from_customer',
         customerName: name,
         customerPhone: phone,
-        note: note || 'فلوس مرسلة للتاجر وواجبة التحصيل',
+        note: note || 'فلوس مرسلة للتاجر — واجبة التحصيل',
         date: new Date().toISOString(),
         createdAt: Date.now()
       });
@@ -3438,381 +3595,270 @@
       persistDataAndSync();
       closeModal('merchantReceivableModal');
       renderAll();
-      showToast(`تم تسجيل ${formatMoney(amount)} ج.م واجبة التحصيل على ${name} ✓`, 'success');
+      showToast(`تم تسجيل ${formatMoney(amount)} ج.م واجبة التحصيل عند (${name})`, 'success');
     }
 
-    function renderExternalLoansSection() {
-      const loans = Array.isArray(appData.externalLoans) ? appData.externalLoans : [];
-      const totals = getExternalLoansTotals();
-
-      const secEgp = document.getElementById('loansSectionTotalEgp');
-      const secUsd = document.getElementById('loansSectionTotalUsd');
-      if (secEgp) secEgp.textContent = `${formatMoney(totals.egp)} ج.م`;
-      if (secUsd) secUsd.textContent = `$${formatMoney(totals.usd)} USD`;
-
-      const modEgp = document.getElementById('modalLoansTotalEgp');
-      const modUsd = document.getElementById('modalLoansTotalUsd');
-      if (modEgp) modEgp.textContent = `${formatMoney(totals.egp)} ج.م`;
-      if (modUsd) modUsd.textContent = `$${formatMoney(totals.usd)} USD`;
-
-      const buildLoanItemHtml = (l) => {
-        const isUsd = l.currency === 'USD';
-        const badge = isUsd
-          ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">🇺🇸 USD</span>'
-          : '<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-black">🇪🇬 EGP</span>';
-        const amtText = isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`;
-        const dtStr = new Date(l.createdAt || Date.now()).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
-        return `
-          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5 shadow-sm">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="font-black text-xs sm:text-sm truncate">${escapeHtml(l.personName)}</span>
-                ${badge}
-              </div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                <span class="num-inline">${dtStr}</span>${l.note ? ` • ${escapeHtml(l.note)}` : ''}
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <strong class="text-sm font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-300'}">${amtText}</strong>
-              <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف / تم السداد" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#090d16] hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center text-xs transition">✕</button>
-            </div>
-          </div>
-        `;
-      };
-
-      const grid = document.getElementById('externalLoansGrid');
-      if (grid) {
-        grid.innerHTML = loans.length
-          ? loans.map(buildLoanItemHtml).join('')
-          : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد مبالغ مأخوذة من الناس مسجلة حالياً. اضغط "+ إضافة مبلغ / قرض جديد".</div>';
-      }
-
-      const modalList = document.getElementById('modalLoansList');
-      if (modalList) {
-        modalList.innerHTML = loans.length
-          ? loans.map(buildLoanItemHtml).join('')
-          : '<div class="p-6 text-center text-xs text-slate-400">لا توجد مبالغ مسجلة بعد.</div>';
-      }
-    }
-
-    function openExternalLoansModal() {
-      document.getElementById('loanPersonNameInput').value = '';
-      document.getElementById('loanAmountInput').value = '';
-      document.getElementById('loanCurrencySelect').value = 'EGP';
-      document.getElementById('loanNoteInput').value = '';
-      renderExternalLoansSection();
-      document.getElementById('externalLoansModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('loanPersonNameInput').focus(), 80);
-    }
-
-    function addExternalLoan() {
-      const personName = document.getElementById('loanPersonNameInput').value.trim();
-      const amount = parseFloat(document.getElementById('loanAmountInput').value);
-      const currency = document.getElementById('loanCurrencySelect').value === 'USD' ? 'USD' : 'EGP';
-      const note = document.getElementById('loanNoteInput').value.trim();
-
-      if (!personName) {
-        showToast('أدخل اسم الشخص أو الجهة أولاً.', 'error');
-        return;
-      }
-      if (isNaN(amount) || amount <= 0) {
-        showToast('أدخل مبلغاً صحيحاً أكبر من صفر.', 'error');
-        return;
-      }
-
-      if (!Array.isArray(appData.externalLoans)) appData.externalLoans = [];
-      appData.externalLoans.unshift({
-        id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        personName,
-        amount: Math.round(amount * 100) / 100,
-        currency,
-        note,
-        createdAt: Date.now()
-      });
-
-      persistDataAndSync();
-      document.getElementById('loanPersonNameInput').value = '';
-      document.getElementById('loanAmountInput').value = '';
-      document.getElementById('loanNoteInput').value = '';
-      renderAll();
-      showToast(`تم تسجيل مبلغ ${currency === 'USD' ? '$' + formatMoney(amount) : formatMoney(amount) + ' ج.م'} باسم ${personName} ✓`, 'success');
-    }
-
-    function deleteExternalLoan(loanId) {
-      showConfirmModal({
-        title: 'حذف / تسوية مبلغ مأخوذ',
-        message: 'هل تم سداد هذا المبلغ وتريد حذفه من القائمة؟',
-        confirmText: 'حذف من القائمة',
-        confirmClass: 'bg-rose-600 hover:bg-rose-500',
-        onConfirm: () => {
-          appData.externalLoans = (appData.externalLoans || []).filter(l => l.id !== loanId);
-          persistDataAndSync();
-          renderAll();
-          showToast('تم تحديث قائمة الفلوس المأخوذة من الناس.', 'info');
-        }
-      });
-    }
-
-
-    /* ==================== إدارة مصاريف البيت (تحديد الحساب المخصوم منه) ==================== */
+    /* ==================== إدارة مصاريف البيت (تُخصم تلقائياً من الدرج النقدي) ==================== */
     function getHomeExpensesStats(refDate = new Date()) {
       const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
       let today = 0, month = 0, total = 0;
       for (const item of list) {
         const amt = Number(item.amount) || 0;
-        const dt = item.date || item.createdAt || Date.now();
+        const d = item.date || item.createdAt || Date.now();
         total += amt;
-        if (isSameDay(dt, refDate)) today += amt;
-        if (isSameMonth(dt, refDate)) month += amt;
+        if (isSameDay(d, refDate)) today += amt;
+        if (isSameMonth(d, refDate)) month += amt;
       }
-      return {
-        today: Math.round(today * 100) / 100,
-        month: Math.round(month * 100) / 100,
-        total: Math.round(total * 100) / 100
-      };
-    }
-
-    function updateHomeExpSelectedBalance() {
-      const sel = document.getElementById('homeExpAccountSelect');
-      const balEl = document.getElementById('homeExpModalCurrentCash');
-      if (!sel || !balEl) return;
-      const accId = sel.value || 'drawer';
-      const bal = getTransferAccountBalance(accId);
-      balEl.textContent = `${formatMoney(bal)} ج.م`;
+      return { today, month, total };
     }
 
     function renderHomeExpensesSection() {
-      const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
       const stats = getHomeExpensesStats(new Date());
+      const tEl = document.getElementById('homeExpSectionToday');
+      const mEl = document.getElementById('homeExpSectionMonth');
+      const totEl = document.getElementById('homeExpSectionTotal');
+      if (tEl) tEl.textContent = `${formatMoney(stats.today)} ج.م`;
+      if (mEl) mEl.textContent = `${formatMoney(stats.month)} ج.م`;
+      if (totEl) totEl.textContent = `${formatMoney(stats.total)} ج.م`;
 
-      const secToday = document.getElementById('homeExpSectionToday');
-      const secMonth = document.getElementById('homeExpSectionMonth');
-      const secTotal = document.getElementById('homeExpSectionTotal');
-      if (secToday) secToday.textContent = `${formatMoney(stats.today)} ج.م`;
-      if (secMonth) secMonth.textContent = `${formatMoney(stats.month)} ج.م`;
-      if (secTotal) secTotal.textContent = `${formatMoney(stats.total)} ج.م`;
+      const grid = document.getElementById('homeExpensesGrid');
+      if (!grid) return;
 
-      const modToday = document.getElementById('homeExpModalToday');
-      const modTotal = document.getElementById('homeExpModalTotal');
-      if (modToday) modToday.textContent = `${formatMoney(stats.today)} ج.م`;
-      if (modTotal) modTotal.textContent = `${formatMoney(stats.total)} ج.م`;
-
-      const accSel = document.getElementById('homeExpAccountSelect');
-      if (accSel) {
-        const prevVal = accSel.value || 'drawer';
-        accSel.innerHTML = buildTransferAccountOptionsHtml();
-        accSel.value = (prevVal === 'drawer' || appData.channels.some(c => c.id === prevVal)) ? prevVal : 'drawer';
-        updateHomeExpSelectedBalance();
+      const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 px-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-dashed border-slate-300 dark:border-slate-800 text-xs text-slate-500">لا توجد مصاريف بيت مسجلة حتى الآن. اضغط "+ تسجيل مصروف بيت جديد" ليتم خصمه تلقائياً من الفلوس اللي معاك.</div>`;
+        return;
       }
 
-      const buildItemHtml = (item) => {
-        const dtStr = new Date(item.date || item.createdAt || Date.now()).toLocaleString('ar-EG', {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-        const accLabel = getTransferAccountName(item.accountId || 'drawer');
+      grid.innerHTML = list.slice(0, 12).map(exp => {
+        const dt = new Date(exp.date || exp.createdAt || Date.now());
+        const dateStr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         return `
-          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-orange-500/25 flex items-center justify-between gap-2.5 shadow-sm">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm">🏠</span>
-                <span class="font-black text-xs sm:text-sm truncate">${escapeHtml(item.title || 'مصروف بيت')}</span>
-                <span class="px-2 py-0.5 rounded-lg bg-orange-500/15 text-orange-700 dark:text-orange-300 text-[10px] font-extrabold">${escapeHtml(accLabel)}</span>
+          <div class="bg-white dark:bg-[#111827] border border-orange-500/30 rounded-2xl p-4 space-y-2 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-sm text-slate-900 dark:text-white truncate">🏠 ${escapeHtml(exp.title)}</div>
+                <div class="text-[11px] text-slate-400 num-inline mt-0.5">${dateStr}</div>
               </div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 num-inline">${dtStr}</div>
+              <span class="px-2 py-0.5 rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-400 text-[10px] font-black shrink-0">خصم من الدرج</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <strong class="text-sm font-black num-inline text-orange-600 dark:text-orange-400">-${formatMoney(item.amount)} ج.م</strong>
-              <button type="button" onclick="deleteHomeExpense('${item.id}')" title="حذف وإرجاع المبلغ للحساب" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#090d16] hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+            <div class="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-between">
+              <span class="text-xs text-slate-600 dark:text-slate-300">المبلغ المصروف:</span>
+              <strong class="text-base font-black num-inline text-orange-600 dark:text-orange-400">-${formatMoney(exp.amount)} ج.م</strong>
+            </div>
+            <div class="flex justify-end pt-0.5">
+              <button type="button" onclick="deleteHomeExpense('${exp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1e293b] hover:bg-rose-500/15 text-[11px] font-bold text-slate-500 hover:text-rose-500 transition">حذف وإرجاع المبلغ للدرج</button>
             </div>
           </div>
         `;
-      };
-
-      const grid = document.getElementById('homeExpensesGrid');
-      if (grid) {
-        grid.innerHTML = list.length
-          ? list.map(buildItemHtml).join('')
-          : '<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">لا توجد مصاريف بيت مسجلة بعد. اضغط "+ تسجيل مصروف بيت جديد".</div>';
-      }
-
-      const modalList = document.getElementById('homeExpModalList');
-      if (modalList) {
-        modalList.innerHTML = list.length
-          ? list.map(buildItemHtml).join('')
-          : '<div class="p-6 text-center text-xs text-slate-400">لا توجد مصاريف بيت مسجلة بعد.</div>';
-      }
+      }).join('');
     }
 
     function openHomeExpenseModal() {
       document.getElementById('homeExpAmountInput').value = '';
       document.getElementById('homeExpTitleInput').value = '';
-      renderHomeExpensesSection();
-      const accSel = document.getElementById('homeExpAccountSelect');
-      if (accSel) {
-        accSel.value = 'drawer';
-        updateHomeExpSelectedBalance();
-      }
+      renderHomeExpenseModalList();
       document.getElementById('homeExpenseModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('homeExpAmountInput').focus(), 80);
+      setTimeout(() => document.getElementById('homeExpAmountInput').focus(), 100);
     }
 
-    function setQuickHomeExpTitle(text) {
-      document.getElementById('homeExpTitleInput').value = text;
+    function setQuickHomeExpTitle(title) {
+      document.getElementById('homeExpTitleInput').value = title;
       document.getElementById('homeExpAmountInput').focus();
     }
 
-    function addHomeExpense() {
-      const amount = parseFloat(document.getElementById('homeExpAmountInput').value);
-      const title = document.getElementById('homeExpTitleInput').value.trim() || 'مصروف بيت';
-      const accountId = document.getElementById('homeExpAccountSelect')?.value || 'drawer';
+    function renderHomeExpenseModalList() {
+      const stats = getHomeExpensesStats(new Date());
+      document.getElementById('homeExpModalCurrentCash').textContent = `${formatMoney(appData.cashDrawer)} ج.م`;
+      document.getElementById('homeExpModalToday').textContent = `${formatMoney(stats.today)} ج.م`;
+      document.getElementById('homeExpModalTotal').textContent = `${formatMoney(stats.total)} ج.م`;
 
-      if (isNaN(amount) || amount <= 0) {
-        showToast('أدخل مبلغ مصروف البيت أولاً.', 'error');
+      const listEl = document.getElementById('homeExpModalList');
+      const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
+      if (!list.length) {
+        listEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لا توجد مصاريف بيت مسجلة بعد.</div>';
         return;
       }
 
-      const cleanAmount = Math.round(amount * 100) / 100;
+      listEl.innerHTML = list.map(exp => {
+        const dt = new Date(exp.date || exp.createdAt || Date.now());
+        const dateStr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' - ' + dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm truncate">🏠 ${escapeHtml(exp.title)}</div>
+              <div class="text-[11px] text-slate-400 num-inline mt-0.5">${dateStr}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-sm font-black num-inline text-orange-600 dark:text-orange-400">-${formatMoney(exp.amount)} ج.م</strong>
+              <button type="button" onclick="deleteHomeExpense('${exp.id}')" title="حذف وإرجاع المبلغ للدرج" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addHomeExpense() {
+      const amount = parseFloat(document.getElementById('homeExpAmountInput').value) || 0;
+      const title = document.getElementById('homeExpTitleInput').value.trim() || 'مصروف للبيت';
+
+      if (amount <= 0) {
+        showToast('أدخل مبلغ المصروف أولاً.', 'error');
+        return;
+      }
+
       if (!Array.isArray(appData.homeExpenses)) appData.homeExpenses = [];
+      const expId = 'hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const nowIso = new Date().toISOString();
 
       appData.homeExpenses.unshift({
-        id: 'hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        id: expId,
         title,
-        amount: cleanAmount,
-        accountId,
-        date: new Date().toISOString(),
+        amount,
+        date: nowIso,
         createdAt: Date.now()
       });
 
-      // خصم المبلغ تلقائياً من الحساب المختار (الدرج النقدي أو المحفظة أو انستاباي أو فوري)
-      if (accountId === 'drawer') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - cleanAmount) * 100) / 100;
-      } else {
-        const ch = appData.channels.find(c => c.id === accountId);
-        if (ch) {
-          ch.balance = Math.round(((Number(ch.balance) || 0) - cleanAmount) * 100) / 100;
-        }
-      }
+      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
 
-      const accName = getTransferAccountName(accountId);
+      appData.transactions.unshift({
+        id: 'tx_' + expId,
+        channel: appData.channels[0]?.id || 'vodafone',
+        type: 'out',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'home_expense',
+        settlement: 'debt_settled_out',
+        customerName: 'مصاريف البيت',
+        customerPhone: '',
+        note: `🏠 مصاريف البيت: ${title}`,
+        date: nowIso,
+        createdAt: Date.now()
+      });
+
       persistDataAndSync();
       document.getElementById('homeExpAmountInput').value = '';
       document.getElementById('homeExpTitleInput').value = '';
+      renderHomeExpenseModalList();
       renderAll();
-      showToast(`تم تسجيل مصروف بيت (${formatMoney(cleanAmount)} ج.م) وخصمه من (${accName}) ✓`, 'success');
+      showToast(`تم تسجيل مصروف البيت (${formatMoney(amount)} ج.م) وخصمه تلقائياً من الفلوس اللي معاك!`, 'success');
     }
 
     function deleteHomeExpense(expId) {
-      const item = (appData.homeExpenses || []).find(e => e.id === expId);
-      if (!item) return;
-      const accountId = item.accountId || 'drawer';
-      const accName = getTransferAccountName(accountId);
+      const exp = (appData.homeExpenses || []).find(e => e.id === expId);
+      if (!exp) return;
       showConfirmModal({
-        title: 'حذف مصروف البيت',
-        message: `سيتم حذف "${item.title}" وإرجاع مبلغ ${formatMoney(item.amount)} ج.م تلقائياً إلى (${accName}). هل تريد المتابعة؟`,
+        title: 'حذف مصروف البيت وإرجاع المبلغ',
+        message: `سيتم حذف (${exp.title} — ${formatMoney(exp.amount)} ج.م) وإرجاع المبلغ تلقائياً إلى الفلوس النقدية اللي معاك بالدرج. هل أنت متأكد؟`,
         confirmText: 'حذف وإرجاع المبلغ',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
-          appData.homeExpenses = (appData.homeExpenses || []).filter(e => e.id !== expId);
-          if (accountId === 'drawer') {
-            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(item.amount) || 0)) * 100) / 100;
-          } else {
-            const ch = appData.channels.find(c => c.id === accountId);
-            if (ch) {
-              ch.balance = Math.round(((Number(ch.balance) || 0) + (Number(item.amount) || 0)) * 100) / 100;
-            }
-          }
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(exp.amount) || 0)) * 100) / 100;
+          appData.homeExpenses = appData.homeExpenses.filter(e => e.id !== expId);
+          appData.transactions = appData.transactions.filter(t => t.id !== 'tx_' + expId);
           persistDataAndSync();
+          renderHomeExpenseModalList();
           renderAll();
-          showToast(`تم حذف المصروف وإرجاع المبلغ إلى (${accName}) ✓`, 'info');
+          showToast('تم حذف المصروف وإرجاع المبلغ للدرج بنجاح.', 'success');
         }
       });
     }
 
-    /* ==================== التحويل بين الحسابات والدرج بالرسوم ==================== */
-    function getTransferAccountName(accId) {
-      if (accId === 'drawer') return '💵 الدرج النقدي (الفلوس اللي معايا)';
-      const ch = appData.channels.find(c => c.id === accId);
-      return ch ? ch.name : accId;
+    /* ==================== التحويل الداخلي بين الحسابات والدرج بالرسوم ==================== */
+    function getTransferEndpointLabel(id) {
+      if (id === 'drawer') return '💵 الفلوس اللي معايا نقداً (الدرج)';
+      const ch = appData.channels.find(c => c.id === id);
+      return ch ? ch.name : id;
     }
 
-    function getTransferAccountBalance(accId) {
-      if (accId === 'drawer') return Number(appData.cashDrawer) || 0;
-      const ch = appData.channels.find(c => c.id === accId);
+    function getTransferEndpointBalance(id) {
+      if (id === 'drawer') return Number(appData.cashDrawer) || 0;
+      const ch = appData.channels.find(c => c.id === id);
       return ch ? (Number(ch.balance) || 0) : 0;
     }
 
-    function buildTransferAccountOptionsHtml() {
-      const drawerOpt = `<option value="drawer">💵 الدرج النقدي — الرصيد: ${formatMoney(appData.cashDrawer)} ج.م</option>`;
-      const chOpts = appData.channels.map(c =>
-        `<option value="${c.id}">${escapeHtml(c.name)} — الرصيد: ${formatMoney(c.balance)} ج.م</option>`
-      ).join('');
-      return drawerOpt + chOpts;
-    }
-
-    function openInternalTransferModal() {
+    function populateTransferSelects() {
       const fromSel = document.getElementById('transferFromSelect');
       const toSel = document.getElementById('transferToSelect');
-      const optsHtml = buildTransferAccountOptionsHtml();
-      fromSel.innerHTML = optsHtml;
-      toSel.innerHTML = optsHtml;
+      if (!fromSel || !toSel) return;
 
-      if (appData.channels.length >= 2) {
-        fromSel.value = appData.channels[0].id;
-        toSel.value = appData.channels[1].id;
-      } else if (appData.channels.length === 1) {
-        fromSel.value = appData.channels[0].id;
-        toSel.value = 'drawer';
+      const optionsHtml = [
+        `<option value="drawer">💵 الفلوس النقدى (الدرج) — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
+        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+      ].join('');
+
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
+      fromSel.innerHTML = optionsHtml;
+      toSel.innerHTML = optionsHtml;
+
+      if (prevFrom && [...fromSel.options].some(o => o.value === prevFrom)) {
+        fromSel.value = prevFrom;
+      } else {
+        fromSel.value = appData.channels.some(c => c.id === 'instapay') ? 'instapay' : 'drawer';
       }
 
+      if (prevTo && [...toSel.options].some(o => o.value === prevTo) && prevTo !== fromSel.value) {
+        toSel.value = prevTo;
+      } else {
+        toSel.value = fromSel.value === 'vodafone' ? 'drawer' : 'vodafone';
+      }
+    }
+
+    function openInternalTransferModal(defaultFromId = null, defaultToId = null) {
+      populateTransferSelects();
+      if (defaultFromId) document.getElementById('transferFromSelect').value = defaultFromId;
+      if (defaultToId) document.getElementById('transferToSelect').value = defaultToId;
       document.getElementById('transferAmountInput').value = '';
       document.getElementById('transferFeeInput').value = '0';
       document.getElementById('transferNoteInput').value = '';
       updateInternalTransferPreview();
       renderInternalTransfersList();
       document.getElementById('internalTransferModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('transferAmountInput').focus(), 80);
+      setTimeout(() => document.getElementById('transferAmountInput').focus(), 100);
     }
 
-    function setQuickTransferFee(val) {
-      document.getElementById('transferFeeInput').value = val;
+    function setQuickTransferFee(fee) {
+      document.getElementById('transferFeeInput').value = fee;
       updateInternalTransferPreview();
     }
 
-    function getGrandCapitalTotal() {
-      const drawer = Number(appData.cashDrawer) || 0;
-      const channelsSum = appData.channels.reduce((s, c) => s + (Number(c.balance) || 0), 0);
-      return Math.round((drawer + channelsSum) * 100) / 100;
+    function computeTotalCapitalNow() {
+      const chSum = appData.channels.reduce((s, c) => s + (Number(c.balance) || 0), 0);
+      return (Number(appData.cashDrawer) || 0) + chSum;
     }
 
     function updateInternalTransferPreview() {
       const fromId = document.getElementById('transferFromSelect').value;
       const toId = document.getElementById('transferToSelect').value;
-      const amount = Math.max(0, parseFloat(document.getElementById('transferAmountInput').value) || 0);
+      const amount = parseFloat(document.getElementById('transferAmountInput').value) || 0;
       const fee = Math.max(0, parseFloat(document.getElementById('transferFeeInput').value) || 0);
+
       const totalDeducted = Math.round((amount + fee) * 100) / 100;
-      const fromBal = getTransferAccountBalance(fromId);
+      const fromBal = getTransferEndpointBalance(fromId);
       const fromAfter = Math.round((fromBal - totalDeducted) * 100) / 100;
-      const totalCapBefore = getGrandCapitalTotal();
-      const totalCapAfter = Math.round((totalCapBefore - fee) * 100) / 100;
+      const currentCapital = computeTotalCapitalNow();
+      const capitalAfter = Math.round((currentCapital - fee) * 100) / 100;
 
       document.getElementById('transferTotalDeductedLabel').textContent = `-${formatMoney(totalDeducted)} ج.م`;
-      const fromAfterEl = document.getElementById('transferFromAfterLabel');
-      if (fromAfterEl) fromAfterEl.textContent = `${formatMoney(fromAfter)} ج.م`;
+      document.getElementById('transferFromAfterLabel').textContent = `${formatMoney(fromAfter)} ج.م`;
       document.getElementById('transferNetAddedLabel').textContent = `+${formatMoney(amount)} ج.م`;
-      document.getElementById('transferCapitalImpactLabel').textContent = `${formatMoney(totalCapAfter)} ج.م (خُصم -${formatMoney(fee)} رسوم)`;
+      document.getElementById('transferCapitalImpactLabel').textContent = `${formatMoney(capitalAfter)} ج.م (-${formatMoney(fee)} رسوم)`;
 
       const warnBox = document.getElementById('transferWarningBox');
       const warns = [];
       if (fromId === toId) {
-        warns.push('لا يمكن التحويل من وإلى نفس الحساب! اختر حساباً مختلفاً.');
+        warns.push('يرجى اختيار حسابين مختلفين للتحويل بينهما.');
       }
-      if (totalDeducted > fromBal && totalDeducted > 0) {
-        warns.push(`تنبيه: إجمالي المخصوم (${formatMoney(totalDeducted)} ج.م) أكبر من رصيد ${getTransferAccountName(fromId)} الحالي (${formatMoney(fromBal)} ج.م).`);
+      if (amount > 0 && totalDeducted > fromBal) {
+        warns.push(`تنبيه: المبلغ + الرسوم (${formatMoney(totalDeducted)} ج.م) أكبر من رصيد ${getTransferEndpointLabel(fromId)} الحالي (${formatMoney(fromBal)} ج.م).`);
       }
 
       if (warns.length) {
-        warnBox.innerHTML = warns.join('<br/>');
+        warnBox.textContent = warns.join(' ');
         warnBox.classList.remove('hidden');
       } else {
         warnBox.classList.add('hidden');
@@ -3822,53 +3868,43 @@
     function submitInternalTransfer() {
       const fromId = document.getElementById('transferFromSelect').value;
       const toId = document.getElementById('transferToSelect').value;
-      const amount = Math.round((parseFloat(document.getElementById('transferAmountInput').value) || 0) * 100) / 100;
-      const fee = Math.round((parseFloat(document.getElementById('transferFeeInput').value) || 0) * 100) / 100;
+      const amount = parseFloat(document.getElementById('transferAmountInput').value) || 0;
+      const fee = Math.max(0, parseFloat(document.getElementById('transferFeeInput').value) || 0);
       const note = document.getElementById('transferNoteInput').value.trim();
 
       if (fromId === toId) {
-        showToast('اختر حسابين مختلفين لإتمام التحويل.', 'error');
+        showToast('لا يمكن التحويل من الحساب إلى نفس الحساب!', 'error');
         return;
       }
       if (amount <= 0) {
         showToast('أدخل مبلغ التحويل أولاً.', 'error');
         return;
       }
-      if (fee < 0) {
-        showToast('رسوم التحويل لا يمكن أن تكون سالبة.', 'error');
-        return;
-      }
 
       const totalDeducted = Math.round((amount + fee) * 100) / 100;
 
-      // 1. خصم (المبلغ + رسوم التحويل) من الحساب المُرسِل
       if (fromId === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - totalDeducted) * 100) / 100;
       } else {
-        const fromCh = getChannelById(fromId);
-        if (fromCh) {
-          fromCh.balance = Math.round(((Number(fromCh.balance) || 0) - totalDeducted) * 100) / 100;
-        }
+        const fromCh = appData.channels.find(c => c.id === fromId);
+        if (fromCh) fromCh.balance = Math.round(((Number(fromCh.balance) || 0) - totalDeducted) * 100) / 100;
       }
 
-      // 2. إضافة المبلغ الصافي إلى الحساب المُستقبِل
       if (toId === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
       } else {
-        const toCh = getChannelById(toId);
-        if (toCh) {
-          toCh.balance = Math.round(((Number(toCh.balance) || 0) + amount) * 100) / 100;
-        }
+        const toCh = appData.channels.find(c => c.id === toId);
+        if (toCh) toCh.balance = Math.round(((Number(toCh.balance) || 0) + amount) * 100) / 100;
       }
 
-      const fromName = getTransferAccountName(fromId);
-      const toName = getTransferAccountName(toId);
-      const transferId = 'itr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const trId = 'itr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const nowIso = new Date().toISOString();
+      const fromLabel = getTransferEndpointLabel(fromId);
+      const toLabel = getTransferEndpointLabel(toId);
 
       if (!Array.isArray(appData.internalTransfers)) appData.internalTransfers = [];
       appData.internalTransfers.unshift({
-        id: transferId,
+        id: trId,
         fromId,
         toId,
         amount,
@@ -3878,86 +3914,116 @@
         createdAt: Date.now()
       });
 
-      // تسجيل الحركة في سجل العمليات العام مع خصم رسوم التحويل (-fee) من صافي الربح والرصيد الكلي
-      const logChannelId = fromId !== 'drawer' ? fromId : (toId !== 'drawer' ? toId : (appData.channels[0]?.id || 'vodafone'));
       appData.transactions.unshift({
-        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        channel: logChannelId,
+        id: 'tx_' + trId,
+        transferId: trId,
+        channel: toId !== 'drawer' ? toId : (fromId !== 'drawer' ? fromId : (appData.channels[0]?.id || 'vodafone')),
         fromChannel: fromId,
         toChannel: toId,
-        transferId,
         type: 'internal_transfer',
         amount,
         customerPaid: amount,
         myPaid: totalDeducted,
         fee: fee > 0 ? -fee : 0,
         networkFee: 0,
-        feeMode: 'extra',
+        feeMode: 'internal_transfer',
         settlement: 'cash',
-        customerName: `تحويل: ${fromName} ← ${toName}`,
+        customerName: `تحويل: ${fromLabel} ← ${toLabel}`,
         customerPhone: '',
-        note: note || (fee > 0 ? `تحويل داخلي (رسوم: ${formatMoney(fee)} ج.م خُصمت من الرصيد الكلي)` : 'تحويل داخلي بدون رسوم'),
+        note: `${note ? note + ' • ' : ''}رسوم تحويل مخصومة: ${formatMoney(fee)} ج.م`,
         date: nowIso,
         createdAt: Date.now()
       });
 
       persistDataAndSync();
+      populateTransferSelects();
       document.getElementById('transferAmountInput').value = '';
       document.getElementById('transferFeeInput').value = '0';
       document.getElementById('transferNoteInput').value = '';
       updateInternalTransferPreview();
       renderInternalTransfersList();
       renderAll();
-
-      showToast(
-        fee > 0
-          ? `تم تحويل ${formatMoney(amount)} ج.م من ${fromName} إلى ${toName} وخصم رسوم ${formatMoney(fee)} ج.م من الرصيد الكلي ✓`
-          : `تم تحويل ${formatMoney(amount)} ج.م من ${fromName} إلى ${toName} بنجاح ✓`,
-        'success'
-      );
+      showToast(`تم تحويل ${formatMoney(amount)} ج.م من (${fromLabel}) إلى (${toLabel})${fee > 0 ? ' وخصم رسوم ' + formatMoney(fee) + ' ج.م' : ''}!`, 'success');
     }
 
     function renderInternalTransfersList() {
       const list = Array.isArray(appData.internalTransfers) ? appData.internalTransfers : [];
-      const totalFees = list.reduce((s, item) => s + (Number(item.fee) || 0), 0);
+      const totalFees = list.reduce((s, t) => s + (Number(t.fee) || 0), 0);
       const badgeEl = document.getElementById('totalTransferFeesBadge');
       if (badgeEl) badgeEl.textContent = formatMoney(totalFees);
 
-      const box = document.getElementById('internalTransfersRecentList');
-      if (!box) return;
+      const container = document.getElementById('internalTransfersRecentList');
+      if (!container) return;
       if (!list.length) {
-        box.innerHTML = '<div class="p-4 text-center text-[11px] text-slate-400">لا توجد تحويلات داخلية مسجلة بعد.</div>';
+        container.innerHTML = '<div class="text-center py-4 text-xs text-slate-400">لا توجد تحويلات داخلية مسجلة بعد.</div>';
         return;
       }
 
-      box.innerHTML = list.slice(0, 15).map(tr => {
-        const dtStr = new Date(tr.date || tr.createdAt || Date.now()).toLocaleString('ar-EG', {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
+      container.innerHTML = list.slice(0, 15).map(tr => {
+        const dt = new Date(tr.date || tr.createdAt || Date.now());
+        const dateStr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         return `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
-              <div class="font-extrabold truncate">${escapeHtml(getTransferAccountName(tr.fromId))} ← ${escapeHtml(getTransferAccountName(tr.toId))}</div>
-              <div class="text-slate-400 num-inline">${dtStr}${tr.note ? ` • ${escapeHtml(tr.note)}` : ''}</div>
+              <div class="font-extrabold truncate">⇄ ${escapeHtml(getTransferEndpointLabel(tr.fromId))} ← ${escapeHtml(getTransferEndpointLabel(tr.toId))}</div>
+              <div class="text-[10px] text-slate-400 num-inline mt-0.5">${dateStr} ${tr.note ? '• ' + escapeHtml(tr.note) : ''}</div>
             </div>
-            <div class="text-left shrink-0">
-              <div class="font-black num-inline text-sky-600 dark:text-sky-400">${formatMoney(tr.amount)} ج.م</div>
-              <div class="text-[10px] num-inline text-amber-600 dark:text-amber-400 font-bold">رسوم: -${formatMoney(tr.fee)} ج.م</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-left">
+                <div class="font-black num-inline text-sky-600 dark:text-sky-400">${formatMoney(tr.amount)} ج.م</div>
+                ${tr.fee > 0 ? `<div class="text-[10px] font-bold num-inline text-rose-500">رسوم: -${formatMoney(tr.fee)}</div>` : ''}
+              </div>
+              <button type="button" onclick="deleteInternalTransfer('${tr.id}')" title="إلغاء وعكس التحويل" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
+    function deleteInternalTransfer(trId) {
+      const tr = (appData.internalTransfers || []).find(t => t.id === trId);
+      if (!tr) return;
+      showConfirmModal({
+        title: 'إلغاء وعكس التحويل الداخلي',
+        message: `سيتم إلغاء تحويل (${formatMoney(tr.amount)} ج.م) وإرجاع المبلغ + الرسوم (${formatMoney(tr.fee)} ج.م) إلى الحساب المُحوَّل منه وخصم المبلغ من الحساب المُستقبِل. هل أنت متأكد؟`,
+        confirmText: 'عكس التحويل',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => {
+          const totalDeducted = Math.round(((Number(tr.amount) || 0) + (Number(tr.fee) || 0)) * 100) / 100;
+          if (tr.fromId === 'drawer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + totalDeducted) * 100) / 100;
+          } else {
+            const fCh = appData.channels.find(c => c.id === tr.fromId);
+            if (fCh) fCh.balance = Math.round(((Number(fCh.balance) || 0) + totalDeducted) * 100) / 100;
+          }
+
+          if (tr.toId === 'drawer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - (Number(tr.amount) || 0)) * 100) / 100;
+          } else {
+            const tCh = appData.channels.find(c => c.id === tr.toId);
+            if (tCh) tCh.balance = Math.round(((Number(tCh.balance) || 0) - (Number(tr.amount) || 0)) * 100) / 100;
+          }
+
+          appData.internalTransfers = appData.internalTransfers.filter(t => t.id !== trId);
+          appData.transactions = appData.transactions.filter(t => t.transferId !== trId && t.id !== 'tx_' + trId);
+          persistDataAndSync();
+          populateTransferSelects();
+          updateInternalTransferPreview();
+          renderInternalTransfersList();
+          renderAll();
+          showToast('تم إلغاء وعكس التحويل وتصحيح الأرصدة بنجاح.', 'success');
+        }
+      });
+    }
+
     function openDrawerEditModal() {
-      document.getElementById('editDrawerBalanceInput').value = appData.cashDrawer || 0;
+      document.getElementById('editDrawerBalanceInput').value = Number(appData.cashDrawer) || 0;
       document.getElementById('drawerEditModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editDrawerBalanceInput').focus(), 100);
     }
 
     function saveDrawerBalance() {
-      const val = parseFloat(document.getElementById('editDrawerBalanceInput').value);
-      if (isNaN(val)) { showToast('أدخل رقماً صحيحاً.', 'error'); return; }
-      appData.cashDrawer = Math.round(val * 100) / 100;
+      appData.cashDrawer = parseFloat(document.getElementById('editDrawerBalanceInput').value) || 0;
       persistDataAndSync();
       closeModal('drawerEditModal');
       renderAll();
@@ -3965,101 +4031,115 @@
     }
 
     function updateEditLogoPreview(chObj) {
-      const box = document.getElementById('editWalletLogoPreview');
-      if (!box) return;
-      if (pendingCustomLogoDataUrl) {
-        box.innerHTML = `<img src="${pendingCustomLogoDataUrl}" class="w-full h-full object-cover" />`;
-      } else {
-        box.innerHTML = getChannelLogoHtml(chObj, 'w-10 h-10');
-      }
+      const prevEl = document.getElementById('editWalletLogoPreview');
+      if (!prevEl) return;
+      const mock = { ...chObj, customLogo: pendingCustomLogoDataUrl !== null ? pendingCustomLogoDataUrl : (chObj.customLogo || '') };
+      prevEl.innerHTML = getChannelLogoHtml(mock, 'w-10 h-10');
     }
 
-    function openWalletEditModal(id) {
+    function openEditWalletModal(id, isProtected) {
       const ch = getChannelById(id);
-      pendingCustomLogoDataUrl = ch.customLogo || '';
-      document.getElementById('editWalletId').value = ch.id;
+      if (!ch) return;
+      pendingCustomLogoDataUrl = null;
       document.getElementById('walletEditTitle').textContent = `تعديل: ${ch.name}`;
+      document.getElementById('editWalletId').value = ch.id;
       document.getElementById('editWalletName').value = ch.name;
-      document.getElementById('editWalletCategory').value = ch.category;
+      document.getElementById('editWalletCategory').value = ch.category || 'wallet';
       document.getElementById('editWalletPhone').value = ch.phone || '';
-      document.getElementById('editWalletBalance').value = ch.balance;
-      document.getElementById('editWalletDailyLimit').value = ch.dailyLimit;
-      document.getElementById('editWalletMonthlyLimit').value = ch.monthlyLimit;
+      document.getElementById('editWalletBalance').value = Number(ch.balance) || 0;
+      document.getElementById('editWalletDailyLimit').value = Number(ch.dailyLimit) || 60000;
+      document.getElementById('editWalletMonthlyLimit').value = Number(ch.monthlyLimit) || 200000;
+
       updateEditLogoPreview(ch);
 
       const delBtn = document.getElementById('deleteWalletBtn');
-      if (appData.channels.length > 1) delBtn.classList.remove('hidden');
-      else delBtn.classList.add('hidden');
+      if (isProtected) delBtn.classList.add('hidden');
+      else delBtn.classList.remove('hidden');
 
       document.getElementById('walletEditModal').classList.remove('hidden');
     }
 
     function openAddWalletModal(defaultCategory = 'wallet') {
-      pendingCustomLogoDataUrl = '';
-      document.getElementById('editWalletId').value = '__NEW__';
+      pendingCustomLogoDataUrl = null;
       const titles = {
         wallet: 'إضافة محفظة إلكترونية جديدة',
-        bank: 'إضافة حساب انستاباي بصورة',
-        fawry: 'إضافة حساب / ماكينة فوري'
+        bank: 'إضافة حساب انستاباي جديد بصورة',
+        fawry: 'إضافة حساب / ماكينة فوري جديدة'
       };
       document.getElementById('walletEditTitle').textContent = titles[defaultCategory] || 'إضافة حساب جديد';
+      document.getElementById('editWalletId').value = '';
       document.getElementById('editWalletName').value = '';
       document.getElementById('editWalletCategory').value = defaultCategory;
       document.getElementById('editWalletPhone').value = '';
-      document.getElementById('editWalletBalance').value = '0';
-      document.getElementById('editWalletDailyLimit').value = defaultCategory === 'bank' ? '120000' : '60000';
-      document.getElementById('editWalletMonthlyLimit').value = defaultCategory === 'bank' ? '400000' : '200000';
-      updateEditLogoPreview({ category: defaultCategory, brand: defaultCategory === 'bank' ? 'instapay' : (defaultCategory === 'fawry' ? 'fawry_pos' : 'vodafone') });
+      document.getElementById('editWalletBalance').value = 0;
+      document.getElementById('editWalletDailyLimit').value = defaultCategory === 'bank' ? 120000 : 60000;
+      document.getElementById('editWalletMonthlyLimit').value = defaultCategory === 'bank' ? 400000 : 200000;
+
+      updateEditLogoPreview({ id: 'new', category: defaultCategory, brand: defaultCategory === 'bank' ? 'instapay' : (defaultCategory === 'fawry' ? 'fawry_pos' : 'vodafone') });
       document.getElementById('deleteWalletBtn').classList.add('hidden');
       document.getElementById('walletEditModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editWalletName').focus(), 100);
     }
 
-    function handleCustomLogoUpload(e) {
-      const file = e.target.files?.[0];
+    function handleCustomLogoUpload(ev) {
+      const file = ev.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = () => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          canvas.width = 128;
-          canvas.height = 128;
+          canvas.width = 96;
+          canvas.height = 96;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, 128, 128);
-          pendingCustomLogoDataUrl = canvas.toDataURL('image/png', 0.88);
-          updateEditLogoPreview(null);
-          showToast('تم تحميل الصورة بنجاح، اضغط حفظ التعديلات.', 'success');
+          ctx.drawImage(img, 0, 0, 96, 96);
+          pendingCustomLogoDataUrl = canvas.toDataURL('image/png');
+          const cat = document.getElementById('editWalletCategory').value;
+          updateEditLogoPreview({ id: 'preview', category: cat });
+          showToast('تم تجهيز الصورة للشعار.', 'info');
         };
-        img.src = ev.target.result;
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
     function resetWalletCustomLogo() {
       pendingCustomLogoDataUrl = '';
+      const id = document.getElementById('editWalletId').value;
       const cat = document.getElementById('editWalletCategory').value;
-      updateEditLogoPreview({ category: cat, brand: cat === 'bank' ? 'instapay' : (cat === 'fawry' ? 'fawry_pos' : 'vodafone') });
-      showToast('تمت إعادة الشعار إلى الافتراضي الرسمي.', 'info');
+      const ch = id ? getChannelById(id) : { id: 'new', category: cat };
+      updateEditLogoPreview(ch);
+      showToast('تمت استعادة الشعار الافتراضي.', 'info');
     }
 
     function saveWalletEdit() {
       const id = document.getElementById('editWalletId').value;
       const name = document.getElementById('editWalletName').value.trim();
       const category = document.getElementById('editWalletCategory').value;
-      const phone = document.getElementById('editWalletPhone').value.trim();
-      const balance = parseFloat(document.getElementById('editWalletBalance').value);
-      const dailyLimit = parseFloat(document.getElementById('editWalletDailyLimit').value);
-      const monthlyLimit = parseFloat(document.getElementById('editWalletMonthlyLimit').value);
-
-      if (!name || isNaN(balance) || isNaN(dailyLimit) || isNaN(monthlyLimit)) {
-        showToast('يرجى إدخال الاسم والأرقام بشكل صحيح.', 'error');
+      if (!name) {
+        showToast('أدخل اسم الحساب أو الماكينة.', 'error');
         return;
       }
 
-      const defaultBrand = category === 'bank' ? 'instapay' : (category === 'fawry' ? 'fawry_pos' : 'vodafone');
+      const phone = document.getElementById('editWalletPhone').value.trim();
+      const balance = parseFloat(document.getElementById('editWalletBalance').value) || 0;
+      const dailyLimit = parseFloat(document.getElementById('editWalletDailyLimit').value) || 60000;
+      const monthlyLimit = parseFloat(document.getElementById('editWalletMonthlyLimit').value) || 200000;
 
-      if (id === '__NEW__') {
+      if (id) {
+        const ch = getChannelById(id);
+        if (ch) {
+          ch.name = name;
+          ch.category = category;
+          ch.phone = phone;
+          ch.balance = balance;
+          ch.dailyLimit = dailyLimit;
+          ch.monthlyLimit = monthlyLimit;
+          if (pendingCustomLogoDataUrl !== null) ch.customLogo = pendingCustomLogoDataUrl;
+        }
+      } else {
         const newId = 'ch_' + Date.now();
+        const defaultBrand = category === 'bank' ? 'instapay' : (category === 'fawry' ? 'fawry_pos' : 'vodafone');
         appData.channels.push({
           id: newId,
           brand: defaultBrand,
@@ -4072,47 +4152,575 @@
           customLogo: pendingCustomLogoDataUrl || ''
         });
         wizardState.channelId = newId;
-      } else {
-        const ch = getChannelById(id);
-        ch.name = name;
-        ch.category = category;
-        if (!['vodafone', 'instapay', 'axis', 'wepay', 'myfawry', 'fawry_pos'].includes(ch.brand)) {
-          ch.brand = defaultBrand;
-        }
-        ch.phone = phone;
-        ch.balance = balance;
-        ch.dailyLimit = dailyLimit;
-        ch.monthlyLimit = monthlyLimit;
-        ch.customLogo = pendingCustomLogoDataUrl || '';
       }
 
       persistDataAndSync();
       closeModal('walletEditModal');
       renderAll();
-      showToast('تم حفظ بيانات الحساب وظهوره في الواجهة بنجاح!', 'success');
+      showToast('تم حفظ بيانات الحساب والصورة بنجاح!', 'success');
     }
 
     function confirmDeleteChannel() {
       const id = document.getElementById('editWalletId').value;
       const ch = getChannelById(id);
-      if (!ch || appData.channels.length <= 1) return;
-      closeModal('walletEditModal');
+      if (!ch) return;
       showConfirmModal({
-        title: `حذف ${ch.name}`,
-        message: 'سيتم حذف هذا الحساب من قائمة الحسابات النشطة (مع بقاء عملياته السابقة في السجل). هل تريد المتابعة؟',
+        title: 'حذف الحساب',
+        message: `هل تريد حذف "${ch.name}"؟ ستظل العمليات السابقة محفوظة في السجل.`,
         confirmText: 'حذف الحساب',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
           appData.channels = appData.channels.filter(c => c.id !== id);
-          if (wizardState.channelId === id) wizardState.channelId = appData.channels[0].id;
+          if (wizardState.channelId === id && appData.channels.length) {
+            wizardState.channelId = appData.channels[0].id;
+          }
           persistDataAndSync();
+          closeModal('walletEditModal');
           renderAll();
           showToast('تم حذف الحساب.', 'info');
         }
       });
     }
 
-    /* ==================== تقرير تقفيل اليومية ==================== */
+    /* ==================== عرض العملاء والآجل ==================== */
+    function renderCustomersDatalist() {
+      const customers = buildCustomersSummary();
+      document.getElementById('customersDatalist').innerHTML = customers
+        .filter(c => c.name !== 'عميل نقدي')
+        .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.phone)}</option>`)
+        .join('');
+    }
+
+    function renderCustomers() {
+      const query = (document.getElementById('customerSearchInput')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('customerDebtFilter')?.value || 'all';
+      const all = buildCustomersSummary();
+
+      const totalDueFrom = all.reduce((s, c) => s + c.dueFromCustomer, 0);
+      const totalDueTo = all.reduce((s, c) => s + c.dueToCustomer, 0);
+      document.getElementById('custSummaryDueFrom').textContent = `${formatMoney(totalDueFrom)} ج.م`;
+      document.getElementById('custSummaryDueTo').textContent = `${formatMoney(totalDueTo)} ج.م`;
+
+      const filtered = all.filter(c => {
+        if (filter === 'has_debt' && c.dueFromCustomer <= 0 && c.dueToCustomer <= 0) return false;
+        if (query && !c.name.toLowerCase().includes(query) && !(c.phone || '').includes(query)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('customersGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">لا يوجد عملاء مطابقون للبحث.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const hasDebtFrom = c.dueFromCustomer > 0;
+        const hasDebtTo = c.dueToCustomer > 0;
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border ${hasDebtFrom ? 'border-rose-500/40' : hasDebtTo ? 'border-amber-500/40' : 'border-slate-200 dark:border-slate-800'} space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="truncate">
+                <div class="font-extrabold text-sm truncate">${escapeHtml(c.name)}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 num-inline">${escapeHtml(c.phone || 'بدون رقم')}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-[11px] font-bold num-inline shrink-0">${c.count} عملية</span>
+            </div>
+
+            ${hasDebtFrom ? `<div class="p-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-extrabold flex justify-between"><span>آجل عليه (لنا):</span><span class="num-inline">${formatMoney(c.dueFromCustomer)} ج.م</span></div>` : ''}
+            ${hasDebtTo ? `<div class="p-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-extrabold flex justify-between"><span>آجل له (علينا):</span><span class="num-inline">${formatMoney(c.dueToCustomer)} ج.م</span></div>` : ''}
+
+            <div class="flex gap-2">
+              <button type="button" onclick="openCustomerDetail('${encodeURIComponent(c.name)}')" class="flex-1 min-h-[38px] py-1.5 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                كشف الحساب
+              </button>
+              ${hasDebtFrom ? `<button type="button" onclick="settleCustomerDebt('${encodeURIComponent(c.name)}', 'from_customer')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تحصيل</button>` : ''}
+              ${hasDebtTo ? `<button type="button" onclick="settleCustomerDebt('${encodeURIComponent(c.name)}', 'to_customer')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCustomerDetail(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust) return;
+
+      document.getElementById('custModalName').textContent = `كشف حساب: ${cust.name}`;
+      document.getElementById('custModalPhone').textContent = cust.phone || 'بدون رقم هاتف';
+
+      document.getElementById('custModalStats').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#090d16]"><span class="text-[10px] text-slate-500 block">العمليات</span><strong class="num-inline text-sm">${cust.count}</strong></div>
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#090d16]"><span class="text-[10px] text-slate-500 block">وارد</span><strong class="num-inline text-sm text-emerald-500">${formatMoney(cust.totalIn)}</strong></div>
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#090d16]"><span class="text-[10px] text-slate-500 block">صادر</span><strong class="num-inline text-sm text-rose-500">${formatMoney(cust.totalOut)}</strong></div>
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#090d16]"><span class="text-[10px] text-slate-500 block">صافي الربح</span><strong class="num-inline text-sm text-amber-500">${formatMoney(cust.totalProfit)}</strong></div>
+      `;
+
+      const settleBar = document.getElementById('custModalSettleBar');
+      const settleBtn = document.getElementById('custModalSettleBtn');
+      if (cust.dueFromCustomer > 0) {
+        settleBar.classList.remove('hidden');
+        document.getElementById('custModalDebtText').textContent = `متبقي على العميل (لنا): ${formatMoney(cust.dueFromCustomer)} ج.م`;
+        settleBtn.textContent = '✓ تحصيل الآجل وإضافته للدرج';
+        settleBtn.onclick = () => settleCustomerDebt(encodedName, 'from_customer');
+      } else if (cust.dueToCustomer > 0) {
+        settleBar.classList.remove('hidden');
+        document.getElementById('custModalDebtText').textContent = `مستحق للعميل (علينا): ${formatMoney(cust.dueToCustomer)} ج.م`;
+        settleBtn.textContent = '✓ سداد الآجل من الدرج';
+        settleBtn.onclick = () => settleCustomerDebt(encodedName, 'to_customer');
+      } else {
+        settleBar.classList.add('hidden');
+      }
+
+      document.getElementById('custModalTxList').innerHTML = cust.txs.map(tx => renderTransactionRowHtml(tx, false)).join('');
+      document.getElementById('customerDetailModal').classList.remove('hidden');
+    }
+
+    function settleCustomerDebt(encodedName, direction) {
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust) return;
+      const debtAmt = direction === 'from_customer' ? cust.dueFromCustomer : cust.dueToCustomer;
+      if (debtAmt <= 0) return;
+
+      showConfirmModal({
+        title: direction === 'from_customer' ? 'تأكيد تحصيل الآجل من العميل' : 'تأكيد سداد الآجل للعميل',
+        message: direction === 'from_customer'
+          ? `سيتم تحصيل مبلغ (${formatMoney(debtAmt)} ج.م) من "${cust.name}" وإضافته إلى الدرج النقدي. هل أنت متأكد؟`
+          : `سيتم سداد مبلغ (${formatMoney(debtAmt)} ج.م) إلى "${cust.name}" وخصمه من الدرج النقدي. هل أنت متأكد؟`,
+        confirmText: 'تأكيد التسوية',
+        confirmClass: 'bg-emerald-600 hover:bg-emerald-500',
+        onConfirm: () => {
+          if (direction === 'from_customer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + debtAmt) * 100) / 100;
+          } else {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - debtAmt) * 100) / 100;
+          }
+          appData.transactions.unshift({
+            id: 'tx_settle_' + Date.now(),
+            channel: appData.channels[0]?.id || 'vodafone',
+            type: direction === 'from_customer' ? 'in' : 'out',
+            amount: debtAmt,
+            customerPaid: debtAmt,
+            myPaid: debtAmt,
+            fee: 0,
+            networkFee: 0,
+            feeMode: 'settle',
+            settlement: direction === 'from_customer' ? 'debt_settled_in' : 'debt_settled_out',
+            customerName: cust.name,
+            customerPhone: cust.phone || '',
+            note: direction === 'from_customer' ? 'تسوية وتحصيل آجل نقداً بالدرج' : 'سداد آجل للعميل نقداً من الدرج',
+            date: new Date().toISOString(),
+            createdAt: Date.now()
+          });
+          persistDataAndSync();
+          closeModal('customerDetailModal');
+          renderAll();
+          showToast('تمت تسوية الآجل وتحديث الدرج بنجاح!', 'success');
+        }
+      });
+    }
+
+    /* ==================== عرض سجل العمليات ==================== */
+    function renderHistoryChannelFilter() {
+      const sel = document.getElementById('historyChannelFilter');
+      const current = sel.value;
+      sel.innerHTML = `<option value="all">كل الحسابات والمحافظ</option>` +
+        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === current)) sel.value = current;
+    }
+
+    function renderRecentMiniList() {
+      const el = document.getElementById('recentTransactionsMiniList');
+      const recent = appData.transactions.slice(0, 5);
+      if (!recent.length) {
+        el.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول عملية من الأعلى!</div>`;
+        return;
+      }
+      el.innerHTML = recent.map(tx => renderTransactionRowHtml(tx, true)).join('');
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
+      const chFilter = document.getElementById('historyChannelFilter')?.value || 'all';
+      const typeFilter = document.getElementById('historyTypeFilter')?.value || 'all';
+      const periodFilter = document.getElementById('historyPeriodFilter')?.value || 'all';
+      const now = new Date();
+
+      const filtered = appData.transactions.filter(tx => {
+        if (chFilter !== 'all') {
+          if (tx.type === 'internal_transfer') {
+            if (tx.fromChannel !== chFilter && tx.toChannel !== chFilter) return false;
+          } else if (tx.channel !== chFilter) {
+            return false;
+          }
+        }
+        if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+        const dt = tx.date || tx.createdAt;
+        if (periodFilter === 'today' && !isSameDay(dt, now)) return false;
+        if (periodFilter === 'month' && !isSameMonth(dt, now)) return false;
+        if (q && !matchesTransactionSearch(tx, q)) return false;
+        return true;
+      });
+
+      const container = document.getElementById('historyListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">لا توجد عمليات مطابقة للبحث أو التصفية.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(tx => renderTransactionRowHtml(tx, true)).join('');
+    }
+
+    function renderTransactionRowHtml(tx, allowDelete = true) {
+      if (tx.type === 'internal_transfer') {
+        const fromLabel = getTransferEndpointLabel(tx.fromChannel);
+        const toLabel = getTransferEndpointLabel(tx.toChannel);
+        const feeAbs = Math.abs(Number(tx.fee) || 0);
+        const dObj = new Date(tx.date || tx.createdAt || Date.now());
+        const dtStr = dObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const trId = tx.transferId || tx.id.replace(/^tx_/, '');
+        return `
+          <div class="p-3.5 rounded-2xl bg-sky-500/5 dark:bg-sky-950/20 border border-sky-500/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg font-black shrink-0">⇄</div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-xs sm:text-sm truncate">تحويل داخلي: ${escapeHtml(fromLabel)} ← ${escapeHtml(toLabel)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">تحويل بين الحسابات</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  <span class="num-inline">${dtStr}</span>
+                  ${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-left">
+                <div class="font-black text-sm num-inline text-sky-600 dark:text-sky-400">${formatMoney(tx.amount)} ج.م</div>
+                <div class="text-[11px] font-bold num-inline ${feeAbs > 0 ? 'text-rose-500' : 'text-slate-400'}">${feeAbs > 0 ? `رسوم: -${formatMoney(feeAbs)} ج.م` : 'بدون رسوم'}</div>
+              </div>
+              ${allowDelete ? `
+                <button type="button" onclick="deleteInternalTransfer('${trId}')" title="إلغاء وعكس التحويل" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const ch = getChannelById(tx.channel);
+      const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+      const dObj = new Date(tx.date || tx.createdAt || Date.now());
+      const dtStr = dObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+      const badges = {
+        out: `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">دفع خدمة (-)</span>`,
+        in: `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold">استلام / سحب (+)</span>`,
+        topup: `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-extrabold">تغذية (+)</span>`
+      };
+
+      let settleTag = '';
+      if (tx.settlement === 'due_from_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">آجل عليه</span>`;
+      else if (tx.settlement === 'due_to_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">آجل له</span>`;
+      else if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-extrabold">تسوية آجل</span>`;
+
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${getChannelLogoHtml(ch, 'w-10 h-10')}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(tx.customerName || 'عميل نقدي')}</span>
+                ${badges[tx.type] || ''}
+                ${settleTag}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                ${escapeHtml(ch.name)} • <span class="num-inline">${dtStr}</span>
+                ${tx.customerPhone ? ` • <span class="num-inline">${escapeHtml(tx.customerPhone)}</span>` : ''}
+                ${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}
+              </div>
+              <div class="text-[10px] text-slate-400 num-inline mt-0.5">
+                عميل: ${formatMoney(custPaid)} ج.م | خدمة: ${formatMoney(myPaid)} ج.م
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-left">
+              <div class="font-black text-sm num-inline ${tx.type === 'out' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                ${tx.type === 'out' ? '-' : '+'}${formatMoney(custPaid)} ج.م
+              </div>
+              ${netProfit !== 0 ? `<div class="text-[11px] font-bold num-inline ${netProfit > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">ربح: ${netProfit > 0 ? '+' : ''}${formatMoney(netProfit)} ج.م</div>` : ''}
+            </div>
+            ${allowDelete ? `
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openEditTransactionModal('${tx.id}')" title="تعديل العملية" class="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs transition">✏️</button>
+                <button type="button" onclick="deleteTransaction('${tx.id}')" title="حذف العملية" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteTransaction(txId) {
+      const tx = appData.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      showConfirmModal({
+        title: 'حذف العملية وعكس الأرصدة',
+        message: 'سيتم حذف هذه العملية وعكس أثرها المالي على رصيد الحساب والدرج النقدي. هل أنت متأكد؟',
+        confirmText: 'حذف وعكس الأثر',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => {
+          reverseTransactionBalanceEffect(tx);
+          appData.transactions = appData.transactions.filter(t => t.id !== txId);
+          persistDataAndSync();
+          renderAll();
+          refreshOpenSearchViews();
+          showToast('تم حذف العملية وعكس أثرها على الأرصدة.', 'info');
+        }
+      });
+    }
+
+    /* ==================== عكس وتطبيق أثر العملية + نافذة تعديل العملية ==================== */
+    function reverseTransactionBalanceEffect(tx) {
+      const ch = appData.channels.find(c => c.id === tx.channel);
+      const amt = Number(tx.amount) || 0;
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
+
+      if (tx.settlement === 'debt_settled_in') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+      } else if (tx.settlement === 'debt_settled_out') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+      } else if (ch) {
+        if (tx.type === 'out') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) + myPaid) * 100) / 100;
+          if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - custPaid) * 100) / 100;
+        } else if (tx.type === 'in') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
+          if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + myPaid) * 100) / 100;
+        } else if (tx.type === 'topup') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
+        }
+      }
+    }
+
+    function applyTransactionBalanceEffect(tx) {
+      const ch = appData.channels.find(c => c.id === tx.channel);
+      const amt = Number(tx.amount) || 0;
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
+
+      if (tx.settlement === 'debt_settled_in') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+      } else if (tx.settlement === 'debt_settled_out') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+      } else if (ch) {
+        if (tx.type === 'out') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
+          if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + custPaid) * 100) / 100;
+        } else if (tx.type === 'in') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
+          if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
+        } else if (tx.type === 'topup') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
+        }
+      }
+    }
+
+    function openEditTransactionModal(txId) {
+      const tx = appData.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      const chSelect = document.getElementById('editTxChannel');
+      chSelect.innerHTML = appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      if ([...chSelect.options].some(o => o.value === tx.channel)) {
+        chSelect.value = tx.channel;
+      }
+
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('editTxType').value = tx.type || 'out';
+
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+
+      document.getElementById('editTxCustomerPaid').value = custPaid;
+      document.getElementById('editTxMyPaid').value = myPaid;
+      document.getElementById('editTxCustomerName').value = tx.customerName || '';
+      document.getElementById('editTxCustomerPhone').value = tx.customerPhone || '';
+
+      const settleSel = document.getElementById('editTxSettlement');
+      if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') {
+        settleSel.value = 'cash';
+      } else {
+        settleSel.value = tx.settlement || 'cash';
+      }
+
+      const dObj = new Date(tx.date || tx.createdAt || Date.now());
+      dObj.setMinutes(dObj.getMinutes() - dObj.getTimezoneOffset());
+      document.getElementById('editTxDate').value = dObj.toISOString().slice(0, 16);
+      document.getElementById('editTxNote').value = tx.note || '';
+
+      recalcEditTxProfit();
+      document.getElementById('editTransactionModal').classList.remove('hidden');
+    }
+
+    function recalcEditTxProfit() {
+      const type = document.getElementById('editTxType').value;
+      const custPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
+      const myPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
+      const profit = type === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
+
+      const prevEl = document.getElementById('editTxProfitPreview');
+      prevEl.textContent = `${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`;
+      prevEl.className = `text-sm font-black num-inline ${profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+    }
+
+    function saveEditedTransaction() {
+      const txId = document.getElementById('editTxId').value;
+      const tx = appData.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      const newChannel = document.getElementById('editTxChannel').value;
+      const newType = document.getElementById('editTxType').value;
+      const custPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
+      const myPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
+
+      if (custPaid <= 0 && myPaid <= 0) {
+        showToast('يرجى إدخال مبلغ صحيح للعملية.', 'error');
+        return;
+      }
+
+      reverseTransactionBalanceEffect(tx);
+
+      const newProfit = newType === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
+      const newAmount = newType === 'out' ? myPaid : custPaid;
+      const dateRaw = document.getElementById('editTxDate').value;
+
+      tx.channel = newChannel;
+      tx.type = newType;
+      tx.amount = newAmount;
+      tx.customerPaid = custPaid;
+      tx.myPaid = myPaid;
+      tx.fee = newProfit;
+      tx.networkFee = 0;
+      tx.settlement = document.getElementById('editTxSettlement').value;
+      tx.customerName = document.getElementById('editTxCustomerName').value.trim() || 'عميل نقدي';
+      tx.customerPhone = document.getElementById('editTxCustomerPhone').value.trim();
+      tx.note = document.getElementById('editTxNote').value.trim();
+      if (dateRaw) tx.date = new Date(dateRaw).toISOString();
+
+      applyTransactionBalanceEffect(tx);
+
+      persistDataAndSync();
+      closeModal('editTransactionModal');
+      renderAll();
+      refreshOpenSearchViews();
+      showToast('تم تعديل العملية وتحديث جميع الأرصدة والأرباح بنجاح!', 'success');
+    }
+
+    /* ==================== البحث الشامل السريع (الاسم، الرقم، المبلغ، التاريخ، الوقت) ==================== */
+    function normalizeArabicDigits(str) {
+      return String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    function matchesTransactionSearch(tx, rawQuery) {
+      const q = normalizeArabicDigits(rawQuery).trim().toLowerCase();
+      if (!q) return true;
+
+      const ch = getChannelById(tx.channel);
+      const dObj = new Date(tx.date || tx.createdAt || Date.now());
+      const isoDate = toDateKey(dObj);
+      const d = dObj.getDate();
+      const m = dObj.getMonth() + 1;
+      const y = dObj.getFullYear();
+      const dd = String(d).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      const time24 = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+      const timeAr = normalizeArabicDigits(dObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })).toLowerCase();
+      const dateAr = normalizeArabicDigits(dObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })).toLowerCase();
+
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+      const profit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+
+      const searchableBlob = [
+        tx.customerName || '',
+        tx.customerPhone || '',
+        tx.note || '',
+        ch?.name || '',
+        ch?.phone || '',
+        String(tx.amount || ''),
+        String(custPaid),
+        String(myPaid),
+        String(profit),
+        isoDate,
+        `${d}/${m}/${y}`,
+        `${dd}/${mm}/${y}`,
+        `${d}/${m}`,
+        `${dd}/${mm}`,
+        `${d}-${m}-${y}`,
+        `${dd}-${mm}-${y}`,
+        time24,
+        timeAr,
+        dateAr
+      ].join(' ').toLowerCase();
+
+      return searchableBlob.includes(q);
+    }
+
+    function openGlobalSearchModal() {
+      const chSel = document.getElementById('globalSearchChannelFilter');
+      chSel.innerHTML = `<option value="all">كل المحافظ والحسابات</option>` +
+        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('globalSearchModal').classList.remove('hidden');
+      runGlobalSearch();
+      setTimeout(() => document.getElementById('globalSearchInput').focus(), 100);
+    }
+
+    function resetGlobalSearchFilters() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchDateFilter').value = '';
+      document.getElementById('globalSearchChannelFilter').value = 'all';
+      runGlobalSearch();
+    }
+
+    function runGlobalSearch() {
+      const q = document.getElementById('globalSearchInput')?.value || '';
+      const dateFilter = document.getElementById('globalSearchDateFilter')?.value || '';
+      const chFilter = document.getElementById('globalSearchChannelFilter')?.value || 'all';
+
+      const results = appData.transactions.filter(tx => {
+        if (chFilter !== 'all' && tx.channel !== chFilter) return false;
+        if (dateFilter && toDateKey(tx.date || tx.createdAt) !== dateFilter) return false;
+        if (q.trim() && !matchesTransactionSearch(tx, q)) return false;
+        return true;
+      });
+
+      document.getElementById('globalSearchCountBadge').textContent = `${results.length} نتيجة`;
+      const container = document.getElementById('globalSearchResultsList');
+
+      if (!results.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">لا توجد نتائج مطابقة لكلمات البحث أو التاريخ المحدد.</div>`;
+        return;
+      }
+
+      container.innerHTML = results.map(tx => renderTransactionRowHtml(tx, true)).join('');
+    }
+
+    function refreshOpenSearchViews() {
+      const searchModal = document.getElementById('globalSearchModal');
+      if (searchModal && !searchModal.classList.contains('hidden')) {
+        runGlobalSearch();
+      }
+    }
+
+    /* ==================== تقفيل اليومية (Daily Closing Report) ==================== */
+    let lastClosingSnapshot = null;
+
     function openDailyClosingModal() {
       const picker = document.getElementById('closingDatePicker');
       if (!picker.value) picker.value = toDateKey(new Date());
@@ -4126,27 +4734,22 @@
       renderDailyClosingReport();
     }
 
-    let lastClosingSnapshot = null;
-
     function renderDailyClosingReport() {
       const dateKey = document.getElementById('closingDatePicker').value || toDateKey(new Date());
-      const nowStr = new Date().toLocaleString('ar-EG', { dateStyle: 'full', timeStyle: 'short' });
-
-      document.getElementById('closingTimestampLabel').textContent = `وقت استخراج التقرير: ${nowStr}`;
+      const now = new Date();
+      document.getElementById('closingTimestampLabel').textContent =
+        `وقت استخراج التقرير: ${now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} — ${now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
       document.getElementById('closingSelectedDateBadge').textContent = `تاريخ اليومية: ${dateKey}`;
 
       const systemDrawer = Number(appData.cashDrawer) || 0;
       const walletsTotal = appData.channels.filter(c => c.category === 'wallet').reduce((s, c) => s + (Number(c.balance) || 0), 0);
       const instapayTotal = appData.channels.filter(c => c.category === 'bank').reduce((s, c) => s + (Number(c.balance) || 0), 0);
       const fawryTotal = appData.channels.filter(c => c.category === 'fawry').reduce((s, c) => s + (Number(c.balance) || 0), 0);
-      const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal;
       const loansTotals = getExternalLoansTotals();
-      const homeExpDayItems = (Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [])
-        .filter(e => toDateKey(e.date || e.createdAt) === dateKey);
-      const homeExpDayTotal = homeExpDayItems.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const homeExpDayDetails = homeExpDayItems
-        .map(e => `${e.title}: ${formatMoney(e.amount)} من ${getTransferAccountName(e.accountId || 'drawer')}`)
-        .join(' | ');
+      const homeExpDayTotal = (Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [])
+        .filter(e => toDateKey(e.date || e.createdAt || Date.now()) === dateKey)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal;
 
       document.getElementById('closingSystemDrawer').textContent = `${formatMoney(systemDrawer)} ج.م`;
       document.getElementById('closingWalletsTotal').textContent = `${formatMoney(walletsTotal)} ج.م`;
@@ -4160,760 +4763,199 @@
       for (const tx of appData.transactions) {
         if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
         if (toDateKey(tx.date || tx.createdAt) !== dateKey) continue;
-        if (tx.type !== 'internal_transfer') txCount++;
-        const amt = Number(tx.amount) || 0;
-        if (tx.type === 'out') outTotal += amt;
-        else if (tx.type === 'in' || tx.type === 'topup') inTotal += amt;
+        if (tx.type === 'internal_transfer') {
+          netProfit += (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+          continue;
+        }
+        txCount++;
+        const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+        const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+        if (tx.type === 'out') outTotal += myPaid;
+        else inTotal += custPaid;
         netProfit += (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
       }
 
       document.getElementById('closingTxCount').textContent = txCount;
-      document.getElementById('closingOutTotal').textContent = formatMoney(outTotal);
-      document.getElementById('closingInTotal').textContent = formatMoney(inTotal);
+      document.getElementById('closingOutTotal').textContent = `${formatMoney(outTotal)} ج.م`;
+      document.getElementById('closingInTotal').textContent = `${formatMoney(inTotal)} ج.م`;
       document.getElementById('closingNetProfit').textContent = `${formatMoney(netProfit)} ج.م`;
 
       const channelRows = appData.channels.map(ch => {
         const st = computeChannelStats(ch.id, dateKey);
         return {
           name: ch.name,
-          phone: ch.phone || '',
           balance: st.balance,
           dayIn: st.dayIn,
           dayOut: st.dayOut,
-          dayProfit: st.dayProfit,
-          dailyRemaining: st.dailyRemaining
+          dayProfit: st.dayProfit
         };
       });
 
       document.getElementById('closingChannelsTableBody').innerHTML = channelRows.map(r => `
         <tr>
-          <td class="p-2.5 font-extrabold print-text-dark">
-            ${escapeHtml(r.name)}
-            ${r.phone ? `<span class="block text-[10px] font-normal text-slate-400 num-inline">${escapeHtml(r.phone)}</span>` : ''}
-          </td>
+          <td class="p-2.5 font-extrabold print-text-dark">${escapeHtml(r.name)}</td>
           <td class="p-2.5 font-black num-inline print-text-dark">${formatMoney(r.balance)} ج.م</td>
-          <td class="p-2.5 font-bold num-inline text-emerald-600 dark:text-emerald-400 print-text-dark">+${formatMoney(r.dayIn)}</td>
-          <td class="p-2.5 font-bold num-inline text-rose-600 dark:text-rose-400 print-text-dark">-${formatMoney(r.dayOut)}</td>
-          <td class="p-2.5 font-black num-inline text-amber-600 dark:text-amber-300 print-text-dark">${formatMoney(r.dayProfit)} ج.م</td>
+          <td class="p-2.5 num-inline text-emerald-600 dark:text-emerald-400 print-text-dark">+${formatMoney(r.dayIn)}</td>
+          <td class="p-2.5 num-inline text-rose-600 dark:text-rose-400 print-text-dark">-${formatMoney(r.dayOut)}</td>
+          <td class="p-2.5 font-bold num-inline text-amber-600 dark:text-amber-300 print-text-dark">+${formatMoney(r.dayProfit)}</td>
         </tr>
       `).join('');
 
       const customers = buildCustomersSummary();
-      const debtFromList = customers.filter(c => c.dueFromCustomer > 0.01);
-      const debtToList = customers.filter(c => c.dueToCustomer > 0.01);
-      const totalDueFrom = debtFromList.reduce((s, c) => s + c.dueFromCustomer, 0);
-      const totalDueTo = debtToList.reduce((s, c) => s + c.dueToCustomer, 0);
+      const debtFrom = customers.reduce((s, c) => s + c.dueFromCustomer, 0);
+      const debtTo = customers.reduce((s, c) => s + c.dueToCustomer, 0);
+      document.getElementById('closingDebtFromCustomers').textContent = `${formatMoney(debtFrom)} ج.م`;
+      document.getElementById('closingDebtToCustomers').textContent = `${formatMoney(debtTo)} ج.م`;
 
-      document.getElementById('closingDebtFromCustomers').textContent = `${formatMoney(totalDueFrom)} ج.م`;
-      document.getElementById('closingDebtToCustomers').textContent = `${formatMoney(totalDueTo)} ج.م`;
-
-      const debtItemsHtml = [];
-      debtFromList.forEach(c => {
-        debtItemsHtml.push(`<div class="flex justify-between"><span>• ${escapeHtml(c.name)} ${c.phone ? `(${escapeHtml(c.phone)})` : ''} — <em class="text-rose-500">عليه لنا</em></span><strong class="num-inline text-rose-600 dark:text-rose-400 print-text-dark">${formatMoney(c.dueFromCustomer)} ج.م</strong></div>`);
-      });
-      debtToList.forEach(c => {
-        debtItemsHtml.push(`<div class="flex justify-between"><span>• ${escapeHtml(c.name)} ${c.phone ? `(${escapeHtml(c.phone)})` : ''} — <em class="text-amber-500">له عندنا</em></span><strong class="num-inline text-amber-600 dark:text-amber-400 print-text-dark">${formatMoney(c.dueToCustomer)} ج.م</strong></div>`);
-      });
-
-      document.getElementById('closingDebtCustomersList').innerHTML = debtItemsHtml.length
-        ? debtItemsHtml.join('')
-        : '<div class="text-slate-400 text-center">لا توجد مبالغ آجلة معلقة حالياً ✓</div>';
+      const activeDebtors = customers.filter(c => c.dueFromCustomer > 0 || c.dueToCustomer > 0);
+      const debtListEl = document.getElementById('closingDebtCustomersList');
+      if (!activeDebtors.length) {
+        debtListEl.innerHTML = `<div class="text-slate-500 dark:text-slate-400 print-text-muted">لا توجد مبالغ آجلة معلقة لدى العملاء.</div>`;
+      } else {
+        debtListEl.innerHTML = activeDebtors.map(c => `
+          <div class="flex items-center justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60 last:border-0">
+            <span class="font-bold print-text-dark">${escapeHtml(c.name)} ${c.phone ? `(${escapeHtml(c.phone)})` : ''}</span>
+            <span class="num-inline font-extrabold ${c.dueFromCustomer > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'} print-text-dark">
+              ${c.dueFromCustomer > 0 ? `عليه: ${formatMoney(c.dueFromCustomer)} ج.م` : `له: ${formatMoney(c.dueToCustomer)} ج.م`}
+            </span>
+          </div>
+        `).join('');
+      }
 
       lastClosingSnapshot = {
-        dateKey, nowStr, systemDrawer, walletsTotal, instapayTotal, fawryTotal, grandCapital, loansTotals, homeExpDayTotal, homeExpDayDetails,
-        txCount, outTotal, inTotal, netProfit, channelRows, totalDueFrom, totalDueTo, debtFromList, debtToList
+        dateKey,
+        systemDrawer,
+        walletsTotal,
+        instapayTotal,
+        fawryTotal,
+        homeExpDayTotal,
+        loansTotals,
+        grandCapital,
+        txCount,
+        outTotal,
+        inTotal,
+        netProfit,
+        channelRows,
+        debtFrom,
+        debtTo,
+        activeDebtors
       };
-
       updateDrawerVariance();
     }
 
     function updateDrawerVariance() {
-      if (!lastClosingSnapshot) return;
-      const rawVal = document.getElementById('closingActualDrawerInput').value.trim();
+      const raw = document.getElementById('closingActualDrawerInput').value;
       const badge = document.getElementById('closingDrawerVarianceBadge');
-
-      if (!rawVal) {
-        badge.className = 'px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-[#1e293b] text-xs font-extrabold text-slate-600 dark:text-slate-300 print-text-dark';
+      const sys = Number(appData.cashDrawer) || 0;
+      if (raw === '') {
         badge.textContent = 'أدخل الجرد الفعلي لمطابقة الدرج';
-        lastClosingSnapshot.actualDrawer = null;
+        badge.className = 'px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-[#1e293b] text-xs font-extrabold text-slate-600 dark:text-slate-300 print-text-dark';
         return;
       }
-
-      const actual = parseFloat(rawVal);
-      if (isNaN(actual)) return;
-      const diff = Math.round((actual - lastClosingSnapshot.systemDrawer) * 100) / 100;
-      lastClosingSnapshot.actualDrawer = actual;
-      lastClosingSnapshot.drawerDiff = diff;
-
-      if (Math.abs(diff) < 0.01) {
+      const actual = parseFloat(raw) || 0;
+      const diff = Math.round((actual - sys) * 100) / 100;
+      if (diff === 0) {
+        badge.textContent = '✅ الدرج مطابق تماماً (0.00 ج.م)';
         badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-black print-text-dark';
-        badge.textContent = 'مطابق تماماً ✓ (0.00 ج.م)';
       } else if (diff > 0) {
-        badge.className = 'px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-black print-text-dark';
-        badge.textContent = `زيادة في الدرج +${formatMoney(diff)} ج.م`;
+        badge.textContent = `⚠️ زيادة بالدرج: +${formatMoney(diff)} ج.م`;
+        badge.className = 'px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-black print-text-dark';
       } else {
+        badge.textContent = `🚨 عجز بالدرج: ${formatMoney(diff)} ج.م`;
         badge.className = 'px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-black print-text-dark';
-        badge.textContent = `عجز في الدرج -${formatMoney(Math.abs(diff))} ج.م`;
       }
     }
 
     function copyDailyClosingToWhatsApp() {
-      if (!lastClosingSnapshot) return;
+      if (!lastClosingSnapshot) renderDailyClosingReport();
       const s = lastClosingSnapshot;
-
-      let drawerLine = `• رصيد الدرج بالنظام: *${formatMoney(s.systemDrawer)} ج.م*`;
-      if (s.actualDrawer !== null && s.actualDrawer !== undefined) {
-        const statusTxt = Math.abs(s.drawerDiff) < 0.01
-          ? 'مطابق تماماً ✓'
-          : s.drawerDiff > 0 ? `زيادة +${formatMoney(s.drawerDiff)} ج.م` : `عجز -${formatMoney(Math.abs(s.drawerDiff))} ج.م`;
-        drawerLine += `\n• الجرد الفعلي باليد: *${formatMoney(s.actualDrawer)} ج.م* (${statusTxt})`;
+      const actualRaw = document.getElementById('closingActualDrawerInput').value;
+      let drawerCheckLine = '';
+      if (actualRaw !== '') {
+        const actual = parseFloat(actualRaw) || 0;
+        const diff = Math.round((actual - s.systemDrawer) * 100) / 100;
+        drawerCheckLine = `\n• الجرد الفعلي باليد: ${formatMoney(actual)} ج.م (${diff === 0 ? 'مطابق تماماً' : diff > 0 ? 'زيادة +' + formatMoney(diff) : 'عجز ' + formatMoney(diff)} ج.م)`;
       }
 
-      const channelsText = s.channelRows.map(c =>
-        `▫️ *${c.name}*${c.phone ? ` (${c.phone})` : ''}\n   الرصيد: *${formatMoney(c.balance)}* | دخل: +${formatMoney(c.dayIn)} | خرج: -${formatMoney(c.dayOut)} | ربح اليوم: *${formatMoney(c.dayProfit)}*`
-      ).join('\n');
+      const channelsText = s.channelRows
+        .map(r => `  - ${r.name}: رصيد ${formatMoney(r.balance)} ج.م (ربح اليوم: ${formatMoney(r.dayProfit)} ج.م)`)
+        .join('\n');
 
-      const debtsLines = [];
-      s.debtFromList.forEach(c => debtsLines.push(`- ${c.name}: عليه *${formatMoney(c.dueFromCustomer)} ج.م*`));
-      s.debtToList.forEach(c => debtsLines.push(`- ${c.name}: له *${formatMoney(c.dueToCustomer)} ج.م*`));
-
-      const reportText = [
+      const report = [
         `📊 *تقرير تقفيل اليومية — دفتر الكاش*`,
-        `📅 التاريخ: *${s.dateKey}*`,
-        `🕒 وقت التقفيل: ${s.nowStr}`,
-        `━━━━━━━━━━━━━━━`,
-        `💰 *ملخص النقدية ورأس المال:*`,
-        drawerLine,
-        `• إجمالي المحافظ الإلكترونية: *${formatMoney(s.walletsTotal)} ج.م*`,
-        `• رصيد انستاباي: *${formatMoney(s.instapayTotal)} ج.م*`,
-        `• رصيد فوري (ماي فوري + الماكينات): *${formatMoney(s.fawryTotal)} ج.م*`,
-        `• مصاريف البيت (اليوم): *${formatMoney(s.homeExpDayTotal || 0)} ج.م*${s.homeExpDayDetails ? ` (${s.homeExpDayDetails})` : ""}`,
-        `• فلوس الناس (قروض): *${formatMoney(s.loansTotals?.egp || 0)} ج.م* | *$${formatMoney(s.loansTotals?.usd || 0)} USD*`,
-        `🏦 *إجمالي رأس المال الكلي: ${formatMoney(s.grandCapital)} ج.م*`,
-        `━━━━━━━━━━━━━━━`,
+        `📅 التاريخ: ${s.dateKey}`,
+        `━━━━━━━━━━━━━━`,
+        `💵 *النقدية ورأس المال:*`,
+        `• الفلوس النقدية بالدرج: ${formatMoney(s.systemDrawer)} ج.م${drawerCheckLine}`,
+        `• إجمالي المحافظ: ${formatMoney(s.walletsTotal)} ج.م`,
+        `• رصيد انستاباي: ${formatMoney(s.instapayTotal)} ج.م`,
+        `• رصيد فوري: ${formatMoney(s.fawryTotal)} ج.م`,
+        `• مصاريف البيت اليوم: ${formatMoney(s.homeExpDayTotal)} ج.م`,
+        `• فلوس الناس (قروض): ${formatMoney(s.loansTotals.egp)} ج.م | $${formatMoney(s.loansTotals.usd)} USD`,
+        `• *إجمالي رأس المال: ${formatMoney(s.grandCapital)} ج.م*`,
+        `━━━━━━━━━━━━━━`,
         `📈 *حركة وأرباح اليوم:*`,
-        `• عدد العمليات: *${s.txCount}*`,
-        `• إجمالي المدفوع للخدمات: *${formatMoney(s.outTotal)} ج.م*`,
-        `• إجمالي الوارد (داخل): *${formatMoney(s.inTotal)} ج.م*`,
-        `✅ *صافي ربح اليوم: ${formatMoney(s.netProfit)} ج.م*`,
-        `━━━━━━━━━━━━━━━`,
+        `• عدد العمليات: ${s.txCount}`,
+        `• إجمالي المدفوع للخدمات: ${formatMoney(s.outTotal)} ج.م`,
+        `• إجمالي الوارد: ${formatMoney(s.inTotal)} ج.م`,
+        `• *صافي ربح اليوم: ${formatMoney(s.netProfit)} ج.م*`,
+        `━━━━━━━━━━━━━━`,
         `💳 *تفاصيل الحسابات والماكينات:*`,
         channelsText,
-        `━━━━━━━━━━━━━━━`,
-        `⏳ *ملخص الآجل (الديون):*`,
-        `• آجل عند العملاء (لنا): *${formatMoney(s.totalDueFrom)} ج.م*`,
-        `• آجل للعملاء (علينا): *${formatMoney(s.totalDueTo)} ج.م*`,
-        debtsLines.length ? debtsLines.join('\n') : '✓ لا توجد مبالغ آجلة معلقة.'
+        `━━━━━━━━━━━━━━`,
+        `⏳ *ملخص الآجل:*`,
+        `• آجل عند العملاء (لنا): ${formatMoney(s.debtFrom)} ج.م`,
+        `• آجل للعملاء (علينا): ${formatMoney(s.debtTo)} ج.م`
       ].join('\n');
 
-      copyTextToClipboard(reportText);
-    }
-
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('تم نسخ تقرير تقفيل اليومية جاهزاً للواتساب ✓', 'success');
-        }).catch(() => fallbackCopyText(text));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(report).then(() => {
+          showToast('تم نسخ تقرير تقفيل اليومية! جاهز للصق في واتساب.', 'success');
+        }).catch(() => fallbackCopyText(report));
       } else {
-        fallbackCopyText(text);
+        fallbackCopyText(report);
       }
     }
 
     function fallbackCopyText(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('تم نسخ تقرير تقفيل اليومية جاهزاً للواتساب ✓', 'success');
-      } catch (e) {
-        showToast('تعذر النسخ التلقائي.', 'error');
-      }
+      document.execCommand('copy');
       document.body.removeChild(ta);
+      showToast('تم نسخ التقرير للحافظة!', 'success');
     }
 
-    /* ==================== سجل العمليات والعملاء والتسوية والتصدير ==================== */
-    function renderHistoryChannelFilter() {
-      const sel = document.getElementById('historyChannelFilter');
-      const cur = sel.value;
-      sel.innerHTML = `<option value="all">كل الحسابات والمحافظ</option>` +
-        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-      sel.value = cur || 'all';
-    }
-
-    function buildTxCardHtml(tx) {
-      const ch = getChannelById(tx.channel);
-      const dtStr = new Date(tx.date).toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
-      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
-      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
-
-      const typeBadges = {
-        out: '<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">دفع خدمة (-)</span>',
-        in: '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold">استلام (+)</span>',
-        topup: '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-extrabold">تغذية (+)</span>',
-        internal_transfer: '<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold">⇄ تحويل داخلي</span>'
-      };
-      const settleBadges = {
-        due_from_customer: '<span class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">آجل عليه</span>',
-        due_to_customer: '<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">آجل له</span>',
-        debt_settled_in: '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">تحصيل آجل</span>',
-        debt_settled_out: '<span class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">سداد آجل</span>'
-      };
-
-      return `
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${getChannelLogoHtml(ch, 'w-9 h-9')}
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(tx.customerName || 'عميل نقدي')}</span>
-                ${typeBadges[tx.type] || ''}
-                ${settleBadges[tx.settlement] || ''}
-              </div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                <span>${escapeHtml(ch.name)}</span> • <span class="num-inline">${dtStr}</span>
-                ${tx.note ? ` • <span>${escapeHtml(tx.note)}</span>` : ''}
-              </div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 num-inline">
-                ${tx.type === 'internal_transfer'
-                  ? `المُحوَّل: <strong>${formatMoney(tx.amount)}</strong> | رسوم التحويل (خُصمت من الكلي): <strong class="text-amber-600 dark:text-amber-400">${formatMoney(Math.abs(netProfit))} ج.م</strong>`
-                  : `العميل: <strong>${formatMoney(custPaid)}</strong> | الخدمة: <strong>${formatMoney(myPaid)}</strong>`
-                }
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2.5 shrink-0">
-            <div class="text-left">
-              <div class="text-xs sm:text-sm font-black num-inline ${tx.type === 'internal_transfer' ? 'text-indigo-600 dark:text-indigo-300' : (tx.type === 'out' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')}">
-                ${tx.type === 'internal_transfer' ? '⇄ ' : (tx.type === 'out' ? '-' : '+')}${formatMoney(tx.amount)} ج.م
-              </div>
-              <div class="text-[10px] num-inline ${netProfit < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} font-extrabold">
-                ${tx.type === 'internal_transfer' ? `رسوم: -${formatMoney(Math.abs(netProfit))}` : `ربح: ${netProfit >= 0 ? '+' : ''}${formatMoney(netProfit)}`}
-              </div>
-            </div>
-            ${(tx.settlement !== 'debt_settled_in' && tx.settlement !== 'debt_settled_out' && tx.type !== 'internal_transfer') ? `<button type="button" onclick="openEditTransactionModal('${tx.id}')" title="تعديل العملية" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-sky-500/15 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-sky-500 flex items-center justify-center text-xs transition">✏️</button>` : ''}
-            <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" title="حذف" class="w-9 h-9 rounded-xl bg-white dark:bg-[#111827] hover:bg-rose-500/15 border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 flex items-center justify-center transition">✕</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderRecentMiniList() {
-      const box = document.getElementById('recentTransactionsMiniList');
-      const slice = appData.transactions.slice(0, 5);
-      box.innerHTML = slice.length
-        ? slice.map(buildTxCardHtml).join('')
-        : '<div class="p-6 text-center text-xs text-slate-400">لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول عملية بالأعلى!</div>';
-    }
-
-    function renderHistory() {
-      const container = document.getElementById('historyListContainer');
-      const q = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
-      const chF = document.getElementById('historyChannelFilter').value;
-      const tF = document.getElementById('historyTypeFilter').value;
-      const pF = document.getElementById('historyPeriodFilter').value;
-      const now = new Date();
-
-      const filtered = appData.transactions.filter(tx => {
-        if (chF !== 'all' && tx.channel !== chF) return false;
-        if (tF !== 'all' && tx.type !== tF) return false;
-        const d = tx.date || tx.createdAt;
-        if (pF === 'today' && !isSameDay(d, now)) return false;
-        if (pF === 'month' && !isSameMonth(d, now)) return false;
-        if (q && !matchesTransactionSearch(tx, q)) {
-          return false;
-        }
-        return true;
-      });
-
-      container.innerHTML = filtered.length
-        ? filtered.map(buildTxCardHtml).join('')
-        : '<div class="p-8 text-center text-xs text-slate-400">لا توجد عمليات مطابقة للبحث.</div>';
-    }
-
-    function buildTransactionSearchHaystack(tx) {
-      const ch = getChannelById(tx.channel);
-      const dtObj = new Date(tx.date || tx.createdAt || Date.now());
-      const isoDate = toDateKey(dtObj); // YYYY-MM-DD
-      const d = String(dtObj.getDate()).padStart(2, '0');
-      const m = String(dtObj.getMonth() + 1).padStart(2, '0');
-      const y = dtObj.getFullYear();
-      const slashDate1 = `${d}/${m}/${y}`;
-      const slashDate2 = `${Number(d)}/${Number(m)}/${y}`;
-      const arDate = dtObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
-      const time24 = `${String(dtObj.getHours()).padStart(2, '0')}:${String(dtObj.getMinutes()).padStart(2, '0')}`;
-      const timeAr = dtObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
-      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
-      const amt = Number(tx.amount) || 0;
-      const profit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
-
-      return [
-        tx.customerName || '',
-        tx.customerPhone || '',
-        tx.note || '',
-        ch?.name || '',
-        ch?.phone || '',
-        isoDate,
-        slashDate1,
-        slashDate2,
-        arDate,
-        time24,
-        timeAr,
-        String(amt),
-        String(custPaid),
-        String(myPaid),
-        String(profit),
-        formatMoney(amt),
-        formatMoney(custPaid),
-        formatMoney(myPaid)
-      ].join(' ').toLowerCase();
-    }
-
-    function matchesTransactionSearch(tx, query) {
-      const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      if (!tokens.length) return true;
-      const hay = buildTransactionSearchHaystack(tx);
-      return tokens.every(tok => hay.includes(tok));
-    }
-
-    /* ==================== البحث الشامل السريع ==================== */
-    function openGlobalSearchModal() {
-      const sel = document.getElementById('globalSearchChannelFilter');
-      const prev = sel.value || 'all';
-      sel.innerHTML = `<option value="all">كل المحافظ والحسابات</option>` +
-        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-      sel.value = prev;
-
-      document.getElementById('globalSearchModal').classList.remove('hidden');
-      runGlobalSearch();
-      setTimeout(() => document.getElementById('globalSearchInput').focus(), 80);
-    }
-
-    function resetGlobalSearchFilters() {
-      document.getElementById('globalSearchInput').value = '';
-      document.getElementById('globalSearchDateFilter').value = '';
-      document.getElementById('globalSearchChannelFilter').value = 'all';
-      runGlobalSearch();
-    }
-
-    function runGlobalSearch() {
-      const q = (document.getElementById('globalSearchInput').value || '').trim();
-      const dateF = document.getElementById('globalSearchDateFilter').value;
-      const chF = document.getElementById('globalSearchChannelFilter').value;
-
-      const results = appData.transactions.filter(tx => {
-        if (chF !== 'all' && tx.channel !== chF) return false;
-        if (dateF && toDateKey(tx.date || tx.createdAt) !== dateF) return false;
-        if (q && !matchesTransactionSearch(tx, q)) return false;
-        return true;
-      });
-
-      document.getElementById('globalSearchCountBadge').textContent = `${results.length} نتيجة`;
-      const box = document.getElementById('globalSearchResultsList');
-
-      if (!results.length) {
-        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">لا توجد عمليات مطابقة لكلمات البحث أو التاريخ المحدد.</div>`;
-        return;
-      }
-
-      const displaySlice = results.slice(0, 60);
-      box.innerHTML = displaySlice.map(buildTxCardHtml).join('') +
-        (results.length > 60 ? `<div class="p-2 text-center text-[11px] text-slate-400">يتم عرض أول 60 نتيجة من إجمالي ${results.length} نتيجة — خصص البحث لعرض أدق.</div>` : '');
-    }
-
-    /* ==================== تعديل العمليات المسجلة مع عكس وتحديث الأرصدة ==================== */
-    function openEditTransactionModal(txId) {
-      const tx = appData.transactions.find(t => t.id === txId);
-      if (!tx) return;
-      if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') {
-        showToast('عمليات تسوية الآجل لا يمكن تعديلها مباشرة؛ يمكنك حذفها وإعادة تسجيلها.', 'info');
-        return;
-      }
-
-      const chSel = document.getElementById('editTxChannel');
-      chSel.innerHTML = appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-
-      document.getElementById('editTxId').value = tx.id;
-      chSel.value = appData.channels.some(c => c.id === tx.channel) ? tx.channel : (appData.channels[0]?.id || '');
-      document.getElementById('editTxType').value = tx.type || 'out';
-
-      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
-      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
-      document.getElementById('editTxCustomerPaid').value = custPaid;
-      document.getElementById('editTxMyPaid').value = myPaid;
-
-      document.getElementById('editTxCustomerName').value = tx.customerName || '';
-      document.getElementById('editTxCustomerPhone').value = tx.customerPhone || '';
-      document.getElementById('editTxSettlement').value = ['cash', 'due_from_customer', 'due_to_customer'].includes(tx.settlement) ? tx.settlement : 'cash';
-      document.getElementById('editTxNote').value = tx.note || '';
-
-      const dt = new Date(tx.date || tx.createdAt || Date.now());
-      dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
-      document.getElementById('editTxDate').value = dt.toISOString().slice(0, 16);
-
-      recalcEditTxProfit();
-      document.getElementById('editTransactionModal').classList.remove('hidden');
-    }
-
-    function recalcEditTxProfit() {
-      const type = document.getElementById('editTxType').value;
-      const custPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
-      const myPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
-      const profit = type === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
-
-      const el = document.getElementById('editTxProfitPreview');
-      el.textContent = `${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`;
-      el.className = `text-sm font-black num-inline ${profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-    }
-
-    function saveEditedTransaction() {
-      const txId = document.getElementById('editTxId').value;
-      const idx = appData.transactions.findIndex(t => t.id === txId);
-      if (idx === -1) return;
-
-      const oldTx = appData.transactions[idx];
-      const newChannelId = document.getElementById('editTxChannel').value;
-      const newType = document.getElementById('editTxType').value;
-      const newCustPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
-      const newMyPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
-      const newSettlement = document.getElementById('editTxSettlement').value;
-      const newCustomerName = document.getElementById('editTxCustomerName').value.trim() || 'عميل نقدي';
-      const newCustomerPhone = document.getElementById('editTxCustomerPhone').value.trim();
-      const newNote = document.getElementById('editTxNote').value.trim();
-      const newDateVal = document.getElementById('editTxDate').value;
-
-      if (newCustPaid <= 0 && newMyPaid <= 0) {
-        showToast('يرجى إدخال مبلغ صحيح للعملية.', 'error');
-        return;
-      }
-
-      // 1. عكس التأثير المالي للعملية القديمة على المحفظة والدرج
-      const oldCh = appData.channels.find(c => c.id === oldTx.channel);
-      const oldAmt = Number(oldTx.amount) || 0;
-      const oldCustPaid = oldTx.customerPaid !== undefined ? Number(oldTx.customerPaid) : oldAmt;
-      const oldMyPaid = oldTx.myPaid !== undefined ? Number(oldTx.myPaid) : oldAmt;
-
-      if (oldCh) {
-        if (oldTx.type === 'in' || oldTx.type === 'topup') {
-          oldCh.balance = Math.round(((Number(oldCh.balance) || 0) - oldCustPaid) * 100) / 100;
-        } else if (oldTx.type === 'out') {
-          oldCh.balance = Math.round(((Number(oldCh.balance) || 0) + oldMyPaid) * 100) / 100;
-        }
-      }
-      if (oldTx.settlement === 'cash') {
-        if (oldTx.type === 'out') {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - oldCustPaid) * 100) / 100;
-        } else if (oldTx.type === 'in') {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + oldMyPaid) * 100) / 100;
-        }
-      }
-
-      // 2. تطبيق التأثير المالي للقيم الجديدة على المحفظة والدرج
-      const newCh = getChannelById(newChannelId);
-      if (newCh) {
-        if (newType === 'out') {
-          newCh.balance = Math.round(((Number(newCh.balance) || 0) - newMyPaid) * 100) / 100;
-        } else if (newType === 'in' || newType === 'topup') {
-          newCh.balance = Math.round(((Number(newCh.balance) || 0) + newCustPaid) * 100) / 100;
-        }
-      }
-      if (newSettlement === 'cash') {
-        if (newType === 'out') {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + newCustPaid) * 100) / 100;
-        } else if (newType === 'in') {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - newMyPaid) * 100) / 100;
-        }
-      }
-
-      const newProfit = newType === 'topup' ? 0 : Math.round((newCustPaid - newMyPaid) * 100) / 100;
-      const newTxAmount = newType === 'out' ? newMyPaid : newCustPaid;
-
-      appData.transactions[idx] = {
-        ...oldTx,
-        channel: newCh ? newCh.id : newChannelId,
-        type: newType,
-        amount: newTxAmount,
-        customerPaid: newCustPaid,
-        myPaid: newMyPaid,
-        fee: newProfit,
-        networkFee: 0,
-        settlement: newSettlement,
-        customerName: newCustomerName,
-        customerPhone: newCustomerPhone,
-        note: newNote,
-        date: newDateVal ? new Date(newDateVal).toISOString() : oldTx.date
-      };
-
-      persistDataAndSync();
-      closeModal('editTransactionModal');
-      renderAll();
-      if (!document.getElementById('globalSearchModal').classList.contains('hidden')) {
-        runGlobalSearch();
-      }
-      showToast('تم حفظ التعديلات وإعادة حساب الأرصدة بنجاح ✓', 'success');
-    }
-
-    function confirmDeleteTransaction(txId) {
-      showConfirmModal({
-        title: 'حذف العملية',
-        message: 'سيتم حذف العملية وعكس تأثيرها المالي على الحساب والدرج النقدي تلقائياً. هل تريد المتابعة؟',
-        confirmText: 'حذف العملية',
-        confirmClass: 'bg-rose-600 hover:bg-rose-500',
-        onConfirm: () => {
-          const idx = appData.transactions.findIndex(t => t.id === txId);
-          if (idx === -1) return;
-          const tx = appData.transactions[idx];
-          const ch = appData.channels.find(c => c.id === tx.channel);
-          const amt = Number(tx.amount) || 0;
-          const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
-          const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
-
-          if (tx.type === 'internal_transfer') {
-            const trFee = Math.abs(Number(tx.fee) || 0);
-            const totalDeducted = Math.round((amt + trFee) * 100) / 100;
-            if (tx.fromChannel === 'drawer') {
-              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + totalDeducted) * 100) / 100;
-            } else {
-              const fromCh = appData.channels.find(c => c.id === tx.fromChannel);
-              if (fromCh) fromCh.balance = Math.round(((Number(fromCh.balance) || 0) + totalDeducted) * 100) / 100;
-            }
-            if (tx.toChannel === 'drawer') {
-              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
-            } else {
-              const toCh = appData.channels.find(c => c.id === tx.toChannel);
-              if (toCh) toCh.balance = Math.round(((Number(toCh.balance) || 0) - amt) * 100) / 100;
-            }
-            if (Array.isArray(appData.internalTransfers) && tx.transferId) {
-              appData.internalTransfers = appData.internalTransfers.filter(it => it.id !== tx.transferId);
-            }
-          } else if (tx.settlement === 'debt_settled_in') {
-            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
-          } else if (tx.settlement === 'debt_settled_out') {
-            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
-          } else {
-            if (ch) {
-              if (tx.type === 'in' || tx.type === 'topup') ch.balance = Math.round((ch.balance - custPaid) * 100) / 100;
-              else if (tx.type === 'out') ch.balance = Math.round((ch.balance + myPaid) * 100) / 100;
-            }
-            if (tx.settlement === 'cash') {
-              if (tx.type === 'out') {
-                appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - custPaid) * 100) / 100;
-              } else if (tx.type === 'in') {
-                appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + myPaid) * 100) / 100;
-              }
-            }
-          }
-
-          appData.transactions.splice(idx, 1);
-          persistDataAndSync();
-          renderAll();
-          showToast('تم حذف العملية وتصحيح الأرصدة.', 'info');
-        }
-      });
-    }
-
-    function renderCustomersDatalist() {
-      const dl = document.getElementById('customersDatalist');
-      const set = new Set(appData.transactions.map(t => t.customerName).filter(n => n && n !== 'عميل نقدي'));
-      dl.innerHTML = Array.from(set).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
-    }
-
-    function renderCustomers() {
-      const grid = document.getElementById('customersGrid');
-      const q = (document.getElementById('customerSearchInput').value || '').trim().toLowerCase();
-      const debtFilter = document.getElementById('customerDebtFilter').value;
-
-      const all = buildCustomersSummary();
-      const totalFrom = all.reduce((s, c) => s + c.dueFromCustomer, 0);
-      const totalTo = all.reduce((s, c) => s + c.dueToCustomer, 0);
-      document.getElementById('custSummaryDueFrom').textContent = `${formatMoney(totalFrom)} ج.م`;
-      document.getElementById('custSummaryDueTo').textContent = `${formatMoney(totalTo)} ج.م`;
-
-      const filtered = all.filter(c => {
-        if (debtFilter === 'has_debt' && c.dueFromCustomer <= 0.01 && c.dueToCustomer <= 0.01) return false;
-        if (q && !c.name.toLowerCase().includes(q) && !(c.phone || '').toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      grid.innerHTML = filtered.length ? filtered.map(c => `
-        <div onclick="openCustomerDetail('${escapeHtml(c.name).replace(/'/g, "\\'")}')" class="cursor-pointer p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 transition space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="truncate">
-              <div class="font-extrabold text-sm truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[11px] text-slate-400 num-inline">${escapeHtml(c.phone || 'بدون رقم')}</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-[11px] font-bold num-inline text-emerald-600 dark:text-emerald-400">${c.count} عملية</span>
-          </div>
-          ${c.dueFromCustomer > 0.01 ? `<div class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[11px] font-extrabold flex justify-between"><span>آجل عليه (لنا):</span><span class="num-inline">${formatMoney(c.dueFromCustomer)} ج.م</span></div>` : ''}
-          ${c.dueToCustomer > 0.01 ? `<div class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold flex justify-between"><span>آجل له (علينا):</span><span class="num-inline">${formatMoney(c.dueToCustomer)} ج.م</span></div>` : ''}
-          <div class="grid grid-cols-3 gap-1 pt-2 border-t border-slate-200 dark:border-slate-800 text-center text-[11px]">
-            <div><span class="text-slate-400 block text-[10px]">وارد</span><strong class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(c.totalIn)}</strong></div>
-            <div><span class="text-slate-400 block text-[10px]">صادر</span><strong class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(c.totalOut)}</strong></div>
-            <div><span class="text-slate-400 block text-[10px]">ربح</span><strong class="num-inline text-amber-600 dark:text-amber-300">${formatMoney(c.totalProfit)}</strong></div>
-          </div>
-        </div>
-      `).join('') : '<div class="col-span-full p-8 text-center text-xs text-slate-400">لا توجد بيانات مطابقة.</div>';
-    }
-
-    function openCustomerDetail(name) {
-      const cust = buildCustomersSummary().find(c => c.name === name);
-      if (!cust) return;
-      document.getElementById('custModalName').textContent = `كشف حساب: ${cust.name}`;
-      document.getElementById('custModalPhone').textContent = cust.phone || 'بدون رقم مسجل';
-
-      document.getElementById('custModalStats').innerHTML = `
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800"><span class="text-[10px] text-slate-400 block">الوارد</span><strong class="text-xs num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(cust.totalIn)}</strong></div>
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800"><span class="text-[10px] text-slate-400 block">الصادر</span><strong class="text-xs num-inline text-rose-600 dark:text-rose-400">${formatMoney(cust.totalOut)}</strong></div>
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800"><span class="text-[10px] text-slate-400 block">الأرباح</span><strong class="text-xs num-inline text-amber-600 dark:text-amber-300">${formatMoney(cust.totalProfit)}</strong></div>
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800"><span class="text-[10px] text-slate-400 block">صافي الآجل</span><strong class="text-xs num-inline text-rose-500">${formatMoney(cust.dueFromCustomer - cust.dueToCustomer)}</strong></div>
-      `;
-
-      const settleBar = document.getElementById('custModalSettleBar');
-      const settleBtn = document.getElementById('custModalSettleBtn');
-      if (cust.dueFromCustomer > 0.01) {
-        settleBar.classList.remove('hidden');
-        document.getElementById('custModalDebtText').textContent = `مستحق على العميل: ${formatMoney(cust.dueFromCustomer)} ج.م`;
-        settleBtn.textContent = '✓ تحصيل الآجل للدرج';
-        settleBtn.onclick = () => settleCustomerDebt(cust.name, cust.phone, cust.dueFromCustomer, 'in');
-      } else if (cust.dueToCustomer > 0.01) {
-        settleBar.classList.remove('hidden');
-        document.getElementById('custModalDebtText').textContent = `مستحق للعميل: ${formatMoney(cust.dueToCustomer)} ج.م`;
-        settleBtn.textContent = '✓ سداد الآجل من الدرج';
-        settleBtn.onclick = () => settleCustomerDebt(cust.name, cust.phone, cust.dueToCustomer, 'out');
-      } else {
-        settleBar.classList.add('hidden');
-      }
-
-      document.getElementById('custModalTxList').innerHTML = cust.txs.map(buildTxCardHtml).join('');
-      document.getElementById('customerDetailModal').classList.remove('hidden');
-    }
-
-    function settleCustomerDebt(customerName, customerPhone, amount, direction) {
-      if (direction === 'in') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
-      } else {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
-      }
-      appData.transactions.unshift({
-        id: 'tx_' + Date.now(),
-        channel: appData.channels[0]?.id || 'vodafone',
-        type: direction,
-        amount,
-        customerPaid: amount,
-        myPaid: amount,
-        fee: 0,
-        networkFee: 0,
-        feeMode: 'extra',
-        settlement: direction === 'in' ? 'debt_settled_in' : 'debt_settled_out',
-        customerName,
-        customerPhone,
-        note: 'تسوية حساب آجل نقداً بالدرج',
-        date: new Date().toISOString(),
-        createdAt: Date.now()
-      });
-      persistDataAndSync();
-      closeModal('customerDetailModal');
-      renderAll();
-      showToast('تمت تسوية الآجل وتحديث رصيد الدرج بنجاح ✓', 'success');
-    }
-
-    function exportToCSV() {
-      const headers = ['التاريخ', 'الحساب/الماكينة', 'النوع', 'المأخوذ من العميل', 'المدفوع للخدمة', 'صافي الربح', 'حالة السداد', 'العميل', 'الهاتف', 'ملاحظات'];
-      const rows = appData.transactions.map(t => [
-        new Date(t.date).toLocaleString('ar-EG'),
-        getChannelById(t.channel)?.name || t.channel,
-        t.type === 'out' ? 'دفع خدمة' : t.type === 'topup' ? 'تغذية' : 'استلام',
-        t.customerPaid ?? t.amount,
-        t.myPaid ?? t.amount,
-        (Number(t.fee) || 0) - (Number(t.networkFee) || 0),
-        t.settlement,
-        t.customerName || '',
-        t.customerPhone || '',
-        t.note || ''
-      ]);
-      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(csv, `daftar-cash-${toDateKey(new Date())}.csv`, 'text/csv;charset=utf-8;');
-      showToast('تم تصدير ملف CSV بنجاح!', 'success');
-    }
-
-    function exportToJSON() {
-      downloadFile(JSON.stringify(appData, null, 2), `daftar-cash-backup-${toDateKey(new Date())}.json`, 'application/json');
-      showToast('تم تصدير النسخة الاحتياطية JSON!', 'success');
-    }
-
-    function importFromJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          showConfirmModal({
-            title: 'استيراد نسخة احتياطية',
-            message: 'سيتم استبدال البيانات الحالية بمحتوى الملف. هل تريد المتابعة؟',
-            confirmText: 'استيراد',
-            confirmClass: 'bg-sky-600 hover:bg-sky-500',
-            onConfirm: () => {
-              appData = normalizeAppData(parsed);
-              persistDataAndSync();
-              renderAll();
-              showToast('تم استيراد البيانات بنجاح!', 'success');
-            }
-          });
-        } catch (err) {
-          showToast('ملف JSON غير صالح.', 'error');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    /* ==================== التنقل بين الأقسام على الموبايل والديسكتوب ==================== */
+    /* ==================== التنقل بين الأقسام (Responsive Views) ==================== */
     function switchView(viewName) {
-      const isDesktop = window.innerWidth >= 1024;
-      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
-
-      if (viewName === 'home') {
-        document.getElementById('view-home').classList.remove('hidden');
-        if (isDesktop) document.getElementById('view-wallets').classList.remove('hidden');
-      } else {
-        const target = document.getElementById(`view-${viewName}`);
-        if (target) target.classList.remove('hidden');
-      }
+      document.querySelectorAll('.app-view').forEach(sec => {
+        if (sec.id === `view-${viewName}`) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
 
       document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
-        btn.className = btn.dataset.view === viewName
-          ? 'desktop-nav-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-extrabold transition bg-emerald-600 text-white'
-          : 'desktop-nav-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        if (btn.dataset.view === viewName) {
+          btn.className = 'desktop-nav-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-extrabold transition bg-emerald-600 text-white';
+        } else {
+          btn.className = 'desktop-nav-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
       });
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        btn.className = btn.dataset.view === viewName
-          ? 'mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
-          : 'mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400';
+        if (btn.dataset.view === viewName) {
+          btn.className = 'mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10';
+        } else {
+          btn.className = 'mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400';
+        }
       });
     }
 
     function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      document.getElementById(id).classList.add('hidden');
     }
 
     function showConfirmModal({ title, message, confirmText, confirmClass, onConfirm }) {
@@ -4922,51 +4964,101 @@
       const okBtn = document.getElementById('confirmModalOkBtn');
       okBtn.textContent = confirmText || 'تأكيد';
       okBtn.className = `flex-1 min-h-[44px] rounded-xl text-white text-xs font-extrabold ${confirmClass || 'bg-rose-600 hover:bg-rose-500'}`;
-      okBtn.onclick = () => { closeModal('confirmModal'); if (onConfirm) onConfirm(); };
+      okBtn.onclick = () => {
+        closeModal('confirmModal');
+        if (onConfirm) onConfirm();
+      };
       document.getElementById('confirmModal').classList.remove('hidden');
     }
 
-    function showToast(message, type = 'info') {
+    function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
-        info: 'bg-slate-900/95 border-slate-700 text-slate-200'
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+        info: 'bg-slate-900/95 border-slate-700 text-slate-100'
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-extrabold text-center transition-all duration-300 ${styles[type] || styles.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold backdrop-blur-md transition-all duration-200 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 300);
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
       }, 3200);
     }
 
-    function setNowInDateInput() {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      document.getElementById('txDateInput').value = now.toISOString().slice(0, 16);
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    /* ==================== التصدير CSV / JSON ==================== */
+    function exportToCSV() {
+      const headers = ['التاريخ', 'الحساب/الماكينة', 'النوع', 'المأخوذ من العميل', 'المدفوع للخدمة', 'صافي الربح', 'العميل', 'الهاتف', 'حالة السداد', 'ملاحظات'];
+      const rows = appData.transactions.map(tx => {
+        const ch = getChannelById(tx.channel);
+        const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
+        const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+        const net = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+        return [
+          new Date(tx.date || tx.createdAt).toLocaleString('ar-EG'),
+          ch.name,
+          tx.type === 'out' ? 'دفع خدمة' : tx.type === 'in' ? 'استلام' : 'تغذية',
+          custPaid,
+          myPaid,
+          net,
+          tx.customerName || '',
+          tx.customerPhone || '',
+          tx.settlement || 'cash',
+          (tx.note || '').replace(/,/g, ' ')
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `daftar-cash-${toDateKey(new Date())}.csv`;
+      a.click();
     }
 
-    /* ==================== نقطة بدء التشغيل ==================== */
+    function exportToJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `daftar-cash-backup-${toDateKey(new Date())}.json`;
+      a.click();
+    }
+
+    function importFromJSON(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          appData = normalizeAppData(parsed);
+          persistDataAndSync();
+          renderAll();
+          showToast('تم استيراد النسخة الاحتياطية بنجاح!', 'success');
+        } catch (e) {
+          showToast('ملف JSON غير صالح.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==================== تشغيل التطبيق ==================== */
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       initPwaAssets();
       loadLocalData();
-      setNowInDateInput();
+      setDefaultTxDateInput();
+      initPinScreen();
 
       const cloudMeta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
-      updateCloudStatusBadge(cloudMeta.enabled && cloudMeta.config ? 'ok' : 'off', cloudMeta.enabled && cloudMeta.config ? 'متزامن' : 'سحابة');
-
-      initPinScreen();
-      switchView('home');
-      renderAll();
+      if (cloudMeta.enabled && cloudMeta.config) {
+        updateCloudStatusBadge('ok', 'مفعل');
+      }
     });
   </script>
 </body>
