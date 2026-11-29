@@ -710,9 +710,14 @@
             <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">3. برنامج ماي فوري وماكينتي فوري (أساسي + Air Time)</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">ماي فوري + ماكينة فوري 1 (أساسي / Air Time) + ماكينة فوري 2 (أساسي / Air Time) برصيد وربح مستقل لكل حساب</p>
           </div>
-          <button type="button" onclick="openAddWalletModal('fawry')" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
-            + إضافة حساب / ماكينة فوري
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openFawryFeedModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+              ⚡ تغذية مكن فوري
+            </button>
+            <button type="button" onclick="openAddWalletModal('fawry')" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-extrabold transition">
+              + إضافة حساب / ماكينة فوري
+            </button>
+          </div>
         </div>
         <div id="fawryChannelsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </div>
@@ -911,6 +916,7 @@
               <option value="out">دفع خدمة / صادر (-)</option>
               <option value="in">استلام / وارد (+)</option>
               <option value="topup">تغذية رصيد</option>
+              <option value="fawry_feed">⚡ تغذية مكن فوري</option>
               <option value="internal_transfer">⇄ تحويل بين الحسابات</option>
             </select>
             <select id="historyPeriodFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
@@ -1099,6 +1105,75 @@
           <span>🖨️</span>
           <span>طباعة / حفظ PDF</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تغذية مكن فوري + عمولة الربح (#fawryFeedModal) ==================== -->
+  <div id="fawryFeedModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">⚡ تغذية مكن فوري</h3>
+        <button type="button" onclick="closeModal('fawryFeedModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب. العمولات بتتضاف لربح اليوم.</p>
+      <div class="space-y-3">
+        <div>
+          <label for="feedMachineSelect" class="block text-xs font-bold mb-1">الماكينة</label>
+          <select id="feedMachineSelect" onchange="onFeedMachineChanged()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
+            <option value="fawry_pos1">ماكينة فوري 1</option>
+            <option value="fawry_pos2">ماكينة فوري 2</option>
+          </select>
+        </div>
+        <div class="p-3 rounded-2xl bg-sky-500/5 dark:bg-sky-950/20 border border-sky-500/20 space-y-2.5">
+          <div class="text-xs font-black text-sky-700 dark:text-sky-300">الرصيد الأساسي</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="feedMainAmountInput" class="block text-xs font-bold mb-1">مبلغ التغذية (ج.م)</label>
+              <input type="number" id="feedMainAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline" />
+            </div>
+            <div>
+              <label for="feedMainCommissionInput" class="block text-xs font-bold mb-1">عمولة الربح (ج.م)</label>
+              <input type="number" id="feedMainCommissionInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
+            </div>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/20 space-y-2.5">
+          <div class="text-xs font-black text-amber-700 dark:text-amber-300">رصيد Air Time</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="feedAirAmountInput" class="block text-xs font-bold mb-1">مبلغ التغذية (ج.م)</label>
+              <input type="number" id="feedAirAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline" />
+            </div>
+            <div>
+              <label for="feedAirCommissionInput" class="block text-xs font-bold mb-1">عمولة الربح (ج.م)</label>
+              <input type="number" id="feedAirCommissionInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="feedPayFromSelect" class="block text-xs font-bold mb-1">أحاسب المندوب من أنهي حساب؟</label>
+          <select id="feedPayFromSelect" onchange="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="feedRepNameInput" class="block text-xs font-bold mb-1">اسم المندوب (اختياري)</label>
+            <input type="text" id="feedRepNameInput" placeholder="اسم المندوب" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label for="feedDateInput" class="block text-xs font-bold mb-1">تاريخ ووقت التغذية</label>
+            <input type="datetime-local" id="feedDateInput" dir="ltr" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm num-inline" />
+          </div>
+        </div>
+        <div>
+          <label for="feedNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
+          <input type="text" id="feedNoteInput" placeholder="أي تفاصيل عن التغذية..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+        </div>
+        <div id="feedPreviewBox" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 space-y-1 text-xs"></div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('fawryFeedModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitFawryFeed()" class="flex-1 min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">✓ حفظ التغذية</button>
       </div>
     </div>
   </div>
@@ -2004,7 +2079,7 @@ service cloud.firestore {
         const fee = Number(t.fee ?? t.commission ?? 0) || 0;
         const networkFee = Number(t.networkFee ?? 0) || 0;
         const customerPaid = t.customerPaid !== undefined ? Number(t.customerPaid) : (normType === 'out' ? amount + fee : amount);
-        const myPaid = t.myPaid !== undefined ? Number(t.myPaid) : (normType === 'out' ? amount + networkFee : Math.max(0, amount - fee + networkFee));
+        const myPaid = t.myPaid !== undefined ? Number(t.myPaid) : (normType === 'out' ? amount + networkFee : normType === 'fawry_feed' ? 0 : Math.max(0, amount - fee + networkFee));
 
         let normChannel = t.channel || t.walletId || 'vodafone';
         if (normChannel === 'fawry_pos1') normChannel = 'fawry_pos1_main';
@@ -2026,6 +2101,7 @@ service cloud.firestore {
           fromChannel: t.fromChannel || '',
           toChannel: t.toChannel || '',
           transferId: t.transferId || '',
+          feedSource: t.feedSource || '',
           note: t.note || '',
           date: t.date || new Date(t.createdAt || Date.now()).toISOString(),
           createdAt: t.createdAt || Date.now()
@@ -2806,7 +2882,7 @@ service cloud.firestore {
         const amt = Number(tx.amount) || 0;
         const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
 
-        if (tx.type === 'in' || tx.type === 'topup') {
+        if (tx.type === 'in' || tx.type === 'topup' || tx.type === 'fawry_feed') {
           totalIn += amt;
           if (txKey === refKey) dayIn += amt;
         } else if (tx.type === 'out') {
@@ -2841,7 +2917,7 @@ service cloud.firestore {
     function buildCustomersSummary() {
       const map = new Map();
       for (const tx of appData.transactions) {
-        if (tx.type === 'internal_transfer') continue;
+        if (tx.type === 'internal_transfer' || tx.type === 'fawry_feed') continue;
         const name = (tx.customerName || 'عميل نقدي').trim();
         const key = name.toLowerCase();
         if (!map.has(key)) {
@@ -3299,8 +3375,151 @@ service cloud.firestore {
       document.getElementById('txDateInput').value = now.toISOString().slice(0, 16);
     }
 
+    /* ==================== تغذية مكن فوري (مندوب كل يومين) + عمولة ربح التغذية ==================== */
+    function getLastFeedingForChannel(channelId) {
+      const feeds = (appData.transactions || []).filter(tx => tx.type === 'fawry_feed' && tx.channel === channelId);
+      if (!feeds.length) return null;
+      feeds.sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
+      const last = feeds[0];
+      const lastDate = new Date(last.date || last.createdAt || Date.now());
+      const daysSince = Math.max(0, Math.floor((Date.now() - lastDate.getTime()) / 86400000));
+      const when = daysSince === 0 ? 'النهاردة' : daysSince === 1 ? 'منذ يوم' : daysSince === 2 ? 'منذ يومين' : daysSince <= 10 ? `منذ ${daysSince} أيام` : `منذ ${daysSince} يوم`;
+      const dateLabel = lastDate.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' (' + when + ')';
+      return { tx: last, amount: Number(last.amount) || 0, daysSince, dateLabel };
+    }
+
+    function feedMachineChannels(machineId) {
+      return {
+        main: getChannelById(machineId + '_main'),
+        air: getChannelById(machineId + '_air')
+      };
+    }
+
+    function machineIdForFeedChannel(channelId) {
+      if (typeof channelId === 'string' && channelId.indexOf('fawry_pos2') === 0) return 'fawry_pos2';
+      return 'fawry_pos1';
+    }
+
+    function buildFeedPayFromOptions(machineId) {
+      const sel = document.getElementById('feedPayFromSelect');
+      const prev = sel.value;
+      const excluded = [machineId + '_main', machineId + '_air'];
+      let html = `<option value="drawer">💵 الدرج النقدي — ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م</option>`;
+      html += appData.channels
+        .filter(c => !excluded.includes(c.id))
+        .map(c => `<option value="${c.id}">${escapeHtml(c.name)} — ${formatMoney(Number(c.balance) || 0)} ج.م</option>`)
+        .join('');
+      sel.innerHTML = html;
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function onFeedMachineChanged() {
+      buildFeedPayFromOptions(document.getElementById('feedMachineSelect').value);
+      updateFawryFeedPreview();
+    }
+
+    function openFawryFeedModal(channelId) {
+      const machineId = machineIdForFeedChannel(channelId);
+      document.getElementById('feedMachineSelect').value = machineId;
+      document.getElementById('feedMainAmountInput').value = '';
+      document.getElementById('feedMainCommissionInput').value = '';
+      document.getElementById('feedAirAmountInput').value = '';
+      document.getElementById('feedAirCommissionInput').value = '';
+      document.getElementById('feedRepNameInput').value = '';
+      document.getElementById('feedNoteInput').value = '';
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      document.getElementById('feedDateInput').value = d.toISOString().slice(0, 16);
+      buildFeedPayFromOptions(machineId);
+      updateFawryFeedPreview();
+      document.getElementById('fawryFeedModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('feedMainAmountInput').focus(), 100);
+    }
+
+    function updateFawryFeedPreview() {
+      const mainAmt = parseFloat(document.getElementById('feedMainAmountInput').value) || 0;
+      const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
+      const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
+      const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
+      const machineId = document.getElementById('feedMachineSelect').value;
+      const { main, air } = feedMachineChannels(machineId);
+      const payFrom = document.getElementById('feedPayFromSelect').value;
+      const el = document.getElementById('feedPreviewBox');
+      if (!main || !air) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
+      const total = Math.round((mainAmt + airAmt) * 100) / 100;
+      const totalFee = Math.round((mainFee + airFee) * 100) / 100;
+      const srcName = payFrom === 'drawer' ? 'الدرج النقدي' : (getChannelById(payFrom)?.name || 'حساب');
+      el.innerHTML = `
+        <div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>
+        <div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>
+        <div>هتدفع للمندوب من ${escapeHtml(srcName)}: <strong class="text-rose-600 dark:text-rose-400 num-inline">-${formatMoney(total)} ج.م</strong></div>
+        <div>إجمالي ربح اليوم (عمولتي التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
+        <div class="text-slate-500 dark:text-slate-400">العمولات ربح مسجّل بس — مش بتتحرك من الحساب.</div>`;
+    }
+
+    function submitFawryFeed() {
+      const machineId = document.getElementById('feedMachineSelect').value;
+      const { main, air } = feedMachineChannels(machineId);
+      if (!main || !air) { showToast('الماكينة دي مش موجودة.', 'error'); return; }
+      const mainAmt = parseFloat(document.getElementById('feedMainAmountInput').value) || 0;
+      const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
+      const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
+      const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
+      if (mainAmt <= 0 && airAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time.', 'error'); return; }
+      if (mainFee < 0 || airFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
+      const payFrom = document.getElementById('feedPayFromSelect').value;
+      const repName = document.getElementById('feedRepNameInput').value.trim();
+      const noteRaw = document.getElementById('feedNoteInput').value.trim();
+      const dateRaw = document.getElementById('feedDateInput').value;
+      const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
+      const note = [repName ? `المندوب: ${repName}` : '', noteRaw].filter(Boolean).join(' — ');
+      const total = Math.round((mainAmt + airAmt) * 100) / 100;
+
+      main.balance = Math.round(((Number(main.balance) || 0) + mainAmt) * 100) / 100;
+      air.balance = Math.round(((Number(air.balance) || 0) + airAmt) * 100) / 100;
+      if (payFrom === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - total) * 100) / 100;
+      } else {
+        const src = getChannelById(payFrom);
+        if (src) src.balance = Math.round(((Number(src.balance) || 0) - total) * 100) / 100;
+      }
+
+      const mkFeedTx = (ch, amount, fee) => ({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: ch.id,
+        type: 'fawry_feed',
+        amount,
+        customerPaid: amount,
+        myPaid: 0,
+        fee: Math.round(fee * 100) / 100,
+        networkFee: 0,
+        feeMode: 'fawry_feed',
+        feedSource: payFrom,
+        settlement: 'cash',
+        customerName: 'مندوب فوري',
+        customerPhone: '',
+        note,
+        date: isoDate,
+        createdAt: Date.now()
+      });
+
+      if (airAmt > 0) appData.transactions.unshift(mkFeedTx(air, airAmt, airFee));
+      if (mainAmt > 0) appData.transactions.unshift(mkFeedTx(main, mainAmt, mainFee));
+
+      persistDataAndSync();
+      closeModal('fawryFeedModal');
+      renderAll();
+      const machineLabel = machineId === 'fawry_pos2' ? 'ماكينة فوري 2' : 'ماكينة فوري 1';
+      const parts = [];
+      if (mainAmt > 0) parts.push(`أساسي ${formatMoney(mainAmt)}`);
+      if (airAmt > 0) parts.push(`Air Time ${formatMoney(airAmt)}`);
+      showToast(`تم تسجيل تغذية ${machineLabel}: ${parts.join(' + ')} ج.م، وعمولة ربح ${formatMoney(Math.round((mainFee + airFee) * 100) / 100)} ج.م`, 'success');
+    }
+
     /* ==================== عرض الأقسام الثلاثة في تبويب حساباتي ==================== */
     function renderChannelCardHtml(ch, isDefaultProtected) {
+      const isPosMachine = ch.id.indexOf('fawry_pos') === 0;
+      const lastFeed = isPosMachine ? getLastFeedingForChannel(ch.id) : null;
       const st = computeChannelStats(ch.id);
       const dailyPct = Math.min(100, Math.round((st.dayOut / (st.dailyLimit || 1)) * 100));
       const monthlyPct = Math.min(100, Math.round((st.monthOut / (st.monthlyLimit || 1)) * 100));
@@ -3363,11 +3582,26 @@ service cloud.firestore {
             </div>
           </div>
 
+          ${isPosMachine ? `
+          <div class="pt-1 px-2.5 py-2 rounded-xl ${lastFeed && lastFeed.daysSince >= 2 ? 'bg-amber-500/10 border border-amber-500/30' : 'bg-slate-50 dark:bg-[#1e293b]/50'} text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
+            <span>${lastFeed ? `⚡ آخر تغذية: <span class="num-inline">${formatMoney(lastFeed.amount)} ج.م</span> • ${lastFeed.dateLabel}` : '⚡ لسه متغذتش — سجّل أول تغذية'}</span>
+            ${lastFeed && lastFeed.daysSince >= 2 ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">ميعاد التغذية</span>` : ''}
+          </div>` : ''}
+
+          ${isPosMachine ? `
+          <div class="pt-1 grid grid-cols-2 gap-2">
+            <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+              + تسجيل عملية
+            </button>
+            <button type="button" onclick="openFawryFeedModal('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">
+              ⚡ تغذية المكن
+            </button>
+          </div>` : `
           <div class="pt-1">
             <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
               + تسجيل عملية على ${escapeHtml(ch.name)}
             </button>
-          </div>
+          </div>`}
         </div>
       `;
     }
@@ -4670,6 +4904,43 @@ service cloud.firestore {
         `;
       }
 
+      if (tx.type === 'fawry_feed') {
+        const chF = getChannelById(tx.channel);
+        const dObjF = new Date(tx.date || tx.createdAt || Date.now());
+        const dtStrF = dObjF.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dObjF.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const feedAmt = Number(tx.amount) || 0;
+        const feedFee = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+        const feedSrcCh = tx.feedSource && tx.feedSource !== 'drawer' ? getChannelById(tx.feedSource) : null;
+        const feedSrcLabel = tx.feedSource === 'drawer' ? 'من الدرج' : feedSrcCh ? `من: ${escapeHtml(feedSrcCh.name)}` : 'من خارج الدرج';
+        return `
+          <div class="p-3.5 rounded-2xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg font-black shrink-0">⚡</div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-xs sm:text-sm truncate">تغذية مكن فوري</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">تغذية (+)</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-500/15 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold">${feedSrcLabel}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  ${escapeHtml(chF ? chF.name : 'ماكينة فوري')} • <span class="num-inline">${dtStrF}</span>
+                  ${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-left">
+                <div class="font-black text-sm num-inline text-emerald-600 dark:text-emerald-400">+${formatMoney(feedAmt)} ج.م</div>
+                ${feedFee !== 0 ? `<div class="text-[11px] font-bold num-inline ${feedFee > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">عمولة الربح: ${feedFee > 0 ? '+' : ''}${formatMoney(feedFee)} ج.م</div>` : `<div class="text-[11px] font-bold num-inline text-slate-400">بدون عمولة</div>`}
+              </div>
+              ${allowDelete ? `
+                <button type="button" onclick="deleteTransaction('${tx.id}')" title="حذف التغذية وعكس الأرصدة" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
       const ch = getChannelById(tx.channel);
       const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
       const dObj = new Date(tx.date || tx.createdAt || Date.now());
@@ -4767,6 +5038,14 @@ service cloud.firestore {
           if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + myPaid) * 100) / 100;
         } else if (tx.type === 'topup') {
           ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
+        } else if (tx.type === 'fawry_feed') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
+          if (tx.feedSource === 'drawer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + custPaid) * 100) / 100;
+          } else if (tx.feedSource) {
+            const srcCh = appData.channels.find(c => c.id === tx.feedSource);
+            if (srcCh) srcCh.balance = Math.round(((Number(srcCh.balance) || 0) + custPaid) * 100) / 100;
+          }
         }
       }
     }
@@ -4790,6 +5069,14 @@ service cloud.firestore {
           if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         } else if (tx.type === 'topup') {
           ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
+        } else if (tx.type === 'fawry_feed') {
+          ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
+          if (tx.feedSource === 'drawer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - custPaid) * 100) / 100;
+          } else if (tx.feedSource) {
+            const srcCh = appData.channels.find(c => c.id === tx.feedSource);
+            if (srcCh) srcCh.balance = Math.round(((Number(srcCh.balance) || 0) - custPaid) * 100) / 100;
+          }
         }
       }
     }
