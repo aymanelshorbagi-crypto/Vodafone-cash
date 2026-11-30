@@ -370,6 +370,7 @@
           <span id="kpiTodayCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 num-inline">0 عملية</span>
         </div>
         <div id="kpiTodayProfit" class="text-base sm:text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
+        <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 truncate">اليوم: <span id="kpiTodayProfitDate"></span> • ربح أمس: <strong id="kpiYesterdayProfit" class="num-inline">0</strong> ج.م</div>
         <div class="mt-1 text-[10px] text-slate-600 dark:text-slate-400 truncate">إجمالي الأرباح: <strong id="kpiTotalProfit" class="num-inline">0</strong> ج.م</div>
       </div>
     </section>
@@ -2498,8 +2499,34 @@ service cloud.firestore {
       document.getElementById('pinOverlay').classList.add('hidden');
       resetAutoLockTimer();
       renderAll();
+      maybeShowMonthlyLimitResetToast();
       if (msg) showToast(msg, 'success');
       checkCloudForNewerBackup();
+    }
+
+    /* ---- تنبيه تصفير الليمت الشهري: مرة واحدة مع أول فتح في الشهر الجديد ---- */
+    /* الليمت الشهري نفسه بيتحسب من عمليات الشهر الحالي بس (monthOut)، فبيتصفّر */
+    /* تلقائياً أول الشهر. التنبيه ده مجرد إثبات مرئي إن التصفير حصل — والأرصدة لا تُمس. */
+    const LIMIT_RESET_TOAST_KEY = 'daftar_cash_limit_reset_toast_v1';
+    function maybeShowMonthlyLimitResetToast() {
+      try {
+        const now = new Date();
+        const monthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        const seenKey = localStorage.getItem(LIMIT_RESET_TOAST_KEY);
+        if (!seenKey) { localStorage.setItem(LIMIT_RESET_TOAST_KEY, monthKey); return; } // أول تشغيل بعد التحديث: تثبيت خط الأساس فقط، من غير تنبيه
+        if (seenKey === monthKey) return;
+        localStorage.setItem(LIMIT_RESET_TOAST_KEY, monthKey);
+        const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+        let lastMonthOut = 0;
+        for (const tx of appData.transactions) {
+          if (!isSameMonth(tx.date || tx.createdAt, lastMonth)) continue;
+          if (tx.type === 'out') lastMonthOut += Number(tx.amount) || 0;
+          else if (tx.type === 'internal_transfer' && tx.fromChannel) lastMonthOut += Number(tx.myPaid) || 0;
+        }
+        if (lastMonthOut <= 0) return; // مفيش استخدام الشهر اللي فات — مفيش حاجة اتصفّرت
+        const monthName = now.toLocaleDateString('ar-EG', { month: 'long' });
+        showToast('تم تصفير الليمت الشهري لكل الحسابات مع بداية ' + monthName + ' ✅ — الأرصدة زي ما هي', 'success');
+      } catch (e) { /* التنبيه اختياري — أي خطأ هنا لا يوقف فتح الدفتر */ }
     }
 
     /* ---- قفل مؤقت بعد 5 محاولات غلط (محفوظ في localStorage عشان إعادة تحميل الصفحة متلغيهوش) ---- */
@@ -3100,7 +3127,8 @@ service cloud.firestore {
       const instapaySum = appData.channels.filter(c => c.category === 'bank').reduce((s, c) => s + (Number(c.balance) || 0), 0);
       const fawrySum = appData.channels.filter(c => c.category === 'fawry').reduce((s, c) => s + (Number(c.balance) || 0), 0);
 
-      let todayProfit = 0, totalProfit = 0, todayCount = 0;
+      let todayProfit = 0, totalProfit = 0, todayCount = 0, yesterdayProfit = 0;
+      const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
       for (const tx of appData.transactions) {
         if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
         const p = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
@@ -3109,6 +3137,7 @@ service cloud.firestore {
           if (tx.type !== 'internal_transfer') todayCount++;
           todayProfit += p;
         }
+        if (isSameDay(tx.date || tx.createdAt, yesterday)) yesterdayProfit += p;
       }
 
       const loansTotals = getExternalLoansTotals();
@@ -3129,6 +3158,8 @@ service cloud.firestore {
       document.getElementById('kpiTodayCount').textContent = `${todayCount} عملية`;
       document.getElementById('kpiTodayProfit').innerHTML = `${formatMoney(todayProfit)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
       document.getElementById('kpiTotalProfit').textContent = formatMoney(totalProfit);
+      document.getElementById('kpiTodayProfitDate').textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('kpiYesterdayProfit').textContent = formatMoney(yesterdayProfit);
     }
 
     function getCategoryLabel(cat) {
@@ -3719,6 +3750,9 @@ service cloud.firestore {
       const lastFeed = isPosMachine && !isPurchases ? getLastFeedingForChannel(ch.id) : null;
       const lastTopup = isPurchases ? getLastTopupForChannel(ch.id) : null;
       const st = computeChannelStats(ch.id);
+      const now = new Date();
+      const monthName = now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+      const nextMonthName = new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString('ar-EG', { month: 'long' });
       const dailyPct = Math.min(100, Math.round((st.dayOut / (st.dailyLimit || 1)) * 100));
       const monthlyPct = Math.min(100, Math.round((st.monthOut / (st.monthlyLimit || 1)) * 100));
       const dailyBarColor = dailyPct >= 90 ? 'bg-rose-500' : dailyPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
@@ -3777,6 +3811,7 @@ service cloud.firestore {
               <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                 <div class="h-full ${monthlyBarColor} transition-all" style="width: ${monthlyPct}%"></div>
               </div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">المستخدم في ${monthName}: <span class="font-bold num-inline">${formatMoney(st.monthOut)} ج.م</span> • يتصفّر تلقائياً 1 ${nextMonthName} — الرصيد لا يتأثر</div>
             </div>
           </div>
 
