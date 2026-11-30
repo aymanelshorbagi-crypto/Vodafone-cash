@@ -470,6 +470,16 @@
             </button>
           </div>
 
+          <!-- مصدر الدفع — يظهر فقط لعمليات الدفع (out): من المحفظة ولا من الدرج النقدي؟ -->
+          <div id="wizardPaySourceWrap" class="hidden">
+            <label for="txPaySourceSelect" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">مصدر الدفع — الفلوس اللي هتدفعها للخدمة هتطلع منين؟</label>
+            <select id="txPaySourceSelect" onchange="selectPaySource(this.value)" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white">
+              <option value="wallet">من المحفظة / الماكينة المختارة</option>
+              <option value="drawer" id="txPaySourceDrawerOpt">💵 من الدرج النقدي</option>
+            </select>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">اختار «من الدرج النقدي» لما تدفع كاش من الدرج بإيدك — المبلغ هيتخصم من الدرج مش من رصيد المحفظة.</p>
+          </div>
+
           <div class="flex items-center justify-between gap-3 pt-1">
             <button type="button" onclick="goToWizardStep(1)" class="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#1e293b] text-slate-700 dark:text-slate-300 font-bold text-sm transition">
               → السابق
@@ -1466,6 +1476,13 @@ service cloud.firestore {
             <option value="topup">تغذية رصيد (+)</option>
           </select>
         </div>
+        <div id="editTxPaySourceWrap">
+          <label for="editTxPaySource" class="block text-xs font-extrabold mb-1">مصدر الدفع</label>
+          <select id="editTxPaySource" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
+            <option value="wallet">من المحفظة / الحساب المختار</option>
+            <option value="drawer">💵 من الدرج النقدي</option>
+          </select>
+        </div>
 
         <div>
           <label for="editTxCustomerPaid" class="block text-xs font-extrabold mb-1">المأخوذ من العميل / المستلم (ج.م)</label>
@@ -1973,7 +1990,8 @@ service cloud.firestore {
     let wizardState = {
       step: 1,
       channelId: 'vodafone',
-      type: 'out'
+      type: 'out',
+      paySource: 'wallet'
     };
 
     /* ==================== الوضع الليلي والنهاري ==================== */
@@ -3019,9 +3037,12 @@ service cloud.firestore {
           totalIn += amt;
           if (txKey === refKey) dayIn += amt;
         } else if (tx.type === 'out') {
-          totalOut += amt;
-          if (txKey === refKey) dayOut += amt;
-          if (isSameMonth(txDate, refDate)) monthOut += amt;
+          // عمليات الدفع من الدرج النقدي لا تخصم من رصيد المحفظة ولا من ليمتها
+          if (tx.paySource !== 'drawer') {
+            totalOut += amt;
+            if (txKey === refKey) dayOut += amt;
+            if (isSameMonth(txDate, refDate)) monthOut += amt;
+          }
         }
         totalProfit += netProfit;
         if (txKey === refKey) dayProfit += netProfit;
@@ -3220,6 +3241,12 @@ service cloud.firestore {
       updateWizardCalculation();
     }
 
+    function selectPaySource(source) {
+      wizardState.paySource = source === 'drawer' ? 'drawer' : 'wallet';
+      updateWizardCalculation();
+      renderWizardFinalSummary();
+    }
+
     function goToWizardStep(step) {
       if (step === 4) {
         const custPaid = parseFloat(document.getElementById('txCustomerPaidInput').value) || 0;
@@ -3306,6 +3333,20 @@ service cloud.firestore {
           ? 'tx-type-card min-h-[76px] p-4 rounded-2xl border border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35 ring-2 ring-emerald-500/30 text-right transition'
           : 'tx-type-card min-h-[76px] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] hover:border-slate-300 dark:hover:border-slate-700 text-right transition';
       });
+
+      // اختيار مصدر الدفع يظهر فقط لعمليات الدفع (out)
+      const payWrap = document.getElementById('wizardPaySourceWrap');
+      if (payWrap) {
+        if (wizardState.type === 'out') {
+          payWrap.classList.remove('hidden');
+          const drawerOpt = document.getElementById('txPaySourceDrawerOpt');
+          if (drawerOpt) drawerOpt.textContent = '💵 من الدرج النقدي (' + formatMoney(Number(appData.cashDrawer) || 0) + ' ج.م)';
+          const paySel = document.getElementById('txPaySourceSelect');
+          if (paySel) paySel.value = wizardState.paySource || 'wallet';
+        } else {
+          payWrap.classList.add('hidden');
+        }
+      }
     }
 
     /* ==================== منطق الحساب التلقائي للفرق بين الفلوس المدفوعة والمأخوذة ==================== */
@@ -3378,13 +3419,22 @@ service cloud.firestore {
 
       let walletDelta = 0;
       let cashEffect = '0.00 ج.م';
+      const settlementVal = document.getElementById('txSettlementSelect')?.value || 'cash';
+      const paySourceVal = wizardState.paySource || 'wallet';
 
       if (wizardState.type === 'out') {
-        walletDelta = -myPaid;
-        cashEffect = `+${formatMoney(customerPaid)} ج.م للدرج`;
+        if (paySourceVal === 'drawer') {
+          walletDelta = 0;
+          cashEffect = settlementVal === 'cash'
+            ? `${formatMoney(customerPaid - myPaid)} ج.م للدرج (دخل ${formatMoney(customerPaid)} − خرج ${formatMoney(myPaid)})`
+            : `-${formatMoney(myPaid)} ج.م من الدرج`;
+        } else {
+          walletDelta = -myPaid;
+          cashEffect = settlementVal === 'cash' ? `+${formatMoney(customerPaid)} ج.م للدرج` : 'بدون أثر على الدرج (آجل)';
+        }
       } else if (wizardState.type === 'in') {
         walletDelta = customerPaid;
-        cashEffect = `-${formatMoney(myPaid)} ج.م من الدرج`;
+        cashEffect = settlementVal === 'cash' ? `-${formatMoney(myPaid)} ج.م من الدرج` : 'بدون أثر على الدرج (آجل)';
       } else {
         walletDelta = customerPaid;
         cashEffect = `تغذية رصيد (+${formatMoney(customerPaid)} ج.م)`;
@@ -3405,8 +3455,12 @@ service cloud.firestore {
       const warns = [];
 
       if (wizardState.type === 'out') {
-        if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)}) أكبر من رصيد ${ch.name} (${formatMoney(st.balance)}).`);
-        if (myPaid > st.dailyRemaining) warns.push(`تنبيه الليمت اليومي: يتجاوز المتبقي اليومي (${formatMoney(st.dailyRemaining)} ج.م).`);
+        if ((wizardState.paySource || 'wallet') === 'drawer') {
+          if (myPaid > (Number(appData.cashDrawer) || 0)) warns.push(`تنبيه الدرج: المبلغ (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(Number(appData.cashDrawer) || 0)} ج.م).`);
+        } else {
+          if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)}) أكبر من رصيد ${ch.name} (${formatMoney(st.balance)}).`);
+          if (myPaid > st.dailyRemaining) warns.push(`تنبيه الليمت اليومي: يتجاوز المتبقي اليومي (${formatMoney(st.dailyRemaining)} ج.م).`);
+        }
       }
 
       if (warns.length) {
@@ -3436,6 +3490,7 @@ service cloud.firestore {
       document.getElementById('wizardFinalSummary').innerHTML = `
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الحساب / الماكينة:</span><strong>${escapeHtml(ch.name)}</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">نوع العملية:</span><strong>${typeNames[wizardState.type]}</strong></div>
+        ${wizardState.type === 'out' ? `<div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">مصدر الدفع:</span><strong>${(wizardState.paySource || 'wallet') === 'drawer' ? '💵 الدرج النقدي' : 'من ' + escapeHtml(ch.name)}</strong></div>` : ''}
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الفلوس اللي أخدتها من العميل:</span><strong class="num-inline">${formatMoney(customerPaid)} ج.م</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الفلوس اللي دفعتها للخدمة:</span><strong class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(myPaid)} ج.م</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">حالة السداد:</span><strong>${settleNames[settlement]}</strong></div>
@@ -3457,11 +3512,20 @@ service cloud.firestore {
       const note = document.getElementById('txNoteInput').value.trim();
       const dateRaw = document.getElementById('txDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
+      const paySource = wizardState.type === 'out' ? (wizardState.paySource || 'wallet') : 'wallet';
 
       let baseAmount = wizardState.type === 'out' ? myPaid : customerPaid;
 
       if (wizardState.type === 'out') {
-        ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
+        if (paySource === 'drawer') {
+          if (myPaid > (Number(appData.cashDrawer) || 0)) {
+            showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
+            return;
+          }
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
+        } else {
+          ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
+        }
         if (settlement === 'cash') {
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + customerPaid) * 100) / 100;
         }
@@ -3478,6 +3542,7 @@ service cloud.firestore {
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: ch.id,
         type: wizardState.type,
+        paySource,
         amount: baseAmount,
         customerPaid,
         myPaid,
@@ -3506,6 +3571,7 @@ service cloud.firestore {
       document.getElementById('txCustomerPhone').value = '';
       document.getElementById('txNoteInput').value = '';
       document.getElementById('txSettlementSelect').value = 'cash';
+      wizardState.paySource = 'wallet';
       setDefaultTxDateInput();
       wizardState.step = 1;
       updateWizardStepUI();
@@ -5385,6 +5451,9 @@ service cloud.firestore {
       else if (tx.settlement === 'due_to_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">آجل له</span>`;
       else if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-extrabold">تسوية آجل</span>`;
 
+      const paySourceTag = (tx.type === 'out' && tx.paySource === 'drawer')
+        ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 من الدرج</span>` : '';
+
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
       const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
 
@@ -5397,6 +5466,7 @@ service cloud.firestore {
                 <span class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(tx.customerName || 'عميل نقدي')}</span>
                 ${badges[tx.type] || ''}
                 ${settleTag}
+                ${paySourceTag}
               </div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                 ${escapeHtml(ch.name)} • <span class="num-inline">${dtStr}</span>
@@ -5459,7 +5529,11 @@ service cloud.firestore {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
       } else if (ch) {
         if (tx.type === 'out') {
-          ch.balance = Math.round(((Number(ch.balance) || 0) + myPaid) * 100) / 100;
+          if (tx.paySource === 'drawer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + myPaid) * 100) / 100;
+          } else {
+            ch.balance = Math.round(((Number(ch.balance) || 0) + myPaid) * 100) / 100;
+          }
           if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - custPaid) * 100) / 100;
         } else if (tx.type === 'in') {
           ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
@@ -5490,7 +5564,11 @@ service cloud.firestore {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
       } else if (ch) {
         if (tx.type === 'out') {
-          ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
+          if (tx.paySource === 'drawer') {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
+          } else {
+            ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
+          }
           if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + custPaid) * 100) / 100;
         } else if (tx.type === 'in') {
           ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
@@ -5521,6 +5599,7 @@ service cloud.firestore {
 
       document.getElementById('editTxId').value = tx.id;
       document.getElementById('editTxType').value = tx.type || 'out';
+      document.getElementById('editTxPaySource').value = tx.paySource || 'wallet';
 
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
       const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
@@ -5552,6 +5631,10 @@ service cloud.firestore {
       const myPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
       const profit = type === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
 
+      // مصدر الدفع يظهر فقط لعمليات الدفع (out)
+      const payWrap = document.getElementById('editTxPaySourceWrap');
+      if (payWrap) payWrap.classList.toggle('hidden', type !== 'out');
+
       const prevEl = document.getElementById('editTxProfitPreview');
       prevEl.textContent = `${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`;
       prevEl.className = `text-sm font-black num-inline ${profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
@@ -5572,6 +5655,16 @@ service cloud.firestore {
         return;
       }
 
+      const newPaySource = document.getElementById('editTxPaySource').value;
+      if (newType === 'out' && newPaySource === 'drawer') {
+        const oldMyPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+        const available = (Number(appData.cashDrawer) || 0) + (tx.type === 'out' && (tx.paySource || 'wallet') === 'drawer' ? oldMyPaid : 0);
+        if (myPaid > available) {
+          showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
+          return;
+        }
+      }
+
       reverseTransactionBalanceEffect(tx);
 
       const newProfit = newType === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
@@ -5580,6 +5673,7 @@ service cloud.firestore {
 
       tx.channel = newChannel;
       tx.type = newType;
+      tx.paySource = newPaySource;
       tx.amount = newAmount;
       tx.customerPaid = custPaid;
       tx.myPaid = myPaid;
