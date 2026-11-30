@@ -1641,6 +1641,70 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- ==================== نافذة سداد (كلي أو جزئي) آجل لعميل من أي حساب (#partialRepayModal) ==================== -->
+  <div id="partialRepayModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">💰 سداد آجل لعميل</h3>
+        <button type="button" onclick="closeModal('partialRepayModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="partialRepayName" />
+      <p id="partialRepayDueText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div class="space-y-3">
+        <div>
+          <label for="partialRepayAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي هتسدده فعلاً (ج.م)</label>
+          <input type="number" id="partialRepayAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-amber-600 dark:text-amber-400" />
+          <p class="text-[11px] text-slate-400 mt-1">سيب المبلغ زي ما هو لو هتسد كل اللي عليك، أو نزّله لو هتسد جزء بس — والباقي هيفضل عليك.</p>
+        </div>
+        <div>
+          <label for="partialRepaySourceSelect" class="block text-xs font-bold mb-1">يتخصم من أنهى حساب؟</label>
+          <select id="partialRepaySourceSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white"></select>
+        </div>
+        <div>
+          <label for="partialRepayNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
+          <input type="text" id="partialRepayNoteInput" placeholder="مثال: سددت جزء من الحساب..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('partialRepayModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitPartialRepay()" class="flex-1 min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">✓ تأكيد السداد وخصمه من الحساب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة سداد (كلي أو جزئي) قرض خارجي من أي حساب (#loanRepayModal) ==================== -->
+  <div id="loanRepayModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">💰 سداد قرض خارجي</h3>
+        <button type="button" onclick="closeModal('loanRepayModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="loanRepayId" />
+      <p id="loanRepayDueText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div class="space-y-3">
+        <div>
+          <label for="loanRepayAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي هتسدده فعلاً</label>
+          <input type="number" id="loanRepayAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-amber-600 dark:text-amber-400" />
+          <p class="text-[11px] text-slate-400 mt-1">سيب المبلغ زي ما هو لو هتسد القرض كله، أو نزّله لو هتسد جزء بس — والباقي هيفضل عليك.</p>
+        </div>
+        <div id="loanRepaySourceWrap">
+          <label for="loanRepaySourceSelect" class="block text-xs font-bold mb-1">يتخصم من أنهى حساب؟</label>
+          <select id="loanRepaySourceSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white"></select>
+        </div>
+        <p id="loanRepayUsdNote" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">القرض ده بالدولار وحساباتك بالجنيه — السداد هينقّص المبلغ من القرض بس من غير ما يخصم من أي حساب.</p>
+        <div>
+          <label for="loanRepayNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
+          <input type="text" id="loanRepayNoteInput" placeholder="مثال: سددت جزء من القرض..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('loanRepayModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitLoanRepay()" class="flex-1 min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">✓ تأكيد السداد</button>
+      </div>
+      <button type="button" onclick="deleteExternalLoanFromRepay()" class="w-full text-[11px] text-rose-500 font-bold underline">حذف القرض من القائمة بدون تسجيل سداد</button>
+    </div>
+  </div>
+
   <!-- ==================== 15. نافذة إضافة مبلغ باعته لتاجر وواجب التحصيل (#merchantReceivableModal) ==================== -->
   <div id="merchantReceivableModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto text-slate-900 dark:text-slate-100">
@@ -1955,6 +2019,7 @@ service cloud.firestore {
         version: 5,
         updatedAt: Date.now(),
         cashDrawer: 0,
+        monthCarryover: null,
         externalLoans: [],
         homeExpenses: [],
         channels: [
@@ -2229,6 +2294,11 @@ service cloud.firestore {
         createdAt: l.createdAt || Date.now()
       })) : [];
 
+      // ترحيل رصيد أول الشهر: { monthKey: 'YYYY-MM', byChannel: { channelId: balance } }
+      const monthCarryover = (raw.monthCarryover && typeof raw.monthCarryover === 'object' && typeof raw.monthCarryover.monthKey === 'string' && raw.monthCarryover.byChannel && typeof raw.monthCarryover.byChannel === 'object')
+        ? { monthKey: raw.monthCarryover.monthKey, byChannel: Object.fromEntries(Object.entries(raw.monthCarryover.byChannel).map(([k, v]) => [k, Math.max(0, Number(v) || 0)])) }
+        : null;
+
       const homeExpenses = Array.isArray(raw.homeExpenses) ? raw.homeExpenses.map(e => ({
         id: e.id || ('hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         title: e.title || 'مصروف بيت',
@@ -2254,6 +2324,7 @@ service cloud.firestore {
         version: 8,
         updatedAt: raw.updatedAt || Date.now(),
         cashDrawer,
+        monthCarryover,
         externalLoans,
         homeExpenses,
         internalTransfers,
@@ -2523,8 +2594,9 @@ service cloud.firestore {
     }
 
     /* ---- تنبيه تصفير الليمت الشهري: مرة واحدة مع أول فتح في الشهر الجديد ---- */
-    /* الليمت الشهري نفسه بيتحسب من عمليات الشهر الحالي بس (monthOut)، فبيتصفّر */
-    /* تلقائياً أول الشهر. التنبيه ده مجرد إثبات مرئي إن التصفير حصل — والأرصدة لا تُمس. */
+    /* الليمت الشهري بيتحسب من عمليات الشهر الحالي (monthOut) + الرصيد المرحّل من أول الشهر، */
+    /* فالرصيد المتبقي أول الشهر بيتخصم من ليمت الشهر الجديد. التنبيه ده إثبات مرئي إن التصفير */
+    /* والترحيل حصلوا — والأرصدة نفسها لا تُمس. */
     const LIMIT_RESET_TOAST_KEY = 'daftar_cash_limit_reset_toast_v1';
     function maybeShowMonthlyLimitResetToast() {
       try {
@@ -2534,6 +2606,7 @@ service cloud.firestore {
         if (!seenKey) { localStorage.setItem(LIMIT_RESET_TOAST_KEY, monthKey); return; } // أول تشغيل بعد التحديث: تثبيت خط الأساس فقط، من غير تنبيه
         if (seenKey === monthKey) return;
         localStorage.setItem(LIMIT_RESET_TOAST_KEY, monthKey);
+        ensureMonthCarryover();
         const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15);
         let lastMonthOut = 0;
         for (const tx of appData.transactions) {
@@ -2541,9 +2614,20 @@ service cloud.firestore {
           if (tx.type === 'out') lastMonthOut += Number(tx.amount) || 0;
           else if (tx.type === 'internal_transfer' && tx.fromChannel) lastMonthOut += Number(tx.myPaid) || 0;
         }
-        if (lastMonthOut <= 0) return; // مفيش استخدام الشهر اللي فات — مفيش حاجة اتصفّرت
+        const carried = [];
+        for (const c of appData.channels) {
+          const co = getMonthCarryoverFor(c.id, now);
+          if (co > 0) carried.push({ name: c.name, co, avail: Math.max(0, (Number(c.monthlyLimit) || 0) - co) });
+        }
+        if (lastMonthOut <= 0 && carried.length === 0) return; // مفيش استخدام الشهر اللي فات ولا رصيد مرحّل — مفيش حاجة اتغيّرت
         const monthName = now.toLocaleDateString('ar-EG', { month: 'long' });
-        showToast('تم تصفير الليمت الشهري لكل الحسابات مع بداية ' + monthName + ' ✅ — الأرصدة زي ما هي', 'success');
+        let msg = 'تم تصفير الليمت الشهري لكل الحسابات مع بداية ' + monthName + ' ✅ — الأرصدة زي ما هي';
+        if (carried.length) {
+          const shown = carried.slice(0, 3).map(x => `${x.name}: مرحّل ${formatMoney(x.co)} (المتاح ${formatMoney(x.avail)})`).join(' • ');
+          const extra = carried.length > 3 ? ` • و${carried.length - 3} حسابات تانية` : '';
+          msg += ' — ' + shown + extra;
+        }
+        showToast(msg, 'success');
       } catch (e) { /* التنبيه اختياري — أي خطأ هنا لا يوقف فتح الدفتر */ }
     }
 
@@ -3000,6 +3084,35 @@ service cloud.firestore {
       return touched;
     }
 
+    /* ---- ترحيل رصيد أول الشهر: الرصيد المتبقي في الحساب أول الشهر بيتخصم من ليمت الشهر الجديد ---- */
+    /* القاعدة: ليمت الشهر الجديد = الليمت الشهري − رصيد الحساب أول الشهر. الرصيد نفسه لا يُمس، */
+    /* بس بيتسجّل كمستخدم من أول الشهر. اللقطة بتتاخد مرة واحدة مع أول فتح في الشهر الجديد، */
+    /* فلازم الدفتر يتفتح أول الشهر قبل تسجيل أي عملية عشان اللقطة تبقى صح. */
+    function getCurrentMonthKey(d = new Date()) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function getMonthCarryoverFor(channelId, refDate) {
+      try {
+        const mc = appData.monthCarryover;
+        if (!mc || !mc.byChannel || typeof mc.byChannel !== 'object') return 0;
+        if (mc.monthKey !== getCurrentMonthKey(refDate)) return 0;
+        return Math.max(0, Number(mc.byChannel[channelId]) || 0);
+      } catch (e) { return 0; }
+    }
+
+    function ensureMonthCarryover() {
+      try {
+        const key = getCurrentMonthKey();
+        if (appData.monthCarryover && appData.monthCarryover.monthKey === key) return false;
+        const byChannel = {};
+        for (const c of appData.channels) byChannel[c.id] = Math.max(0, Math.round((Number(c.balance) || 0) * 100) / 100);
+        appData.monthCarryover = { monthKey: key, byChannel };
+        persistDataAndSync();
+        return true;
+      } catch (e) { return false; }
+    }
+
     function computeChannelStats(channelId, targetDateKey = null) {
       const refDate = targetDateKey ? new Date(targetDateKey + 'T12:00:00') : new Date();
       const refKey = toDateKey(refDate);
@@ -3007,7 +3120,7 @@ service cloud.firestore {
       let dayIn = 0, dayOut = 0, dayProfit = 0, monthOut = 0;
 
       for (const tx of appData.transactions) {
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
+        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
         const txDate = new Date(tx.date || tx.createdAt || Date.now());
         const txKey = toDateKey(txDate);
 
@@ -3051,6 +3164,8 @@ service cloud.firestore {
       const ch = getChannelById(channelId);
       const dailyLimit = Number(ch?.dailyLimit) || 60000;
       const monthlyLimit = Number(ch?.monthlyLimit) || 200000;
+      const monthCarryover = getMonthCarryoverFor(channelId, refDate);
+      const monthUsed = monthOut + monthCarryover;
 
       return {
         balance: Number(ch?.balance) || 0,
@@ -3063,8 +3178,10 @@ service cloud.firestore {
         dayOut,
         dayProfit,
         monthOut,
+        monthCarryover,
+        monthUsed,
         dailyRemaining: Math.max(0, dailyLimit - dayOut),
-        monthlyRemaining: Math.max(0, monthlyLimit - monthOut)
+        monthlyRemaining: Math.max(0, monthlyLimit - monthUsed)
       };
     }
 
@@ -3072,6 +3189,7 @@ service cloud.firestore {
       const map = new Map();
       for (const tx of appData.transactions) {
         if (tx.type === 'internal_transfer' || tx.type === 'fawry_feed') continue;
+        if (tx.feeMode === 'external_loan') continue;
         const name = (tx.customerName || 'عميل نقدي').trim();
         const key = name.toLowerCase();
         if (!map.has(key)) {
@@ -3124,6 +3242,7 @@ service cloud.firestore {
 
     /* ==================== العرض الرسومي للواجهة ==================== */
     function renderAll() {
+      ensureMonthCarryover();
       renderTopKpis();
       renderWizardChannelCards();
       updateWizardCalculation();
@@ -3151,7 +3270,7 @@ service cloud.firestore {
       let todayProfit = 0, totalProfit = 0, todayCount = 0, yesterdayProfit = 0;
       const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
       for (const tx of appData.transactions) {
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
+        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
         const p = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
         totalProfit += p;
         if (isSameDay(tx.date || tx.createdAt, now)) {
@@ -3460,6 +3579,7 @@ service cloud.firestore {
         } else {
           if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)}) أكبر من رصيد ${ch.name} (${formatMoney(st.balance)}).`);
           if (myPaid > st.dailyRemaining) warns.push(`تنبيه الليمت اليومي: يتجاوز المتبقي اليومي (${formatMoney(st.dailyRemaining)} ج.م).`);
+          if (myPaid > st.monthlyRemaining) warns.push(`تنبيه الليمت الشهري: يتجاوز المتبقي الشهري (${formatMoney(st.monthlyRemaining)} ج.م).`);
         }
       }
 
@@ -3819,8 +3939,9 @@ service cloud.firestore {
       const now = new Date();
       const monthName = now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
       const nextMonthName = new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString('ar-EG', { month: 'long' });
+      const prevMonthName = new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString('ar-EG', { month: 'long' });
       const dailyPct = Math.min(100, Math.round((st.dayOut / (st.dailyLimit || 1)) * 100));
-      const monthlyPct = Math.min(100, Math.round((st.monthOut / (st.monthlyLimit || 1)) * 100));
+      const monthlyPct = Math.min(100, Math.round((st.monthUsed / (st.monthlyLimit || 1)) * 100));
       const dailyBarColor = dailyPct >= 90 ? 'bg-rose-500' : dailyPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
       const monthlyBarColor = monthlyPct >= 90 ? 'bg-rose-500' : monthlyPct >= 70 ? 'bg-amber-500' : 'bg-sky-500';
 
@@ -3872,12 +3993,12 @@ service cloud.firestore {
             <div>
               <div class="flex justify-between text-[11px] mb-1">
                 <span class="text-slate-500 dark:text-slate-400">متبقي الليمت الشهري:</span>
-                <span class="font-bold num-inline">${formatMoney(st.monthlyRemaining)} / ${formatMoney(st.monthlyLimit)} ج.م</span>
+                <span class="font-bold num-inline">${formatMoney(st.monthlyRemaining)} / ${formatMoney(st.monthlyLimit - st.monthCarryover)} ج.م</span>
               </div>
               <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                 <div class="h-full ${monthlyBarColor} transition-all" style="width: ${monthlyPct}%"></div>
               </div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400">المستخدم في ${monthName}: <span class="font-bold num-inline">${formatMoney(st.monthOut)} ج.م</span> • يتصفّر تلقائياً 1 ${nextMonthName} — الرصيد لا يتأثر</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">المستخدم في ${monthName}: <span class="font-bold num-inline">${formatMoney(st.monthUsed)} ج.م</span>${st.monthCarryover > 0 ? ` (منها مرحّل ${formatMoney(st.monthCarryover)} ج.م من ${prevMonthName})` : ''} • يتصفّر تلقائياً 1 ${nextMonthName} — الرصيد لا يتأثر</div>
             </div>
           </div>
 
@@ -3977,7 +4098,7 @@ service cloud.firestore {
             ${l.note ? `<div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1e293b]/50 px-2.5 py-1.5 rounded-lg">${escapeHtml(l.note)}</div>` : ''}
             <div class="flex items-center justify-end gap-1.5 pt-1">
               <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">✏️ تعديل</button>
-              <button type="button" onclick="settleOrDeleteExternalLoan('${l.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">✓ تم السداد / حذف</button>
+              <button type="button" onclick="openLoanRepayModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>
             </div>
           </div>
         `;
@@ -4042,7 +4163,7 @@ service cloud.firestore {
             <div class="flex items-center gap-2 shrink-0">
               <strong class="text-sm font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${formattedAmt}</strong>
               <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل" class="w-8 h-8 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">✏️</button>
-              <button type="button" onclick="settleOrDeleteExternalLoan('${l.id}')" title="سداد / حذف" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
+              <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف القرض" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
             </div>
           </div>
         `;
@@ -4101,23 +4222,111 @@ service cloud.firestore {
       showToast(`تم تسجيل ${currency === 'USD' ? '$' + formatMoney(amount) + ' USD' : formatMoney(amount) + ' ج.م'} من (${personName})`, 'success');
     }
 
-    function settleOrDeleteExternalLoan(loanId) {
+    /* ==================== سداد (كلي أو جزئي) قرض خارجي من أي حساب ==================== */
+    function openLoanRepayModal(loanId) {
+      const loan = (appData.externalLoans || []).find(l => l.id === loanId);
+      if (!loan) return;
+      const isUsd = loan.currency === 'USD';
+      const amtStr = isUsd ? `$${formatMoney(loan.amount)} USD` : `${formatMoney(loan.amount)} ج.م`;
+      document.getElementById('loanRepayId').value = loan.id;
+      document.getElementById('loanRepayDueText').textContent = `المتبقي عليك لـ (${loan.personName}): ${amtStr} — المبلغ متعبّي بالكامل، نزّله لو هتسد جزء بس.`;
+      document.getElementById('loanRepayAmountInput').value = Number(loan.amount) || 0;
+      const srcWrap = document.getElementById('loanRepaySourceWrap');
+      const usdNote = document.getElementById('loanRepayUsdNote');
+      if (isUsd) {
+        srcWrap.classList.add('hidden');
+        usdNote.classList.remove('hidden');
+      } else {
+        srcWrap.classList.remove('hidden');
+        usdNote.classList.add('hidden');
+        document.getElementById('loanRepaySourceSelect').innerHTML = buildRepaySourceOptions();
+        document.getElementById('loanRepaySourceSelect').value = 'drawer';
+      }
+      document.getElementById('loanRepayNoteInput').value = '';
+      document.getElementById('loanRepayModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('loanRepayAmountInput').focus(), 100);
+    }
+
+    function submitLoanRepay() {
+      const loanId = document.getElementById('loanRepayId').value;
+      const loan = (appData.externalLoans || []).find(l => l.id === loanId);
+      if (!loan) { showToast('القرض مش موجود.', 'error'); return; }
+      const remaining = Number(loan.amount) || 0;
+      const amount = parseFloat(document.getElementById('loanRepayAmountInput').value) || 0;
+      if (amount <= 0) { showToast('أدخل مبلغ السداد.', 'error'); return; }
+      const isUsd = loan.currency === 'USD';
+      if (amount > remaining) {
+        showToast(isUsd ? `المبلغ أكبر من المتبقي عليك ($${formatMoney(remaining)} USD).` : `المبلغ أكبر من المتبقي عليك (${formatMoney(remaining)} ج.م).`, 'error');
+        return;
+      }
+      const note = document.getElementById('loanRepayNoteInput').value.trim();
+      let source = 'drawer';
+      if (!isUsd) {
+        source = document.getElementById('loanRepaySourceSelect').value;
+        if (!checkRepaySourceBalance(source, amount)) return;
+        deductFromRepaySource(source, amount);
+        appData.transactions.unshift({
+          id: 'tx_loan_' + Date.now(),
+          channel: source === 'drawer' ? (appData.channels[0]?.id || 'vodafone') : source,
+          type: 'out',
+          paySource: source === 'drawer' ? 'drawer' : 'wallet',
+          amount,
+          customerPaid: amount,
+          myPaid: amount,
+          fee: 0,
+          networkFee: 0,
+          feeMode: 'external_loan',
+          settlement: 'loan_repaid',
+          customerName: loan.personName,
+          customerPhone: '',
+          note: note || (amount === remaining ? `سداد قرض خارجي كامل لـ ${loan.personName}` : `سداد جزئي من قرض خارجي لـ ${loan.personName}`),
+          date: new Date().toISOString(),
+          createdAt: Date.now()
+        });
+      }
+      const newRemaining = Math.round((remaining - amount) * 100) / 100;
+      if (newRemaining <= 0.005) {
+        appData.externalLoans = appData.externalLoans.filter(l => l.id !== loanId);
+      } else {
+        loan.amount = newRemaining;
+      }
+      persistDataAndSync();
+      closeModal('loanRepayModal');
+      renderExternalLoansModalList();
+      renderAll();
+      if (isUsd) {
+        if (newRemaining <= 0.005) showToast(`تم سداد القرض كاملاً ($${formatMoney(amount)} USD) لـ (${loan.personName}) — من غير خصم من حساباتك لأن القرض بالدولار.`, 'success');
+        else showToast(`تم سداد ($${formatMoney(amount)} USD) لـ (${loan.personName}) — متبقي عليك ($${formatMoney(newRemaining)} USD). من غير خصم من حساباتك لأن القرض بالدولار.`, 'success');
+      } else if (newRemaining <= 0.005) {
+        showToast(`تم سداد القرض كاملاً (${formatMoney(amount)} ج.م) لـ (${loan.personName}) من ${getRepaySourceLabel(source)}.`, 'success');
+      } else {
+        showToast(`تم سداد (${formatMoney(amount)} ج.م) لـ (${loan.personName}) من ${getRepaySourceLabel(source)}، ومتبقي عليك (${formatMoney(newRemaining)} ج.م).`, 'success');
+      }
+    }
+
+    function deleteExternalLoan(loanId) {
       const loan = (appData.externalLoans || []).find(l => l.id === loanId);
       if (!loan) return;
       const amtStr = loan.currency === 'USD' ? `$${formatMoney(loan.amount)} USD` : `${formatMoney(loan.amount)} ج.م`;
       showConfirmModal({
-        title: 'تأكيد سداد / حذف المبلغ',
-        message: `هل تم سداد مبلغ (${amtStr}) إلى (${loan.personName}) وتريد حذفه من القائمة؟`,
-        confirmText: 'نعم، تم السداد',
-        confirmClass: 'bg-emerald-600 hover:bg-emerald-500',
+        title: 'حذف القرض من القائمة',
+        message: `هيتم حذف قرض (${amtStr}) لـ (${loan.personName}) من القائمة من غير تسجيل سداد ولا خصم من أي حساب. متأكد؟`,
+        confirmText: 'نعم، احذفه',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
           appData.externalLoans = appData.externalLoans.filter(l => l.id !== loanId);
           persistDataAndSync();
           renderExternalLoansModalList();
           renderAll();
-          showToast('تم تسجيل السداد وتحديث الرصيد.', 'success');
+          showToast('تم حذف القرض من القائمة.', 'info');
         }
       });
+    }
+
+    function deleteExternalLoanFromRepay() {
+      const loanId = document.getElementById('loanRepayId').value;
+      closeModal('loanRepayModal');
+      deleteExternalLoan(loanId);
     }
 
     function quickStartTxForChannel(channelId) {
@@ -4153,9 +4362,11 @@ service cloud.firestore {
         const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
 
         if (tx.settlement === 'debt_settled_in') {
-          todayCashIn += amt;
+          if ((tx.paySource || 'drawer') === 'drawer') todayCashIn += amt;
         } else if (tx.settlement === 'debt_settled_out') {
-          todayCashOut += amt;
+          if ((tx.paySource || 'drawer') === 'drawer') todayCashOut += amt;
+        } else if (tx.settlement === 'loan_repaid') {
+          if ((tx.paySource || 'drawer') === 'drawer') todayCashOut += amt;
         } else if (tx.settlement === 'cash') {
           if (tx.type === 'out') todayCashIn += custPaid;
           else if (tx.type === 'in') todayCashOut += myPaid;
@@ -5097,7 +5308,7 @@ service cloud.firestore {
                 كشف الحساب
               </button>
               ${hasDebtFrom ? `<button type="button" onclick="openPartialCollectModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تحصيل</button>` : ''}
-              ${hasDebtTo ? `<button type="button" onclick="settleCustomerDebt('${encodeURIComponent(c.name)}', 'to_customer')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
+              ${hasDebtTo ? `<button type="button" onclick="openPartialRepayModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
             </div>
           </div>
         `;
@@ -5129,8 +5340,8 @@ service cloud.firestore {
       } else if (cust.dueToCustomer > 0) {
         settleBar.classList.remove('hidden');
         document.getElementById('custModalDebtText').textContent = `مستحق للعميل (علينا): ${formatMoney(cust.dueToCustomer)} ج.م`;
-        settleBtn.textContent = '✓ سداد الآجل من الدرج';
-        settleBtn.onclick = () => settleCustomerDebt(encodedName, 'to_customer');
+        settleBtn.textContent = '✓ سداد الآجل';
+        settleBtn.onclick = () => openPartialRepayModal(encodedName);
       } else {
         settleBar.classList.add('hidden');
       }
@@ -5264,6 +5475,101 @@ service cloud.firestore {
         showToast(`تم تحصيل كامل المبلغ (${formatMoney(amount)} ج.م) من (${cust.name}) وإضافته للدرج.`, 'success');
       } else {
         showToast(`تم تحصيل (${formatMoney(amount)} ج.م) من (${cust.name})، ومتبقي عليه (${formatMoney(Math.round((due - amount) * 100) / 100)} ج.م).`, 'success');
+      }
+    }
+
+    /* ==================== سداد (كلي أو جزئي) آجل لعميل من أي حساب ==================== */
+    function buildRepaySourceOptions() {
+      const opts = [`<option value="drawer">💵 الدرج النقدي — ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م</option>`];
+      for (const c of appData.channels) {
+        opts.push(`<option value="${c.id}">${escapeHtml(c.name)} — ${formatMoney(Number(c.balance) || 0)} ج.م</option>`);
+      }
+      return opts.join('');
+    }
+
+    function deductFromRepaySource(source, amount) {
+      if (source === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      } else {
+        const ch = getChannelById(source);
+        if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amount) * 100) / 100;
+      }
+    }
+
+    function checkRepaySourceBalance(source, amount) {
+      if (source === 'drawer') {
+        const bal = Number(appData.cashDrawer) || 0;
+        if (amount > bal) { showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(bal)} ج.م بس.`, 'error'); return false; }
+      } else {
+        const ch = getChannelById(source);
+        const bal = ch ? (Number(ch.balance) || 0) : 0;
+        if (amount > bal) { showToast(`رصيد ${ch ? ch.name : 'الحساب'} لا يكفي — فيه ${formatMoney(bal)} ج.م بس.`, 'error'); return false; }
+      }
+      return true;
+    }
+
+    function getRepaySourceLabel(source) {
+      if (source === 'drawer') return 'الدرج النقدي';
+      const ch = getChannelById(source);
+      return ch ? ch.name : 'حساب';
+    }
+
+    function openPartialRepayModal(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust || cust.dueToCustomer <= 0) return;
+      document.getElementById('partialRepayName').value = encodedName;
+      document.getElementById('partialRepayDueText').textContent = `المستحق لـ (${cust.name}): ${formatMoney(cust.dueToCustomer)} ج.م — المبلغ متعبّي بالكامل، نزّله لو هتسد جزء بس.`;
+      document.getElementById('partialRepayAmountInput').value = cust.dueToCustomer;
+      document.getElementById('partialRepaySourceSelect').innerHTML = buildRepaySourceOptions();
+      document.getElementById('partialRepaySourceSelect').value = 'drawer';
+      document.getElementById('partialRepayNoteInput').value = '';
+      document.getElementById('partialRepayModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('partialRepayAmountInput').focus(), 100);
+    }
+
+    function submitPartialRepay() {
+      const encodedName = document.getElementById('partialRepayName').value;
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust) { showToast('العميل مش موجود.', 'error'); return; }
+      const due = cust.dueToCustomer;
+      const amount = parseFloat(document.getElementById('partialRepayAmountInput').value) || 0;
+      if (amount <= 0) { showToast('أدخل مبلغ السداد.', 'error'); return; }
+      if (amount > due) { showToast(`المبلغ أكبر من المتبقي عليك (${formatMoney(due)} ج.م).`, 'error'); return; }
+      const source = document.getElementById('partialRepaySourceSelect').value;
+      if (!checkRepaySourceBalance(source, amount)) return;
+      const note = document.getElementById('partialRepayNoteInput').value.trim();
+
+      deductFromRepaySource(source, amount);
+      appData.transactions.unshift({
+        id: 'tx_settle_' + Date.now(),
+        channel: source === 'drawer' ? (appData.channels[0]?.id || 'vodafone') : source,
+        type: 'out',
+        paySource: source === 'drawer' ? 'drawer' : 'wallet',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'settle',
+        settlement: 'debt_settled_out',
+        customerName: cust.name,
+        customerPhone: cust.phone || '',
+        note: note || (amount === due ? 'سداد آجل للعميل' : 'سداد جزئي للعميل'),
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+
+      persistDataAndSync();
+      closeModal('partialRepayModal');
+      closeModal('customerDetailModal');
+      renderAll();
+      const remaining = Math.round((due - amount) * 100) / 100;
+      if (amount === due) {
+        showToast(`تم سداد كامل المبلغ (${formatMoney(amount)} ج.م) إلى (${cust.name}) من ${getRepaySourceLabel(source)}.`, 'success');
+      } else {
+        showToast(`تم سداد (${formatMoney(amount)} ج.م) إلى (${cust.name}) من ${getRepaySourceLabel(source)}، ومتبقي عليك (${formatMoney(remaining)} ج.م).`, 'success');
       }
     }
 
@@ -5450,8 +5756,9 @@ service cloud.firestore {
       if (tx.settlement === 'due_from_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">آجل عليه</span>`;
       else if (tx.settlement === 'due_to_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">آجل له</span>`;
       else if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-extrabold">تسوية آجل</span>`;
+      else if (tx.settlement === 'loan_repaid') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">سداد قرض</span>`;
 
-      const paySourceTag = (tx.type === 'out' && tx.paySource === 'drawer')
+      const paySourceTag = ((tx.type === 'out' && tx.paySource === 'drawer') || ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer'))
         ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 من الدرج</span>` : '';
 
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
@@ -5524,9 +5831,11 @@ service cloud.firestore {
       const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
 
       if (tx.settlement === 'debt_settled_in') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
-      } else if (tx.settlement === 'debt_settled_out') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
+      } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
+        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (ch) {
         if (tx.type === 'out') {
           if (tx.paySource === 'drawer') {
@@ -5559,9 +5868,11 @@ service cloud.firestore {
       const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
 
       if (tx.settlement === 'debt_settled_in') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
-      } else if (tx.settlement === 'debt_settled_out') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
+      } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
+        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (ch) {
         if (tx.type === 'out') {
           if (tx.paySource === 'drawer') {
@@ -5610,7 +5921,7 @@ service cloud.firestore {
       document.getElementById('editTxCustomerPhone').value = tx.customerPhone || '';
 
       const settleSel = document.getElementById('editTxSettlement');
-      if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') {
+      if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
         settleSel.value = 'cash';
       } else {
         settleSel.value = tx.settlement || 'cash';
@@ -5833,7 +6144,7 @@ service cloud.firestore {
 
       let txCount = 0, outTotal = 0, inTotal = 0, netProfit = 0;
       for (const tx of appData.transactions) {
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') continue;
+        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
         if (toDateKey(tx.date || tx.createdAt) !== dateKey) continue;
         if (tx.type === 'internal_transfer') {
           netProfit += (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
