@@ -1116,7 +1116,7 @@
         <h3 class="text-base font-black">⚡ تغذية مكن فوري</h3>
         <button type="button" onclick="closeModal('fawryFeedModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب. العمولات بتتضاف لربح اليوم.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time ورصيد المشتريات، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب. العمولات بتتضاف لربح اليوم.</p>
       <div class="space-y-3">
         <div>
           <label for="feedMachineSelect" class="block text-xs font-bold mb-1">الماكينة</label>
@@ -1148,6 +1148,19 @@
             <div>
               <label for="feedAirCommissionInput" class="block text-xs font-bold mb-1">عمولة الربح (ج.م)</label>
               <input type="number" id="feedAirCommissionInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
+            </div>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-500/5 dark:bg-emerald-950/20 border border-emerald-500/20 space-y-2.5">
+          <div class="text-xs font-black text-emerald-700 dark:text-emerald-300">رصيد المشتريات</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="feedPurchasesAmountInput" class="block text-xs font-bold mb-1">مبلغ التغذية (ج.م)</label>
+              <input type="number" id="feedPurchasesAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline" />
+            </div>
+            <div>
+              <label for="feedPurchasesCommissionInput" class="block text-xs font-bold mb-1">عمولة الربح (ج.م)</label>
+              <input type="number" id="feedPurchasesCommissionInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
             </div>
           </div>
         </div>
@@ -1549,6 +1562,27 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- ==================== نافذة تعديل المستحق على تاجر (#editMerchantDueModal) ==================== -->
+  <div id="editMerchantDueModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">✏️ تعديل المستحق على تاجر</h3>
+        <button type="button" onclick="closeModal('editMerchantDueModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="editMerchantDueName" />
+      <p id="editMerchantDueText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div>
+        <label for="editMerchantDueAmountInput" class="block text-xs font-bold mb-1">المبلغ المستحق الجديد (ج.م)</label>
+        <input type="number" id="editMerchantDueAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-rose-600 dark:text-rose-400" />
+        <p class="text-[11px] text-slate-400 mt-1">اكتب المبلغ الإجمالي الجديد اللي على التاجر — لو قلّلته الفرق هيتخصم، ولو زوّدته الفرق هيتضاف، والدرج مش هيتأثر.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('editMerchantDueModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitEditMerchantDue()" class="flex-1 min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">💾 حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== نافذة تحصيل (كلي أو جزئي) من تاجر (#partialCollectModal) ==================== -->
   <div id="partialCollectModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
@@ -1900,8 +1934,10 @@ service cloud.firestore {
           { id: 'myfawry',          brand: 'myfawry',   name: 'ماي فوري',                  category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
           { id: 'fawry_pos1_main',  brand: 'fawry_pos', name: 'ماكينة فوري 1 (أساسي)',    category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
           { id: 'fawry_pos1_air',   brand: 'fawry_pos', name: 'ماكينة فوري 1 (Air Time)', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+          { id: 'fawry_pos1_purchases', brand: 'fawry_pos', name: 'ماكينة فوري 1 (مشتريات)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
           { id: 'fawry_pos2_main',  brand: 'fawry_pos', name: 'ماكينة فوري 2 (أساسي)',    category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
-          { id: 'fawry_pos2_air',   brand: 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
+          { id: 'fawry_pos2_air',   brand: 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry',  phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+          { id: 'fawry_pos2_purchases', brand: 'fawry_pos', name: 'ماكينة فوري 2 (مشتريات)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
         ],
         transactions: []
       };
@@ -2034,8 +2070,10 @@ service cloud.firestore {
         { id: 'myfawry',         brand: 'myfawry',   name: 'ماي فوري',                  category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
         { id: 'fawry_pos1_main', brand: 'fawry_pos', name: 'ماكينة فوري 1 (أساسي)',    category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
         { id: 'fawry_pos1_air',  brand: 'fawry_pos', name: 'ماكينة فوري 1 (Air Time)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+        { id: 'fawry_pos1_purchases', brand: 'fawry_pos', name: 'ماكينة فوري 1 (مشتريات)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
         { id: 'fawry_pos2_main', brand: 'fawry_pos', name: 'ماكينة فوري 2 (أساسي)',    category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
-        { id: 'fawry_pos2_air',  brand: 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
+        { id: 'fawry_pos2_air',  brand: 'fawry_pos', name: 'ماكينة فوري 2 (Air Time)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' },
+        { id: 'fawry_pos2_purchases', brand: 'fawry_pos', name: 'ماكينة فوري 2 (مشتريات)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
       ];
       for (const def of defaults) {
         if (!channels.some(c => c.id === def.id)) {
@@ -3424,7 +3462,8 @@ service cloud.firestore {
     function feedMachineChannels(machineId) {
       return {
         main: getChannelById(machineId + '_main'),
-        air: getChannelById(machineId + '_air')
+        air: getChannelById(machineId + '_air'),
+        purchases: getChannelById(machineId + '_purchases')
       };
     }
 
@@ -3436,7 +3475,7 @@ service cloud.firestore {
     function buildFeedPayFromOptions(machineId) {
       const sel = document.getElementById('feedPayFromSelect');
       const prev = sel.value;
-      const excluded = [machineId + '_main', machineId + '_air'];
+      const excluded = [machineId + '_main', machineId + '_air', machineId + '_purchases'];
       let html = `<option value="drawer">💵 الدرج النقدي — ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م</option>`;
       html += appData.channels
         .filter(c => !excluded.includes(c.id))
@@ -3458,6 +3497,8 @@ service cloud.firestore {
       document.getElementById('feedMainCommissionInput').value = '';
       document.getElementById('feedAirAmountInput').value = '';
       document.getElementById('feedAirCommissionInput').value = '';
+      document.getElementById('feedPurchasesAmountInput').value = '';
+      document.getElementById('feedPurchasesCommissionInput').value = '';
       document.getElementById('feedRepNameInput').value = '';
       document.getElementById('feedNoteInput').value = '';
       const d = new Date();
@@ -3474,42 +3515,48 @@ service cloud.firestore {
       const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
       const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
       const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
+      const purchAmt = parseFloat(document.getElementById('feedPurchasesAmountInput').value) || 0;
+      const purchFee = parseFloat(document.getElementById('feedPurchasesCommissionInput').value) || 0;
       const machineId = document.getElementById('feedMachineSelect').value;
-      const { main, air } = feedMachineChannels(machineId);
+      const { main, air, purchases } = feedMachineChannels(machineId);
       const payFrom = document.getElementById('feedPayFromSelect').value;
       const el = document.getElementById('feedPreviewBox');
-      if (!main || !air) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
-      const total = Math.round((mainAmt + airAmt) * 100) / 100;
-      const totalFee = Math.round((mainFee + airFee) * 100) / 100;
+      if (!main || !air || !purchases) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
+      const total = Math.round((mainAmt + airAmt + purchAmt) * 100) / 100;
+      const totalFee = Math.round((mainFee + airFee + purchFee) * 100) / 100;
       const srcName = payFrom === 'drawer' ? 'الدرج النقدي' : (getChannelById(payFrom)?.name || 'حساب');
       el.innerHTML = `
         <div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>
         <div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>
+        <div>رصيد المشتريات: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(purchAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(purchFee)} ج.م</strong></div>
         <div>هتدفع للمندوب من ${escapeHtml(srcName)}: <strong class="text-rose-600 dark:text-rose-400 num-inline">-${formatMoney(total)} ج.م</strong></div>
-        <div>إجمالي ربح اليوم (عمولتي التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
+        <div>إجمالي ربح اليوم (عمولات التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
         <div class="text-slate-500 dark:text-slate-400">العمولات ربح مسجّل بس — مش بتتحرك من الحساب.</div>`;
     }
 
     function submitFawryFeed() {
       const machineId = document.getElementById('feedMachineSelect').value;
-      const { main, air } = feedMachineChannels(machineId);
-      if (!main || !air) { showToast('الماكينة دي مش موجودة.', 'error'); return; }
+      const { main, air, purchases } = feedMachineChannels(machineId);
+      if (!main || !air || !purchases) { showToast('الماكينة دي مش موجودة.', 'error'); return; }
       const mainAmt = parseFloat(document.getElementById('feedMainAmountInput').value) || 0;
       const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
       const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
       const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
-      if (mainAmt <= 0 && airAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time.', 'error'); return; }
-      if (mainFee < 0 || airFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
+      const purchAmt = parseFloat(document.getElementById('feedPurchasesAmountInput').value) || 0;
+      const purchFee = parseFloat(document.getElementById('feedPurchasesCommissionInput').value) || 0;
+      if (mainAmt <= 0 && airAmt <= 0 && purchAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time أو للمشتريات.', 'error'); return; }
+      if (mainFee < 0 || airFee < 0 || purchFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
       const payFrom = document.getElementById('feedPayFromSelect').value;
       const repName = document.getElementById('feedRepNameInput').value.trim();
       const noteRaw = document.getElementById('feedNoteInput').value.trim();
       const dateRaw = document.getElementById('feedDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       const note = [repName ? `المندوب: ${repName}` : '', noteRaw].filter(Boolean).join(' — ');
-      const total = Math.round((mainAmt + airAmt) * 100) / 100;
+      const total = Math.round((mainAmt + airAmt + purchAmt) * 100) / 100;
 
       main.balance = Math.round(((Number(main.balance) || 0) + mainAmt) * 100) / 100;
       air.balance = Math.round(((Number(air.balance) || 0) + airAmt) * 100) / 100;
+      purchases.balance = Math.round(((Number(purchases.balance) || 0) + purchAmt) * 100) / 100;
       if (payFrom === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - total) * 100) / 100;
       } else {
@@ -3536,6 +3583,7 @@ service cloud.firestore {
         createdAt: Date.now()
       });
 
+      if (purchAmt > 0) appData.transactions.unshift(mkFeedTx(purchases, purchAmt, purchFee));
       if (airAmt > 0) appData.transactions.unshift(mkFeedTx(air, airAmt, airFee));
       if (mainAmt > 0) appData.transactions.unshift(mkFeedTx(main, mainAmt, mainFee));
 
@@ -3546,7 +3594,8 @@ service cloud.firestore {
       const parts = [];
       if (mainAmt > 0) parts.push(`أساسي ${formatMoney(mainAmt)}`);
       if (airAmt > 0) parts.push(`Air Time ${formatMoney(airAmt)}`);
-      showToast(`تم تسجيل تغذية ${machineLabel}: ${parts.join(' + ')} ج.م، وعمولة ربح ${formatMoney(Math.round((mainFee + airFee) * 100) / 100)} ج.م`, 'success');
+      if (purchAmt > 0) parts.push(`مشتريات ${formatMoney(purchAmt)}`);
+      showToast(`تم تسجيل تغذية ${machineLabel}: ${parts.join(' + ')} ج.م، وعمولة ربح ${formatMoney(Math.round((mainFee + airFee + purchFee) * 100) / 100)} ج.م`, 'success');
     }
 
     /* ==================== عرض الأقسام الثلاثة في تبويب حساباتي ==================== */
@@ -3640,7 +3689,7 @@ service cloud.firestore {
     }
 
     function renderWalletsSections() {
-      const protectedIds = ['vodafone', 'instapay', 'axis', 'wepay', 'myfawry', 'fawry_pos1_main', 'fawry_pos1_air', 'fawry_pos2_main', 'fawry_pos2_air'];
+      const protectedIds = ['vodafone', 'instapay', 'axis', 'wepay', 'myfawry', 'fawry_pos1_main', 'fawry_pos1_air', 'fawry_pos1_purchases', 'fawry_pos2_main', 'fawry_pos2_air', 'fawry_pos2_purchases'];
 
       const wallets = appData.channels.filter(c => c.category === 'wallet');
       const banks = appData.channels.filter(c => c.category === 'bank');
@@ -3928,6 +3977,9 @@ service cloud.firestore {
             <div class="flex items-center gap-2 pt-1">
               <button type="button" onclick="openPartialCollectModal('${encodeURIComponent(c.name)}')" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
                 ✓ تم التحصيل (إضافة للدرج)
+              </button>
+              <button type="button" onclick="openEditMerchantDue('${encodeURIComponent(c.name)}')" title="تعديل المبلغ المستحق" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">
+                ✏️ تعديل
               </button>
               <button type="button" onclick="openCustomerDetail('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">
                 التفاصيل
@@ -4848,6 +4900,53 @@ service cloud.firestore {
 
       document.getElementById('custModalTxList').innerHTML = cust.txs.map(tx => renderTransactionRowHtml(tx, false)).join('');
       document.getElementById('customerDetailModal').classList.remove('hidden');
+    }
+
+    function openEditMerchantDue(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust || cust.dueFromCustomer <= 0) return;
+      document.getElementById('editMerchantDueName').value = encodedName;
+      document.getElementById('editMerchantDueText').textContent = `المستحق حالياً على (${cust.name}): ${formatMoney(cust.dueFromCustomer)} ج.م — اكتب المبلغ الجديد، وهيتعدل في مكانه من غير ما يتسجل دين جديد.`;
+      document.getElementById('editMerchantDueAmountInput').value = cust.dueFromCustomer;
+      document.getElementById('editMerchantDueModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editMerchantDueAmountInput').focus(), 100);
+    }
+
+    function submitEditMerchantDue() {
+      const encodedName = document.getElementById('editMerchantDueName').value;
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust) { showToast('التاجر مش موجود.', 'error'); return; }
+      const current = cust.dueFromCustomer;
+      const newTotal = parseFloat(document.getElementById('editMerchantDueAmountInput').value) || 0;
+      if (newTotal < 0) { showToast('المبلغ مينفعش يبقى بالسالب.', 'error'); return; }
+      if (newTotal === current) { closeModal('editMerchantDueModal'); showToast('مفيش تغيير في المبلغ.', 'success'); return; }
+      const keyOf = n => (n || '').trim().toLowerCase();
+      const dueTxs = appData.transactions.filter(tx => tx.settlement === 'due_from_customer' && keyOf(tx.customerName) === keyOf(name));
+      if (!dueTxs.length) { showToast('مفيش عملية مستحقة مسجلة للتاجر ده.', 'error'); return; }
+      const custPaidOf = tx => tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount) || 0;
+      let delta = Math.round((newTotal - current) * 100) / 100;
+
+      for (const tx of dueTxs) {
+        if (delta === 0) break;
+        reverseTransactionBalanceEffect(tx);
+        const cur = custPaidOf(tx);
+        const next = delta > 0 ? cur + delta : Math.max(0, cur + delta);
+        delta = Math.round((delta - (next - cur)) * 100) / 100;
+        tx.amount = next;
+        tx.customerPaid = next;
+        tx.myPaid = next;
+        tx.fee = 0;
+        applyTransactionBalanceEffect(tx);
+      }
+
+      appData.transactions = appData.transactions.filter(tx => !(tx.settlement === 'due_from_customer' && keyOf(tx.customerName) === keyOf(name) && (Number(tx.amount) || 0) <= 0));
+
+      persistDataAndSync();
+      closeModal('editMerchantDueModal');
+      renderAll();
+      showToast(`تم تعديل المستحق على (${cust.name}) من ${formatMoney(current)} إلى ${formatMoney(newTotal)} ج.م`, 'success');
     }
 
     function openPartialCollectModal(encodedName) {
