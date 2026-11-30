@@ -1109,6 +1109,31 @@
     </div>
   </div>
 
+  <!-- ==================== نافذة تغذية رصيد المشتريات من حساباتي (#purchasesTopupModal) ==================== -->
+  <div id="purchasesTopupModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">💰 تغذية رصيد المشتريات</h3>
+        <button type="button" onclick="closeModal('purchasesTopupModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="purchasesTopupChannel" />
+      <p id="purchasesTopupText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div>
+        <label for="purchasesTopupAmountInput" class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
+        <input type="number" id="purchasesTopupAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline" />
+        <p class="text-[11px] text-slate-400 mt-1">ده حسابك الخاص — المبلغ هيتحول من حساباتك ل رصيد المشتريات، من غير مندوب ومن غير عمولة.</p>
+      </div>
+      <div>
+        <label for="purchasesTopupSourceSelect" class="block text-xs font-bold mb-1">أغذيّه من أنهي حساب؟</label>
+        <select id="purchasesTopupSourceSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('purchasesTopupModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitPurchasesTopup()" class="flex-1 min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">💰 تغذية الرصيد</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== نافذة تغذية مكن فوري + عمولة الربح (#fawryFeedModal) ==================== -->
   <div id="fawryFeedModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
@@ -1116,7 +1141,7 @@
         <h3 class="text-base font-black">⚡ تغذية مكن فوري</h3>
         <button type="button" onclick="closeModal('fawryFeedModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time ورصيد المشتريات، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب. العمولات بتتضاف لربح اليوم.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب. العمولات بتتضاف لربح اليوم. (رصيد المشتريات حساب خاص بيك — بتغذيه أنت من حساباتك من كارت المشتريات نفسه).</p>
       <div class="space-y-3">
         <div>
           <label for="feedMachineSelect" class="block text-xs font-bold mb-1">الماكينة</label>
@@ -1148,19 +1173,6 @@
             <div>
               <label for="feedAirCommissionInput" class="block text-xs font-bold mb-1">عمولة الربح (ج.م)</label>
               <input type="number" id="feedAirCommissionInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
-            </div>
-          </div>
-        </div>
-        <div class="p-3 rounded-2xl bg-emerald-500/5 dark:bg-emerald-950/20 border border-emerald-500/20 space-y-2.5">
-          <div class="text-xs font-black text-emerald-700 dark:text-emerald-300">رصيد المشتريات</div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="feedPurchasesAmountInput" class="block text-xs font-bold mb-1">مبلغ التغذية (ج.م)</label>
-              <input type="number" id="feedPurchasesAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline" />
-            </div>
-            <div>
-              <label for="feedPurchasesCommissionInput" class="block text-xs font-bold mb-1">عمولة الربح (ج.م)</label>
-              <input type="number" id="feedPurchasesCommissionInput" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
             </div>
           </div>
         </div>
@@ -1572,14 +1584,15 @@ service cloud.firestore {
       <input type="hidden" id="editMerchantDueName" />
       <p id="editMerchantDueText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
       <div>
-        <label for="editMerchantDueAmountInput" class="block text-xs font-bold mb-1">المبلغ المستحق الجديد (ج.م)</label>
+        <label for="editMerchantDueAmountInput" class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
         <input type="number" id="editMerchantDueAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-rose-600 dark:text-rose-400" />
-        <p class="text-[11px] text-slate-400 mt-1">اكتب المبلغ الإجمالي الجديد اللي على التاجر — لو قلّلته الفرق هيتخصم، ولو زوّدته الفرق هيتضاف، والدرج مش هيتأثر.</p>
+        <p class="text-[11px] text-slate-400 mt-1">اكتب المبلغ ودوس أخذت أو أعطيت، والتطبيق هيحسب ويخصم لوحده — أخذت: المبلغ هيتضاف للدرج والمستحق هينقص. أعطيت: المبلغ هيتخصم من الدرج والمستحق هيزيد.</p>
       </div>
       <div class="flex gap-2">
-        <button type="button" onclick="closeModal('editMerchantDueModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
-        <button type="button" onclick="submitEditMerchantDue()" class="flex-1 min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">💾 حفظ التعديل</button>
+        <button type="button" onclick="submitMerchantTook()" class="flex-1 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✅ أخذت</button>
+        <button type="button" onclick="submitMerchantGave()" class="flex-1 min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">➕ أعطيت</button>
       </div>
+      <button type="button" onclick="closeModal('editMerchantDueModal')" class="w-full min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
     </div>
   </div>
 
@@ -1954,6 +1967,7 @@ service cloud.firestore {
     let firebaseAppInstance = null;
     let firestoreDb = null;
     let pendingCustomLogoDataUrl = null;
+    let prefilledWalletBalance = null;
 
     let wizardState = {
       step: 1,
@@ -2129,6 +2143,20 @@ service cloud.firestore {
       }
 
       channels = ensureFawryChannelsPresent(channels);
+
+      // إصلاح: دمج أي قنوات مكررة بنفس الـ id (ممكن تحصل من ترحيل قديم للمكن) — التغذية بتحدّث أول نسخة
+      // بس الكارت ممكن يعرض النسخة التانية، فالرصيد يبان ثابت رغم إن العملية اتسجلت. المكرر بيتدمج في
+      // الأول ورصيده بيتضاف عليه عشان مفيش فلوس تضيع.
+      const firstChannelById = new Map();
+      channels = channels.filter(c => {
+        const first = firstChannelById.get(c.id);
+        if (first) {
+          first.balance = Math.round(((Number(first.balance) || 0) + (Number(c.balance) || 0)) * 100) / 100;
+          return false;
+        }
+        firstChannelById.set(c.id, c);
+        return true;
+      });
 
       const txs = Array.isArray(raw.transactions) ? raw.transactions.map(t => {
         let normType = t.type || 'out';
@@ -2914,6 +2942,19 @@ service cloud.firestore {
       return appData.channels.find(c => c.id === id) || appData.channels[0];
     }
 
+    // تحديث رصيد كل سجل قناة بنفس الـ id (مش أول واحد بس) — عشان التغذية تبان على كل كارت
+    // حتى لو فيه نسخة مكررة من القناة لأي سبب.
+    function addToChannelBalance(channelId, delta) {
+      let touched = false;
+      for (const c of appData.channels) {
+        if (c.id === channelId) {
+          c.balance = Math.round(((Number(c.balance) || 0) + delta) * 100) / 100;
+          touched = true;
+        }
+      }
+      return touched;
+    }
+
     function computeChannelStats(channelId, targetDateKey = null) {
       const refDate = targetDateKey ? new Date(targetDateKey + 'T12:00:00') : new Date();
       const refKey = toDateKey(refDate);
@@ -3459,11 +3500,94 @@ service cloud.firestore {
       return { tx: last, amount: Number(last.amount) || 0, daysSince, dateLabel };
     }
 
+    function getLastTopupForChannel(channelId) {
+      const tops = (appData.transactions || []).filter(tx => tx.type === 'internal_transfer' && tx.toChannel === channelId);
+      if (!tops.length) return null;
+      tops.sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
+      const last = tops[0];
+      const lastDate = new Date(last.date || last.createdAt || Date.now());
+      const dateLabel = lastDate.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+      return { tx: last, amount: Number(last.amount) || 0, dateLabel };
+    }
+
+    function buildPurchasesTopupSources(targetId) {
+      const sel = document.getElementById('purchasesTopupSourceSelect');
+      const opts = [`<option value="drawer">الدرج (${formatMoney(appData.cashDrawer)} ج.م)</option>`];
+      for (const c of appData.channels) {
+        if (c.id === targetId) continue;
+        opts.push(`<option value="${c.id}">${escapeHtml(c.name)} (${formatMoney(c.balance)} ج.م)</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      sel.value = 'drawer';
+    }
+
+    function openPurchasesTopupModal(channelId) {
+      const ch = getChannelById(channelId);
+      if (!ch) { showToast('حساب المشتريات مش موجود.', 'error'); return; }
+      document.getElementById('purchasesTopupChannel').value = channelId;
+      document.getElementById('purchasesTopupText').textContent = `${ch.name} — الرصيد الحالي: ${formatMoney(ch.balance)} ج.م. اختار الحساب اللي هتغذي منه والمبلغ.`;
+      document.getElementById('purchasesTopupAmountInput').value = '';
+      buildPurchasesTopupSources(channelId);
+      document.getElementById('purchasesTopupModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('purchasesTopupAmountInput').focus(), 100);
+    }
+
+    function submitPurchasesTopup() {
+      const toId = document.getElementById('purchasesTopupChannel').value;
+      const toCh = getChannelById(toId);
+      if (!toCh) { showToast('حساب المشتريات مش موجود.', 'error'); return; }
+      const fromId = document.getElementById('purchasesTopupSourceSelect').value;
+      const amount = parseFloat(document.getElementById('purchasesTopupAmountInput').value) || 0;
+      if (fromId === toId) { showToast('لا يمكن التغذية من نفس الحساب!', 'error'); return; }
+      if (amount <= 0) { showToast('أدخل مبلغ التغذية أولاً.', 'error'); return; }
+
+      if (fromId === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      } else {
+        const fromCh = appData.channels.find(c => c.id === fromId);
+        if (fromCh) addToChannelBalance(fromCh.id, -amount);
+      }
+      addToChannelBalance(toCh.id, amount);
+
+      const trId = 'itr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const nowIso = new Date().toISOString();
+      const fromLabel = getTransferEndpointLabel(fromId);
+      const toLabel = getTransferEndpointLabel(toId);
+      if (!Array.isArray(appData.internalTransfers)) appData.internalTransfers = [];
+      appData.internalTransfers.unshift({ id: trId, fromId, toId, amount, fee: 0, note: 'تغذية رصيد المشتريات', date: nowIso, createdAt: Date.now() });
+      appData.transactions.unshift({
+        id: 'tx_' + trId,
+        transferId: trId,
+        channel: toId,
+        fromChannel: fromId,
+        toChannel: toId,
+        type: 'internal_transfer',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'internal_transfer',
+        settlement: 'cash',
+        customerName: `تحويل: ${fromLabel} ← ${toLabel}`,
+        customerPhone: '',
+        note: 'تغذية رصيد المشتريات من حساباتي',
+        date: nowIso,
+        createdAt: Date.now()
+      });
+
+      persistDataAndSync();
+      populateTransferSelects();
+      renderInternalTransfersList();
+      closeModal('purchasesTopupModal');
+      renderAll();
+      showToast(`تم تغذية (${toCh.name}) بمبلغ ${formatMoney(amount)} ج.م من (${fromLabel})`, 'success');
+    }
+
     function feedMachineChannels(machineId) {
       return {
         main: getChannelById(machineId + '_main'),
-        air: getChannelById(machineId + '_air'),
-        purchases: getChannelById(machineId + '_purchases')
+        air: getChannelById(machineId + '_air')
       };
     }
 
@@ -3475,7 +3599,7 @@ service cloud.firestore {
     function buildFeedPayFromOptions(machineId) {
       const sel = document.getElementById('feedPayFromSelect');
       const prev = sel.value;
-      const excluded = [machineId + '_main', machineId + '_air', machineId + '_purchases'];
+      const excluded = [machineId + '_main', machineId + '_air'];
       let html = `<option value="drawer">💵 الدرج النقدي — ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م</option>`;
       html += appData.channels
         .filter(c => !excluded.includes(c.id))
@@ -3497,8 +3621,6 @@ service cloud.firestore {
       document.getElementById('feedMainCommissionInput').value = '';
       document.getElementById('feedAirAmountInput').value = '';
       document.getElementById('feedAirCommissionInput').value = '';
-      document.getElementById('feedPurchasesAmountInput').value = '';
-      document.getElementById('feedPurchasesCommissionInput').value = '';
       document.getElementById('feedRepNameInput').value = '';
       document.getElementById('feedNoteInput').value = '';
       const d = new Date();
@@ -3515,53 +3637,47 @@ service cloud.firestore {
       const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
       const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
       const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
-      const purchAmt = parseFloat(document.getElementById('feedPurchasesAmountInput').value) || 0;
-      const purchFee = parseFloat(document.getElementById('feedPurchasesCommissionInput').value) || 0;
       const machineId = document.getElementById('feedMachineSelect').value;
-      const { main, air, purchases } = feedMachineChannels(machineId);
+      const { main, air } = feedMachineChannels(machineId);
       const payFrom = document.getElementById('feedPayFromSelect').value;
       const el = document.getElementById('feedPreviewBox');
-      if (!main || !air || !purchases) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
-      const total = Math.round((mainAmt + airAmt + purchAmt) * 100) / 100;
-      const totalFee = Math.round((mainFee + airFee + purchFee) * 100) / 100;
+      if (!main || !air) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
+      const total = Math.round((mainAmt + airAmt) * 100) / 100;
+      const totalFee = Math.round((mainFee + airFee) * 100) / 100;
       const srcName = payFrom === 'drawer' ? 'الدرج النقدي' : (getChannelById(payFrom)?.name || 'حساب');
       el.innerHTML = `
         <div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>
         <div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>
-        <div>رصيد المشتريات: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(purchAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(purchFee)} ج.م</strong></div>
         <div>هتدفع للمندوب من ${escapeHtml(srcName)}: <strong class="text-rose-600 dark:text-rose-400 num-inline">-${formatMoney(total)} ج.م</strong></div>
-        <div>إجمالي ربح اليوم (عمولات التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
+        <div>إجمالي ربح اليوم (عمولتي التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
         <div class="text-slate-500 dark:text-slate-400">العمولات ربح مسجّل بس — مش بتتحرك من الحساب.</div>`;
     }
 
     function submitFawryFeed() {
       const machineId = document.getElementById('feedMachineSelect').value;
-      const { main, air, purchases } = feedMachineChannels(machineId);
-      if (!main || !air || !purchases) { showToast('الماكينة دي مش موجودة.', 'error'); return; }
+      const { main, air } = feedMachineChannels(machineId);
+      if (!main || !air) { showToast('الماكينة دي مش موجودة.', 'error'); return; }
       const mainAmt = parseFloat(document.getElementById('feedMainAmountInput').value) || 0;
       const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
       const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
       const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
-      const purchAmt = parseFloat(document.getElementById('feedPurchasesAmountInput').value) || 0;
-      const purchFee = parseFloat(document.getElementById('feedPurchasesCommissionInput').value) || 0;
-      if (mainAmt <= 0 && airAmt <= 0 && purchAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time أو للمشتريات.', 'error'); return; }
-      if (mainFee < 0 || airFee < 0 || purchFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
+      if (mainAmt <= 0 && airAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time.', 'error'); return; }
+      if (mainFee < 0 || airFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
       const payFrom = document.getElementById('feedPayFromSelect').value;
       const repName = document.getElementById('feedRepNameInput').value.trim();
       const noteRaw = document.getElementById('feedNoteInput').value.trim();
       const dateRaw = document.getElementById('feedDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       const note = [repName ? `المندوب: ${repName}` : '', noteRaw].filter(Boolean).join(' — ');
-      const total = Math.round((mainAmt + airAmt + purchAmt) * 100) / 100;
+      const total = Math.round((mainAmt + airAmt) * 100) / 100;
 
-      main.balance = Math.round(((Number(main.balance) || 0) + mainAmt) * 100) / 100;
-      air.balance = Math.round(((Number(air.balance) || 0) + airAmt) * 100) / 100;
-      purchases.balance = Math.round(((Number(purchases.balance) || 0) + purchAmt) * 100) / 100;
+      addToChannelBalance(main.id, mainAmt);
+      addToChannelBalance(air.id, airAmt);
       if (payFrom === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - total) * 100) / 100;
       } else {
         const src = getChannelById(payFrom);
-        if (src) src.balance = Math.round(((Number(src.balance) || 0) - total) * 100) / 100;
+        if (src) addToChannelBalance(src.id, -total);
       }
 
       const mkFeedTx = (ch, amount, fee) => ({
@@ -3583,7 +3699,6 @@ service cloud.firestore {
         createdAt: Date.now()
       });
 
-      if (purchAmt > 0) appData.transactions.unshift(mkFeedTx(purchases, purchAmt, purchFee));
       if (airAmt > 0) appData.transactions.unshift(mkFeedTx(air, airAmt, airFee));
       if (mainAmt > 0) appData.transactions.unshift(mkFeedTx(main, mainAmt, mainFee));
 
@@ -3594,14 +3709,15 @@ service cloud.firestore {
       const parts = [];
       if (mainAmt > 0) parts.push(`أساسي ${formatMoney(mainAmt)}`);
       if (airAmt > 0) parts.push(`Air Time ${formatMoney(airAmt)}`);
-      if (purchAmt > 0) parts.push(`مشتريات ${formatMoney(purchAmt)}`);
-      showToast(`تم تسجيل تغذية ${machineLabel}: ${parts.join(' + ')} ج.م، وعمولة ربح ${formatMoney(Math.round((mainFee + airFee + purchFee) * 100) / 100)} ج.م`, 'success');
+      showToast(`تم تسجيل تغذية ${machineLabel}: ${parts.join(' + ')} ج.م، وعمولة ربح ${formatMoney(Math.round((mainFee + airFee) * 100) / 100)} ج.م`, 'success');
     }
 
     /* ==================== عرض الأقسام الثلاثة في تبويب حساباتي ==================== */
     function renderChannelCardHtml(ch, isDefaultProtected) {
       const isPosMachine = ch.id.indexOf('fawry_pos') === 0;
-      const lastFeed = isPosMachine ? getLastFeedingForChannel(ch.id) : null;
+      const isPurchases = ch.id.endsWith('_purchases');
+      const lastFeed = isPosMachine && !isPurchases ? getLastFeedingForChannel(ch.id) : null;
+      const lastTopup = isPurchases ? getLastTopupForChannel(ch.id) : null;
       const st = computeChannelStats(ch.id);
       const dailyPct = Math.min(100, Math.round((st.dayOut / (st.dailyLimit || 1)) * 100));
       const monthlyPct = Math.min(100, Math.round((st.monthOut / (st.monthlyLimit || 1)) * 100));
@@ -3664,13 +3780,26 @@ service cloud.firestore {
             </div>
           </div>
 
-          ${isPosMachine ? `
+          ${isPosMachine && !isPurchases ? `
           <div class="pt-1 px-2.5 py-2 rounded-xl ${lastFeed && lastFeed.daysSince >= 2 ? 'bg-amber-500/10 border border-amber-500/30' : 'bg-slate-50 dark:bg-[#1e293b]/50'} text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
             <span>${lastFeed ? `⚡ آخر تغذية: <span class="num-inline">${formatMoney(lastFeed.amount)} ج.م</span> • ${lastFeed.dateLabel}` : '⚡ لسه متغذتش — سجّل أول تغذية'}</span>
             ${lastFeed && lastFeed.daysSince >= 2 ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">ميعاد التغذية</span>` : ''}
           </div>` : ''}
 
-          ${isPosMachine ? `
+          ${isPurchases ? `
+          <div class="pt-1 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#1e293b]/50 text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
+            <span>${lastTopup ? `💰 آخر تغذية من حساباتك: <span class="num-inline">${formatMoney(lastTopup.amount)} ج.م</span> • ${lastTopup.dateLabel}` : '💰 لسه متغذاش من حساباتك — سجّل أول تغذية'}</span>
+          </div>` : ''}
+
+          ${isPurchases ? `
+          <div class="pt-1 grid grid-cols-2 gap-2">
+            <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+              + تسجيل عملية
+            </button>
+            <button type="button" onclick="openPurchasesTopupModal('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-extrabold transition">
+              💰 تغذية من حساباتي
+            </button>
+          </div>` : isPosMachine ? `
           <div class="pt-1 grid grid-cols-2 gap-2">
             <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
               + تسجيل عملية
@@ -4673,6 +4802,7 @@ service cloud.firestore {
       document.getElementById('editWalletCategory').value = ch.category || 'wallet';
       document.getElementById('editWalletPhone').value = ch.phone || '';
       document.getElementById('editWalletBalance').value = Number(ch.balance) || 0;
+      prefilledWalletBalance = Number(ch.balance) || 0;
       document.getElementById('editWalletDailyLimit').value = Number(ch.dailyLimit) || 60000;
       document.getElementById('editWalletMonthlyLimit').value = Number(ch.monthlyLimit) || 200000;
 
@@ -4698,6 +4828,7 @@ service cloud.firestore {
       document.getElementById('editWalletCategory').value = defaultCategory;
       document.getElementById('editWalletPhone').value = '';
       document.getElementById('editWalletBalance').value = 0;
+      prefilledWalletBalance = null;
       document.getElementById('editWalletDailyLimit').value = defaultCategory === 'bank' ? 120000 : 60000;
       document.getElementById('editWalletMonthlyLimit').value = defaultCategory === 'bank' ? 400000 : 200000;
 
@@ -4748,7 +4879,7 @@ service cloud.firestore {
       }
 
       const phone = document.getElementById('editWalletPhone').value.trim();
-      const balance = parseFloat(document.getElementById('editWalletBalance').value) || 0;
+      const inputBalance = parseFloat(document.getElementById('editWalletBalance').value) || 0;
       const dailyLimit = parseFloat(document.getElementById('editWalletDailyLimit').value) || 60000;
       const monthlyLimit = parseFloat(document.getElementById('editWalletMonthlyLimit').value) || 200000;
 
@@ -4758,7 +4889,12 @@ service cloud.firestore {
           ch.name = name;
           ch.category = category;
           ch.phone = phone;
-          ch.balance = balance;
+          // حماية من نافذة تعديل قديمة: لو الرصيد اتغير من ساعة ما اتفتحت النافذة (تغذية تمت وهي
+          // مفتوحة مثلاً) والمستخدم ماغيّرش خانة الرصيد بنفسه، نحافظ على الرصيد الحالي بدل ما
+          // نرجّعه للقيمة القديمة اللي كانت في الخانة وقت الفتح.
+          ch.balance = (prefilledWalletBalance !== null && inputBalance === prefilledWalletBalance)
+            ? (Number(ch.balance) || 0)
+            : inputBalance;
           ch.dailyLimit = dailyLimit;
           ch.monthlyLimit = monthlyLimit;
           if (pendingCustomLogoDataUrl !== null) ch.customLogo = pendingCustomLogoDataUrl;
@@ -4772,7 +4908,7 @@ service cloud.firestore {
           name,
           category,
           phone,
-          balance,
+          balance: inputBalance,
           dailyLimit,
           monthlyLimit,
           customLogo: pendingCustomLogoDataUrl || ''
@@ -4907,46 +5043,74 @@ service cloud.firestore {
       const cust = buildCustomersSummary().find(c => c.name === name);
       if (!cust || cust.dueFromCustomer <= 0) return;
       document.getElementById('editMerchantDueName').value = encodedName;
-      document.getElementById('editMerchantDueText').textContent = `المستحق حالياً على (${cust.name}): ${formatMoney(cust.dueFromCustomer)} ج.م — اكتب المبلغ الجديد، وهيتعدل في مكانه من غير ما يتسجل دين جديد.`;
-      document.getElementById('editMerchantDueAmountInput').value = cust.dueFromCustomer;
+      document.getElementById('editMerchantDueText').textContent = `المستحق حالياً على (${cust.name}): ${formatMoney(cust.dueFromCustomer)} ج.م — اكتب المبلغ ودوس أخذت أو أعطيت، والتطبيق هيحسب ويخصم لوحده.`;
+      document.getElementById('editMerchantDueAmountInput').value = '';
       document.getElementById('editMerchantDueModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('editMerchantDueAmountInput').focus(), 100);
     }
 
-    function submitEditMerchantDue() {
-      const encodedName = document.getElementById('editMerchantDueName').value;
-      const name = decodeURIComponent(encodedName);
+    function submitMerchantTook() {
+      const name = decodeURIComponent(document.getElementById('editMerchantDueName').value);
       const cust = buildCustomersSummary().find(c => c.name === name);
       if (!cust) { showToast('التاجر مش موجود.', 'error'); return; }
-      const current = cust.dueFromCustomer;
-      const newTotal = parseFloat(document.getElementById('editMerchantDueAmountInput').value) || 0;
-      if (newTotal < 0) { showToast('المبلغ مينفعش يبقى بالسالب.', 'error'); return; }
-      if (newTotal === current) { closeModal('editMerchantDueModal'); showToast('مفيش تغيير في المبلغ.', 'success'); return; }
-      const keyOf = n => (n || '').trim().toLowerCase();
-      const dueTxs = appData.transactions.filter(tx => tx.settlement === 'due_from_customer' && keyOf(tx.customerName) === keyOf(name));
-      if (!dueTxs.length) { showToast('مفيش عملية مستحقة مسجلة للتاجر ده.', 'error'); return; }
-      const custPaidOf = tx => tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount) || 0;
-      let delta = Math.round((newTotal - current) * 100) / 100;
-
-      for (const tx of dueTxs) {
-        if (delta === 0) break;
-        reverseTransactionBalanceEffect(tx);
-        const cur = custPaidOf(tx);
-        const next = delta > 0 ? cur + delta : Math.max(0, cur + delta);
-        delta = Math.round((delta - (next - cur)) * 100) / 100;
-        tx.amount = next;
-        tx.customerPaid = next;
-        tx.myPaid = next;
-        tx.fee = 0;
-        applyTransactionBalanceEffect(tx);
-      }
-
-      appData.transactions = appData.transactions.filter(tx => !(tx.settlement === 'due_from_customer' && keyOf(tx.customerName) === keyOf(name) && (Number(tx.amount) || 0) <= 0));
-
+      const due = cust.dueFromCustomer;
+      const amount = parseFloat(document.getElementById('editMerchantDueAmountInput').value) || 0;
+      if (amount <= 0) { showToast('أدخل المبلغ اللي أخذته أولاً.', 'error'); return; }
+      if (amount > due) { showToast(`المبلغ أكبر من المتبقي عليه (${formatMoney(due)} ج.م).`, 'error'); return; }
+      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      appData.transactions.unshift({
+        id: 'tx_settle_' + Date.now(),
+        channel: appData.channels[0]?.id || 'vodafone',
+        type: 'in',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'settle',
+        settlement: 'debt_settled_in',
+        customerName: cust.name,
+        customerPhone: cust.phone || '',
+        note: 'أخذت من التاجر',
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
       persistDataAndSync();
       closeModal('editMerchantDueModal');
       renderAll();
-      showToast(`تم تعديل المستحق على (${cust.name}) من ${formatMoney(current)} إلى ${formatMoney(newTotal)} ج.م`, 'success');
+      const newDue = buildCustomersSummary().find(c => c.name === name)?.dueFromCustomer || 0;
+      showToast(`أخذت ${formatMoney(amount)} ج.م من (${cust.name}) — المستحق بقى ${formatMoney(newDue)} ج.م`, 'success');
+    }
+
+    function submitMerchantGave() {
+      const name = decodeURIComponent(document.getElementById('editMerchantDueName').value);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust) { showToast('التاجر مش موجود.', 'error'); return; }
+      const amount = parseFloat(document.getElementById('editMerchantDueAmountInput').value) || 0;
+      if (amount <= 0) { showToast('أدخل المبلغ اللي أعطيته أولاً.', 'error'); return; }
+      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      appData.transactions.unshift({
+        id: 'tx_merch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: appData.channels[0]?.id || 'vodafone',
+        type: 'out',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'merchant_receivable',
+        settlement: 'due_from_customer',
+        customerName: cust.name,
+        customerPhone: cust.phone || '',
+        note: 'أعطيت للتاجر',
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+      persistDataAndSync();
+      closeModal('editMerchantDueModal');
+      renderAll();
+      const newDue = buildCustomersSummary().find(c => c.name === name)?.dueFromCustomer || 0;
+      showToast(`أعطيت ${formatMoney(amount)} ج.م لـ (${cust.name}) — المستحق بقى ${formatMoney(newDue)} ج.م`, 'success');
     }
 
     function openPartialCollectModal(encodedName) {
