@@ -384,6 +384,25 @@
         <div id="kpiSalaryMonth" class="text-base sm:text-lg font-black num-inline text-teal-600 dark:text-teal-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
         <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">راتب هذا الشهر — اضغط للإضافة</div>
       </div>
+
+      <!-- 10. صافي ما أملك (الحسابات + الدرج + اللي عند التجار − اللي عليا) -->
+      <div class="col-span-2 sm:col-span-4 xl:col-span-8 bg-gradient-to-br from-amber-500/15 via-white to-white dark:from-amber-950/50 dark:via-[#111827] dark:to-[#111827] border border-amber-500/30 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300">💰 صافي ما أملك</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">تلقائي</span>
+        </div>
+        <div id="kpiNetWorth" class="text-xl sm:text-2xl font-black num-inline text-amber-600 dark:text-amber-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400">
+          <span>الحسابات: <strong id="kpiNetAccounts" class="num-inline text-slate-700 dark:text-slate-200">0</strong> ج.م</span>
+          <span>•</span>
+          <span>الدرج: <strong id="kpiNetDrawer" class="num-inline text-slate-700 dark:text-slate-200">0</strong> ج.م</span>
+          <span>•</span>
+          <span>عند التجار: <strong id="kpiNetReceivables" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</span>
+          <span>•</span>
+          <span>اللي عليا: <strong id="kpiNetLiabilities" class="num-inline text-rose-600 dark:text-rose-400">0</strong> ج.م</span>
+        </div>
+        <div id="kpiNetUsdNote" class="mt-1 text-[10px] text-slate-400 hidden"></div>
+      </div>
     </section>
 
     <!-- (ب) ألسنة التنقل على الشاشات الكبيرة (Desktop Tabs) -->
@@ -3447,6 +3466,11 @@ service cloud.firestore {
       const loansTotals = getExternalLoansTotals();
       const customers = buildCustomersSummary();
       const receivablesSum = customers.reduce((s, c) => s + c.dueFromCustomer, 0);
+      const totalDueTo = customers.reduce((s, c) => s + c.dueToCustomer, 0);
+      // صافي ما أملك = (كل الحسابات + الدرج + اللي عند التجار) − (اللي عليا للتجار + فلوس الناس)
+      const accountsSum = walletsSum + instapaySum + fawrySum;
+      const liabilitiesSum = totalDueTo + loansTotals.egp;
+      const netWorth = accountsSum + (Number(appData.cashDrawer) || 0) + receivablesSum - liabilitiesSum;
 
       document.getElementById('kpiDrawerBalance').innerHTML = `${formatMoney(appData.cashDrawer)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiWalletsBalance').innerHTML = `${formatMoney(walletsSum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
@@ -3461,6 +3485,20 @@ service cloud.firestore {
       document.getElementById('kpiHomeExpensesTotal').textContent = formatMoney(homeExpStats.total);
 
       document.getElementById('kpiReceivablesBalance').innerHTML = `${formatMoney(receivablesSum)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
+      document.getElementById('kpiNetAccounts').textContent = formatMoney(accountsSum);
+      document.getElementById('kpiNetDrawer').textContent = formatMoney(appData.cashDrawer);
+      document.getElementById('kpiNetReceivables').textContent = formatMoney(receivablesSum);
+      document.getElementById('kpiNetLiabilities').textContent = formatMoney(liabilitiesSum);
+      const netEl = document.getElementById('kpiNetWorth');
+      netEl.innerHTML = `${formatMoney(netWorth)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
+      netEl.className = `text-xl sm:text-2xl font-black num-inline ${netWorth < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`;
+      const usdNoteEl = document.getElementById('kpiNetUsdNote');
+      if (loansTotals.usd > 0) {
+        usdNoteEl.textContent = `ملحوظة: قروض بالدولار ($${formatMoney(loansTotals.usd)} USD) مش محسوبة في الصافي لأنها مش بالجنيه.`;
+        usdNoteEl.classList.remove('hidden');
+      } else {
+        usdNoteEl.classList.add('hidden');
+      }
       document.getElementById('kpiTodayCount').textContent = `${todayCount} عملية`;
       document.getElementById('kpiTodayProfit').innerHTML = `${formatMoney(todayProfit)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
       document.getElementById('kpiTotalProfit').textContent = formatMoney(totalProfit);
@@ -4277,6 +4315,7 @@ service cloud.firestore {
               ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${l.id}')" title="استلمت منه فلوس" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">💰 استلمت منه</button>` : ''}
               <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">✏️ تعديل</button>
               <button type="button" onclick="openLoanRepayModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>
+              <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف من القائمة" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">🗑️ حذف</button>
             </div>
           </div>
         `;
@@ -5470,6 +5509,8 @@ service cloud.firestore {
       grid.innerHTML = filtered.map(c => {
         const hasDebtFrom = c.dueFromCustomer > 0;
         const hasDebtTo = c.dueToCustomer > 0;
+        // "عميل نقدي" والراتب والربح اليدوي مش أشخاص — مينفعش يتمسحوا كعميل
+        const canDelete = !['عميل نقدي', '💰 الراتب', '📈 ربح يدوي'].includes(c.name);
         return `
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border ${hasDebtFrom ? 'border-rose-500/40' : hasDebtTo ? 'border-amber-500/40' : 'border-slate-200 dark:border-slate-800'} space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -5487,12 +5528,38 @@ service cloud.firestore {
               <button type="button" onclick="openCustomerDetail('${encodeURIComponent(c.name)}')" class="flex-1 min-h-[38px] py-1.5 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-xs font-bold">
                 كشف الحساب
               </button>
+              ${canDelete ? `<button type="button" onclick="deleteCustomer('${encodeURIComponent(c.name)}')" title="حذف العميل وكل عملياته" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑️</button>` : ''}
               ${hasDebtFrom ? `<button type="button" onclick="openPartialCollectModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تحصيل</button>` : ''}
               ${hasDebtTo ? `<button type="button" onclick="openPartialRepayModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function deleteCustomer(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const cust = buildCustomersSummary().find(c => c.name === name);
+      if (!cust) { showToast('العميل مش موجود.', 'error'); return; }
+      if (['عميل نقدي', '💰 الراتب', '📈 ربح يدوي'].includes(cust.name)) { showToast('السجل ده مش عميل — مينفعش يتمسح.', 'error'); return; }
+      const dueParts = [];
+      if (cust.dueFromCustomer > 0) dueParts.push(`عليه لنا: ${formatMoney(cust.dueFromCustomer)} ج.م`);
+      if (cust.dueToCustomer > 0) dueParts.push(`مستحق له علينا: ${formatMoney(cust.dueToCustomer)} ج.م`);
+      const dueText = dueParts.length ? ` (${dueParts.join(' • ')})` : '';
+      showConfirmModal({
+        title: 'حذف العميل وكل عملياته',
+        message: `هيتم حذف (${cust.name}) وكل عملياته (${cust.count} عملية)${dueText} من السجل نهائياً، وعكس أثرها على أرصدة الدرج والحسابات. أي فلوس آجلة عليه أو ليه هتتمسح معاه. متأكد؟`,
+        confirmText: 'نعم، احذف العميل',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => {
+          const ids = new Set(cust.txs.map(t => t.id));
+          for (const tx of cust.txs) reverseTransactionBalanceEffect(tx);
+          appData.transactions = appData.transactions.filter(t => !ids.has(t.id));
+          persistDataAndSync();
+          renderAll();
+          showToast(`تم حذف (${cust.name}) وكل عملياته (${cust.count}) من السجل.`, 'info');
+        }
+      });
     }
 
     function openCustomerDetail(encodedName) {
