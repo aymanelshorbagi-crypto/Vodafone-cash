@@ -364,7 +364,7 @@
       </div>
 
       <!-- 8. صافي ربح اليوم -->
-      <div class="bg-gradient-to-br from-emerald-500/15 via-white to-white dark:from-emerald-950/60 dark:via-[#111827] dark:to-[#111827] border border-emerald-500/30 rounded-2xl p-3.5 shadow-sm">
+      <div onclick="openManualProfitModal()" class="cursor-pointer hover:border-emerald-500/60 bg-gradient-to-br from-emerald-500/15 via-white to-white dark:from-emerald-950/60 dark:via-[#111827] dark:to-[#111827] border border-emerald-500/30 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">صافي ربح اليوم</span>
           <span id="kpiTodayCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 num-inline">0 عملية</span>
@@ -372,6 +372,7 @@
         <div id="kpiTodayProfit" class="text-base sm:text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
         <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 truncate">اليوم: <span id="kpiTodayProfitDate"></span> • ربح أمس: <strong id="kpiYesterdayProfit" class="num-inline">0</strong> ج.م</div>
         <div class="mt-1 text-[10px] text-slate-600 dark:text-slate-400 truncate">إجمالي الأرباح: <strong id="kpiTotalProfit" class="num-inline">0</strong> ج.م</div>
+        <div class="mt-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">➕ اضغط لإضافة ربح يدوي</div>
       </div>
 
       <!-- 9. الراتب (هذا الشهر) -->
@@ -1649,6 +1650,53 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- ==================== نافذة إضافة ربح يدوي (#manualProfitModal) ==================== -->
+  <div id="manualProfitModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">📈</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-black">إضافة ربح يدوي</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">سجّل ربح من بره المعاملات — المبلغ هيزود إجمالي الأرباح وربح اليوم، وهينزل في الحساب اللي تختاره</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('manualProfitModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="manualProfitAmountInput" class="block text-xs font-bold mb-1">مبلغ الربح (ج.م)</label>
+            <input type="number" id="manualProfitAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div>
+            <label for="manualProfitTargetSelect" class="block text-xs font-bold mb-1">الفلوس نزلت في أنهي حساب؟</label>
+            <select id="manualProfitTargetSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="manualProfitDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
+            <input type="datetime-local" id="manualProfitDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="manualProfitNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
+            <input type="text" id="manualProfitNoteInput" placeholder="مثال: ربح صفقة بره التطبيق" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+        <button type="button" onclick="submitManualProfit()" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">📈 تسجيل الربح</button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+        <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 block">ربح يدوي هذا الشهر</span>
+        <strong id="manualProfitMonthTotal" class="text-base font-black num-inline">0.00 ج.م</strong>
+      </div>
+
+      <div id="manualProfitList" class="max-h-64 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
   <!-- ==================== نافذة الدفع بالنيابة عن صاحب قرض (#payForLoanModal) ==================== -->
   <div id="payForLoanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
@@ -1661,7 +1709,7 @@ service cloud.firestore {
       <div>
         <label for="loanPayAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي دفعته (ج.م)</label>
         <input type="number" id="loanPayAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
-        <p class="text-[11px] text-slate-400 mt-1">المبلغ هيتخصم من فلوس الشخص اللي سايبها معاك ومن الحساب اللي دفعت منه — ومينفعش يبقى أكبر من فلوسه.</p>
+        <p class="text-[11px] text-slate-400 mt-1">المبلغ هيتخصم من فلوس الشخص اللي سايبها معاك ومن الحساب اللي دفعت منه — ولو المبلغ أكبر من فلوسه، الباقي هيتحط في حسابه بالسالب (هيبقى عليه لك).</p>
       </div>
       <div>
         <label for="loanPaySourceSelect" class="block text-xs font-bold mb-1">دفعت منين؟</label>
@@ -1673,6 +1721,33 @@ service cloud.firestore {
       </div>
       <button type="button" onclick="submitPayForLoan()" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">✅ خصم من فلوسه ومن الحساب</button>
       <button type="button" onclick="closeModal('payForLoanModal')" class="w-full min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة استلام فلوس من صاحب قرض (#receiveFromLoanModal) ==================== -->
+  <div id="receiveFromLoanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">💰 استلمت منه فلوس</h3>
+        <button type="button" onclick="closeModal('receiveFromLoanModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="loanReceiveLoanId" />
+      <p id="loanReceivePersonText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div>
+        <label for="loanReceiveAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي استلمته (ج.م)</label>
+        <input type="number" id="loanReceiveAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-sky-600 dark:text-sky-400" />
+        <p class="text-[11px] text-slate-400 mt-1">المبلغ هيتضاف لحسابه — لو كان عليه لك فلوس (حسابه بالسالب) هيتخصم اللي عليه الأول والباقي هيتضاف لفلوسه اللي معاك، والفلوس هتنزل في الحساب اللي تختاره.</p>
+      </div>
+      <div>
+        <label for="loanReceiveDestSelect" class="block text-xs font-bold mb-1">الفلوس نزلت فين؟</label>
+        <select id="loanReceiveDestSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+      </div>
+      <div>
+        <label for="loanReceiveNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
+        <input type="text" id="loanReceiveNoteInput" placeholder="مثال: رجّع جزء من اللي عليه" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
+      </div>
+      <button type="button" onclick="submitReceiveFromLoan()" class="w-full min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-extrabold">✅ إضافة لحسابه وللحساب</button>
+      <button type="button" onclick="closeModal('receiveFromLoanModal')" class="w-full min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
     </div>
   </div>
 
@@ -4190,15 +4265,16 @@ service cloud.firestore {
                 <div class="font-black text-sm text-slate-900 dark:text-white truncate">👤 ${escapeHtml(l.personName)}</div>
                 <div class="text-[11px] text-slate-400 num-inline mt-0.5">${dateStr}</div>
               </div>
-              <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-black shrink-0 ${badgeClass}">${isUsd ? '🇺🇸 USD' : '🇪🇬 EGP'}</span>
+              <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-black shrink-0 ${badgeClass}">${isUsd ? '🇺🇸 USD' : '🇪🇬 EGP'}</span>${l.amount < 0 ? `<span class="px-2 py-0.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-[11px] font-black text-rose-600 dark:text-rose-400 shrink-0">عليه لك</span>` : ''}
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <span class="text-xs text-slate-500">المبلغ المستلم:</span>
-              <strong class="text-base font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${formattedAmt}</strong>
+              <strong class="text-base font-black num-inline ${l.amount < 0 ? 'text-rose-600 dark:text-rose-400' : (isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400')}">${formattedAmt}</strong>
             </div>
             ${l.note ? `<div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1e293b]/50 px-2.5 py-1.5 rounded-lg">${escapeHtml(l.note)}</div>` : ''}
             <div class="flex items-center justify-end gap-1.5 pt-1">
               ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${l.id}')" title="ادفع له بالنيابة" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold transition">💳 ادفع له</button>` : ''}
+              ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${l.id}')" title="استلمت منه فلوس" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">💰 استلمت منه</button>` : ''}
               <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">✏️ تعديل</button>
               <button type="button" onclick="openLoanRepayModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>
             </div>
@@ -4259,12 +4335,13 @@ service cloud.firestore {
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(l.personName)} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${isUsd ? 'دولار USD' : 'مصري EGP'}</span></div>
+              <div class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(l.personName)} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${isUsd ? 'دولار USD' : 'مصري EGP'}</span>${l.amount < 0 ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400">عليه لك</span>' : ''}</div>
               ${l.note ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(l.note)}</div>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <strong class="text-sm font-black num-inline ${isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${formattedAmt}</strong>
+              <strong class="text-sm font-black num-inline ${l.amount < 0 ? 'text-rose-600 dark:text-rose-400' : (isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400')}">${formattedAmt}</strong>
               ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${l.id}')" title="ادفع له بالنيابة" class="min-h-[32px] px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold">💳 ادفع له</button>` : ''}
+              ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${l.id}')" title="استلمت منه فلوس" class="min-h-[32px] px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-[11px] font-extrabold">💰 استلمت منه</button>` : ''}
               <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل" class="w-8 h-8 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">✏️</button>
               <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف القرض" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
             </div>
@@ -5862,6 +5939,8 @@ service cloud.firestore {
       else if (tx.settlement === 'loan_repaid') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">سداد قرض</span>`;
       else if (tx.settlement === 'salary') settleTag = `<span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-700 dark:text-teal-300 text-[10px] font-extrabold">💰 راتب</span>`;
       else if (tx.settlement === 'loan_pay') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">💳 دفع بالنيابة</span>`;
+      else if (tx.settlement === 'loan_receive') settleTag = `<span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">💰 استلمت منه</span>`;
+      else if (tx.settlement === 'manual_profit') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">📈 ربح يدوي</span>`;
 
       const paySourceTag = ((tx.type === 'out' && tx.paySource === 'drawer') || ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer'))
         ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 من الدرج</span>` : '';
@@ -5990,6 +6069,88 @@ service cloud.firestore {
       showToast(`تم تسجيل راتب ${formatMoney(amount)} ج.م`, 'success');
     }
 
+    /* ==================== إضافة ربح يدوي ==================== */
+    function buildManualProfitTargetOptions() {
+      const sel = document.getElementById('manualProfitTargetSelect');
+      sel.innerHTML = [
+        `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
+        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+      ].join('');
+    }
+
+    function openManualProfitModal() {
+      buildManualProfitTargetOptions();
+      document.getElementById('manualProfitAmountInput').value = '';
+      document.getElementById('manualProfitNoteInput').value = '';
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('manualProfitDateInput').value = now.toISOString().slice(0, 16);
+      renderManualProfitList();
+      document.getElementById('manualProfitModal').classList.remove('hidden');
+    }
+
+    function renderManualProfitList() {
+      const listEl = document.getElementById('manualProfitList');
+      const items = appData.transactions.filter(t => t.feeMode === 'manual_profit');
+      const now = new Date();
+      const monthTotal = items.filter(t => isSameMonth(new Date(t.date || t.createdAt || Date.now()), now)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      document.getElementById('manualProfitMonthTotal').textContent = `${formatMoney(monthTotal)} ج.م`;
+      if (!items.length) {
+        listEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لسه مفيش ربح يدوي متسجل.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(t => {
+        const targetName = t.channel === 'drawer' ? '💵 الدرج النقدي' : ((appData.channels.find(c => c.id === t.channel) || {}).name || 'حساب محذوف');
+        const dObj = new Date(t.date || t.createdAt || Date.now());
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm">📈 ${formatMoney(t.amount)} ج.م <span class="text-slate-400 font-bold">→</span> ${escapeHtml(targetName)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')}${t.note ? ` • ${escapeHtml(t.note)}` : ''}</div>
+            </div>
+            <button type="button" onclick="deleteTransaction('${t.id}')" title="حذف وعكس الأثر" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitManualProfit() {
+      const amount = parseFloat(document.getElementById('manualProfitAmountInput').value) || 0;
+      const targetId = document.getElementById('manualProfitTargetSelect').value;
+      const note = document.getElementById('manualProfitNoteInput').value.trim();
+      const dateRaw = document.getElementById('manualProfitDateInput').value;
+      const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
+      if (amount <= 0) { showToast('يرجى إدخال مبلغ الربح.', 'error'); return; }
+      // الربح بيتسجل في خانة fee فبيتزود لإجمالي الأرباح وربح اليوم، والفلوس بتنزل في الحساب المختار
+      if (targetId === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      } else {
+        if (!appData.channels.some(c => c.id === targetId)) { showToast('اختار الحساب الأول.', 'error'); return; }
+        addToChannelBalance(targetId, amount);
+      }
+      appData.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: targetId,
+        type: 'in',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: amount,
+        networkFee: 0,
+        feeMode: 'manual_profit',
+        settlement: 'manual_profit',
+        customerName: '📈 ربح يدوي',
+        customerPhone: '',
+        note: note || 'ربح يدوي',
+        date: isoDate,
+        createdAt: Date.now()
+      });
+      persistDataAndSync();
+      closeModal('manualProfitModal');
+      renderAll();
+      showToast(`تم تسجيل ربح يدوي ${formatMoney(amount)} ج.م`, 'success');
+    }
+
     /* ==================== الدفع بالنيابة عن صاحب قرض ==================== */
     function buildPayForLoanSources() {
       const sel = document.getElementById('loanPaySourceSelect');
@@ -6004,7 +6165,10 @@ service cloud.firestore {
       if (!loan) return;
       if (loan.currency === 'USD') { showToast('الدفع بالنيابة متاح للقروض بالجنيه بس.', 'error'); return; }
       document.getElementById('loanPayLoanId').value = loan.id;
-      document.getElementById('loanPayPersonText').textContent = `ادفع بالنيابة عن ${loan.personName} — فلوسه اللي سايبها معاك: ${formatMoney(loan.amount)} ج.م`;
+      const loanAmt = Number(loan.amount) || 0;
+      document.getElementById('loanPayPersonText').textContent = loanAmt >= 0
+        ? `ادفع بالنيابة عن ${loan.personName} — فلوسه اللي سايبها معاك: ${formatMoney(loanAmt)} ج.م`
+        : `ادفع بالنيابة عن ${loan.personName} — حسابه بالسالب: ${formatMoney(loanAmt)} ج.م (عليه لك المبلغ ده)`;
       document.getElementById('loanPayAmountInput').value = '';
       document.getElementById('loanPayNoteInput').value = '';
       buildPayForLoanSources();
@@ -6019,7 +6183,7 @@ service cloud.firestore {
       const sourceId = document.getElementById('loanPaySourceSelect').value;
       const note = document.getElementById('loanPayNoteInput').value.trim();
       if (amount <= 0) { showToast('يرجى إدخال المبلغ اللي دفعته.', 'error'); return; }
-      if (amount > (Number(loan.amount) || 0)) { showToast(`المبلغ أكبر من فلوس (${loan.personName}) اللي سايبها معاك (${formatMoney(loan.amount)} ج.م).`, 'error'); return; }
+      // لو المبلغ أكبر من فلوسه اللي معاك، الباقي بيتحط في حسابه بالسالب (عليه لك)
       if (sourceId === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
       } else {
@@ -6050,7 +6214,87 @@ service cloud.firestore {
       closeModal('payForLoanModal');
       renderExternalLoansModalList();
       renderAll();
-      showToast(`تم خصم ${formatMoney(amount)} ج.م من فلوس (${loan.personName}) — الباقي معاك: ${formatMoney(loan.amount)} ج.م`, 'success');
+      const remainingText = loan.amount >= 0
+        ? `الباقي معاك: ${formatMoney(loan.amount)} ج.م`
+        : `حسابه بقى بالسالب: ${formatMoney(loan.amount)} ج.م (عليه لك)`;
+      showToast(`تم خصم ${formatMoney(amount)} ج.م من فلوس (${loan.personName}) — ${remainingText}`, 'success');
+    }
+
+    /* ==================== استلام فلوس من صاحب قرض ==================== */
+    function buildReceiveFromLoanDestinations() {
+      const sel = document.getElementById('loanReceiveDestSelect');
+      sel.innerHTML = [
+        `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
+        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+      ].join('');
+    }
+
+    function openReceiveFromLoanModal(loanId) {
+      const loan = (appData.externalLoans || []).find(l => l.id === loanId);
+      if (!loan) return;
+      if (loan.currency === 'USD') { showToast('الاستلام من صاحب قرض متاح للقروض بالجنيه بس.', 'error'); return; }
+      buildReceiveFromLoanDestinations();
+      document.getElementById('loanReceiveLoanId').value = loan.id;
+      const loanAmt = Number(loan.amount) || 0;
+      document.getElementById('loanReceivePersonText').textContent = loanAmt >= 0
+        ? `استلمت فلوس من ${loan.personName} — فلوسه اللي سايبها معاك دلوقتي: ${formatMoney(loanAmt)} ج.م`
+        : `استلمت فلوس من ${loan.personName} — حسابه بالسالب: ${formatMoney(loanAmt)} ج.م (عليه لك المبلغ ده) — المبلغ اللي هتستلمه هيخصم اللي عليه الأول`;
+      document.getElementById('loanReceiveAmountInput').value = '';
+      document.getElementById('loanReceiveNoteInput').value = '';
+      document.getElementById('loanReceiveDestSelect').value = 'drawer';
+      document.getElementById('receiveFromLoanModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('loanReceiveAmountInput').focus(), 100);
+    }
+
+    function submitReceiveFromLoan() {
+      const loanId = document.getElementById('loanReceiveLoanId').value;
+      const loan = (appData.externalLoans || []).find(l => l.id === loanId);
+      if (!loan) { showToast('القرض مش موجود.', 'error'); return; }
+      const amount = parseFloat(document.getElementById('loanReceiveAmountInput').value) || 0;
+      const destId = document.getElementById('loanReceiveDestSelect').value;
+      const note = document.getElementById('loanReceiveNoteInput').value.trim();
+      if (amount <= 0) { showToast('يرجى إدخال المبلغ اللي استلمته.', 'error'); return; }
+      if (destId !== 'drawer' && !appData.channels.some(c => c.id === destId)) { showToast('اختار الحساب اللي نزلت فيه الفلوس.', 'error'); return; }
+      const oldBalance = Number(loan.amount) || 0;
+      // المبلغ بيتضاف لحسابه: لو كان سالب (عليه لك) بيتخصم اللي عليه الأول والباقي بيتضاف لفلوسه
+      loan.amount = Math.round((oldBalance + amount) * 100) / 100;
+      if (destId === 'drawer') {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      } else {
+        addToChannelBalance(destId, amount);
+      }
+      appData.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: destId,
+        type: 'in',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'loan_receive',
+        settlement: 'loan_receive',
+        loanId: loan.id,
+        loanPersonName: loan.personName,
+        customerName: loan.personName,
+        customerPhone: '',
+        note: note || `استلام فلوس من ${loan.personName}`,
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+      persistDataAndSync();
+      closeModal('receiveFromLoanModal');
+      renderExternalLoansModalList();
+      renderAll();
+      let msg;
+      if (oldBalance < 0 && loan.amount >= 0) {
+        msg = `تم استلام ${formatMoney(amount)} ج.م من (${loan.personName}) — اتخصم اللي عليه (${formatMoney(-oldBalance)} ج.م) والباقي ${formatMoney(loan.amount)} ج.م بقى معاك من فلوسه.`;
+      } else if (loan.amount < 0) {
+        msg = `تم استلام ${formatMoney(amount)} ج.م من (${loan.personName}) — لسه عليه لك ${formatMoney(-loan.amount)} ج.م.`;
+      } else {
+        msg = `تم استلام ${formatMoney(amount)} ج.م من (${loan.personName}) — حسابه دلوقتي: ${formatMoney(loan.amount)} ج.م.`;
+      }
+      showToast(msg, 'success');
     }
 
     function deleteTransaction(txId) {
@@ -6067,6 +6311,7 @@ service cloud.firestore {
           persistDataAndSync();
           renderAll();
           if (!document.getElementById('salaryModal').classList.contains('hidden')) renderSalaryList();
+          if (!document.getElementById('manualProfitModal').classList.contains('hidden')) renderManualProfitList();
           if (!document.getElementById('externalLoansModal').classList.contains('hidden')) renderExternalLoansModalList();
           refreshOpenSearchViews();
           showToast('تم حذف العملية وعكس أثرها على الأرصدة.', 'info');
@@ -6085,6 +6330,12 @@ service cloud.firestore {
       if (tx.feeMode === 'loan_pay' && tx.loanId) {
         const loan = (appData.externalLoans || []).find(l => l.id === tx.loanId);
         if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) + amt) * 100) / 100;
+      }
+
+      // حذف عملية استلام فلوس من صاحب قرض بيخصمها تاني من رصيده
+      if (tx.feeMode === 'loan_receive' && tx.loanId) {
+        const loan = (appData.externalLoans || []).find(l => l.id === tx.loanId);
+        if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) - amt) * 100) / 100;
       }
 
       if (tx.settlement === 'debt_settled_in') {
@@ -6137,6 +6388,12 @@ service cloud.firestore {
         if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) - amt) * 100) / 100;
       }
 
+      // تطبيق عملية استلام فلوس من صاحب قرض بيتضاف لرصيده
+      if (tx.feeMode === 'loan_receive' && tx.loanId) {
+        const loan = (appData.externalLoans || []).find(l => l.id === tx.loanId);
+        if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) + amt) * 100) / 100;
+      }
+
       if (tx.settlement === 'debt_settled_in') {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
@@ -6178,8 +6435,8 @@ service cloud.firestore {
     function openEditTransactionModal(txId) {
       const tx = appData.transactions.find(t => t.id === txId);
       if (!tx) return;
-      if (tx.feeMode === 'salary' || tx.feeMode === 'loan_pay') {
-        showToast('العملية دي (راتب / دفع بالنيابة) مش بتتعدل من هنا — احذفها من السجل لو غلط وسجلها تاني بالقيمة الصح.', 'error');
+      if (tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit') {
+        showToast('العملية دي (راتب / دفع بالنيابة / استلام من قرض / ربح يدوي) مش بتتعدل من هنا — احذفها من السجل لو غلط وسجلها تاني بالقيمة الصح.', 'error');
         return;
       }
 
