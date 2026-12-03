@@ -370,8 +370,9 @@
           <span id="kpiTodayCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 num-inline">0 عملية</span>
         </div>
         <div id="kpiTodayProfit" class="text-base sm:text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">0 <span class="text-[11px] font-medium opacity-75">ج.م</span></div>
-        <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 truncate">اليوم: <span id="kpiTodayProfitDate"></span> • ربح أمس: <strong id="kpiYesterdayProfit" class="num-inline">0</strong> ج.م</div>
-        <div class="mt-1 text-[10px] text-slate-600 dark:text-slate-400 truncate">إجمالي الأرباح: <strong id="kpiTotalProfit" class="num-inline">0</strong> ج.م</div>
+        <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">اليوم: <span id="kpiTodayProfitDate"></span></div>
+        <div class="mt-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-relaxed">ربح أمس: <strong id="kpiYesterdayProfit" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</div>
+        <div class="mt-0.5 text-[10px] text-slate-600 dark:text-slate-400 leading-relaxed">إجمالي الأرباح: <strong id="kpiTotalProfit" class="num-inline">0</strong> ج.م</div>
         <div class="mt-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">➕ اضغط لإضافة ربح يدوي</div>
       </div>
 
@@ -972,6 +973,11 @@
               <option value="fawry_feed">⚡ تغذية مكن فوري</option>
               <option value="internal_transfer">⇄ تحويل بين الحسابات</option>
             </select>
+            <select id="historySourceFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
+              <option value="all">الكل (شغلي + رزان)</option>
+              <option value="work">💼 شغلي بس (فوري)</option>
+              <option value="razan">🏬 رزان بس</option>
+            </select>
             <select id="historyPeriodFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">كل الأوقات</option>
               <option value="today">اليوم فقط</option>
@@ -1005,7 +1011,7 @@
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 class="text-lg font-black text-slate-900 dark:text-white">🏬 حسابات متجر رزان</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">دفتر أرباح المتجر: مبيعات وتكلفة وشحن ومصاريف جانبية — منفصل عن أرصدة الدفتر، والفلوس الفعلية بتتسجل في السجل الرئيسي لما توصل أو تتصرف.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">دفتر أرباح المتجر: مبيعات وتكلفة وشحن ومصاريف جانبية ورأس مال — المبلغ المستلم من كل بيع بيتزود على الحساب اللي تختاره، والشحن والمصاريف ورأس المال بتتخصم من الحساب اللي تختاره.</p>
         </div>
         <select id="razanPeriodSelect" onchange="renderRazan()" class="min-h-[42px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold">
           <option value="all">كل الفترات</option>
@@ -1014,7 +1020,7 @@
       </div>
 
       <!-- ملخص المتجر -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
           <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">🛒 قيمة المبيعات</div>
           <div id="razanSalesTotal" class="text-base sm:text-lg font-black num-inline text-slate-900 dark:text-white">0 ج.م</div>
@@ -1035,6 +1041,11 @@
           <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">📈 صافي ربح المتجر</div>
           <div id="razanNetProfit" class="text-base sm:text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">0 ج.م</div>
         </div>
+        <div class="bg-gradient-to-br from-amber-500/15 via-white to-white dark:from-amber-950/60 dark:via-[#111827] dark:to-[#111827] border border-amber-500/30 rounded-2xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-1">💰 رأس المال</div>
+          <div id="razanCapitalTotal" class="text-base sm:text-lg font-black num-inline text-amber-600 dark:text-amber-400">0 ج.م</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">المتبقي: <strong id="razanCapitalRemaining" class="num-inline">0</strong> ج.م</div>
+        </div>
       </div>
       <div class="text-[11px] text-slate-500 dark:text-slate-400">عدد الطلبات: <strong id="razanOrdersCount" class="num-inline">0</strong> • متوسط ربح الطلب: <strong id="razanAvgProfit" class="num-inline">0</strong> ج.م</div>
 
@@ -1045,6 +1056,10 @@
           <div>
             <label for="razanSaleProductSelect" class="block text-xs font-bold mb-1">المنتج</label>
             <select id="razanSaleProductSelect" onchange="onRazanSaleProductChanged()" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+          </div>
+          <div>
+            <label for="razanSaleCustomerInput" class="block text-xs font-bold mb-1">اسم العميل</label>
+            <input type="text" id="razanSaleCustomerInput" placeholder="مثال: ملك محمد (اختياري)" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold" />
           </div>
           <div>
             <label for="razanSaleQtyInput" class="block text-xs font-bold mb-1">الكمية</label>
@@ -1071,6 +1086,20 @@
             <select id="razanSaleShipSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
           </div>
           <div>
+            <label for="razanSaleReceivedInput" class="block text-xs font-bold mb-1">المبلغ المستلم (ج.م)</label>
+            <input type="number" id="razanSaleReceivedInput" inputmode="decimal" min="0" step="any" placeholder="0" oninput="updateRazanSalePreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400 disabled:opacity-50" />
+          </div>
+          <div>
+            <label for="razanSaleReceivedSourceSelect" class="block text-xs font-bold mb-1">وصل على حساب</label>
+            <select id="razanSaleReceivedSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="flex items-center gap-2 min-h-[48px] px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 cursor-pointer w-full">
+              <input type="checkbox" id="razanSalePaidFullCheck" onchange="onRazanSalePaidFullChanged()" class="w-5 h-5 accent-emerald-600 shrink-0" />
+              <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">✅ خالص — دفع المبلغ كامل</span>
+            </label>
+          </div>
+          <div>
             <label for="razanSaleDateInput" class="block text-xs font-bold mb-1">تاريخ البيع</label>
             <input type="datetime-local" id="razanSaleDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
@@ -1079,9 +1108,12 @@
             <input type="text" id="razanSaleNoteInput" placeholder="مثال: طلب واتساب / شحن للشرقية" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
           </div>
         </div>
-        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
-          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">ربح العملية دي:</span>
-          <strong id="razanSaleProfitPreview" class="text-base font-black num-inline text-emerald-600 dark:text-emerald-400">0.00 ج.م</strong>
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">ربح العملية دي:</span>
+            <strong id="razanSaleProfitPreview" class="text-base font-black num-inline text-emerald-600 dark:text-emerald-400">0.00 ج.م</strong>
+          </div>
+          <div id="razanSaleTotalsPreview" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الإجمالي: 0.00 ج.م • المستلم: 0.00 ج.م • المتبقي: 0.00 ج.م</div>
         </div>
         <button type="button" onclick="addRazanSale()" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">🛒 تسجيل البيع</button>
         <div id="razanSalesList" class="space-y-2"></div>
@@ -1147,6 +1179,32 @@
         </div>
         <button type="button" onclick="addRazanExpense()" class="w-full min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">💸 تسجيل المصروف</button>
         <div id="razanExpensesList" class="space-y-2"></div>
+      </div>
+
+      <!-- رأس المال -->
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <h3 class="text-base font-black">💰 رأس المال</h3>
+        <p class="text-[11px] text-slate-400">فلوس حطيتها من حساباتك في المتجر عشان تشتري بضاعة — بتتخصم من الحساب اللي تختاره، ومش بتتحسب مصروف في صافي الربح.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div>
+            <label for="razanCapAmountInput" class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
+            <input type="number" id="razanCapAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-amber-600 dark:text-amber-400" />
+          </div>
+          <div>
+            <label for="razanCapSourceSelect" class="block text-xs font-bold mb-1">من حساب</label>
+            <select id="razanCapSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+          </div>
+          <div>
+            <label for="razanCapDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
+            <input type="datetime-local" id="razanCapDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="razanCapNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
+            <input type="text" id="razanCapNoteInput" placeholder="مثال: رأس مال أولي للشتوي" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+        <button type="button" onclick="addRazanCapital()" class="w-full min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-extrabold">💰 إضافة رأس مال</button>
+        <div id="razanCapitalList" class="space-y-2"></div>
       </div>
     </section>
   </main>
@@ -1981,6 +2039,37 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- ==================== نافذة دفعة من عميل على بيع رزان (#razanSalePaymentModal) ==================== -->
+  <div id="razanSalePaymentModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">💰 دفعة من عميل</h3>
+        <button type="button" onclick="closeModal('razanSalePaymentModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="razanSalePaySaleId" />
+      <p id="razanSalePayInfoText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div class="space-y-3">
+        <div>
+          <label for="razanSalePayAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي وصلك (ج.م)</label>
+          <input type="number" id="razanSalePayAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
+          <p class="text-[11px] text-slate-400 mt-1">سيب المبلغ زي ما هو لو العميل دفع كل اللي عليه، أو نزّله لو دفع جزء بس — والباقي هيفضل عليه.</p>
+        </div>
+        <div>
+          <label for="razanSalePaySourceSelect" class="block text-xs font-bold mb-1">وصل على حساب</label>
+          <select id="razanSalePaySourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+        </div>
+        <div>
+          <label for="razanSalePayNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
+          <input type="text" id="razanSalePayNoteInput" placeholder="مثال: باقي الحساب عند التسليم..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('razanSalePaymentModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="submitRazanSalePayment()" class="flex-1 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ تأكيد الدفعة</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== نافذة سداد (كلي أو جزئي) آجل لعميل من أي حساب (#partialRepayModal) ==================== -->
   <div id="partialRepayModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
@@ -2365,7 +2454,7 @@ service cloud.firestore {
         monthCarryover: null,
         externalLoans: [],
         homeExpenses: [],
-        razan: { products: [], sales: [], expenses: [] },
+        razan: { products: [], sales: [], expenses: [], capital: [] },
         channels: [
           { id: 'vodafone',   brand: 'vodafone',  name: 'فودافون كاش',   category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
           { id: 'instapay',   brand: 'instapay',  name: 'انستاباي',      category: 'bank',   phone: '', balance: 0, dailyLimit: 120000, monthlyLimit: 400000, customLogo: '' },
@@ -2688,6 +2777,18 @@ service cloud.firestore {
           shipTxId: s.shipTxId || '',
           shipSourceId: s.shipSourceId || '',
           shipSourceName: s.shipSourceName || '',
+          received: Number(s.received) || 0,
+          receivedTxId: s.receivedTxId || '',
+          receivedSourceId: s.receivedSourceId || '',
+          receivedSourceName: s.receivedSourceName || '',
+          paidInFull: s.paidInFull === true,
+          customerName: s.customerName || '',
+          payments: Array.isArray(s.payments) ? s.payments.map(p => ({
+            txId: p.txId || '',
+            amount: Number(p.amount) || 0,
+            sourceId: p.sourceId || 'drawer',
+            sourceName: p.sourceName || ''
+          })) : [],
           note: s.note || '',
           date: s.date || new Date(s.createdAt || Date.now()).toISOString(),
           createdAt: s.createdAt || Date.now()
@@ -2702,6 +2803,16 @@ service cloud.firestore {
           note: e.note || '',
           date: e.date || new Date(e.createdAt || Date.now()).toISOString(),
           createdAt: e.createdAt || Date.now()
+        })) : [],
+        capital: Array.isArray(razanRaw.capital) ? razanRaw.capital.map(c => ({
+          id: c.id || ('rzc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          amount: Number(c.amount) || 0,
+          sourceId: c.sourceId || 'drawer',
+          sourceName: c.sourceName || '',
+          txId: c.txId || '',
+          note: c.note || '',
+          date: c.date || new Date(c.createdAt || Date.now()).toISOString(),
+          createdAt: c.createdAt || Date.now()
         })) : []
       };
 
@@ -3575,7 +3686,7 @@ service cloud.firestore {
       const map = new Map();
       for (const tx of appData.transactions) {
         if (tx.type === 'internal_transfer' || tx.type === 'fawry_feed') continue;
-        if (tx.feeMode === 'external_loan' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping') continue;
+        if (tx.feeMode === 'external_loan' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') continue;
         const name = (tx.customerName || 'عميل نقدي').trim();
         const key = name.toLowerCase();
         if (!map.has(key)) {
@@ -6093,6 +6204,7 @@ service cloud.firestore {
       const chFilter = document.getElementById('historyChannelFilter')?.value || 'all';
       const typeFilter = document.getElementById('historyTypeFilter')?.value || 'all';
       const periodFilter = document.getElementById('historyPeriodFilter')?.value || 'all';
+      const sourceFilter = document.getElementById('historySourceFilter')?.value || 'all';
       const now = new Date();
 
       const filtered = appData.transactions.filter(tx => {
@@ -6104,6 +6216,9 @@ service cloud.firestore {
           }
         }
         if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+        const isRazanTx = ['razan_expense', 'razan_shipping', 'razan_sale', 'razan_capital'].includes(tx.feeMode);
+        if (sourceFilter === 'razan' && !isRazanTx) return false;
+        if (sourceFilter === 'work' && isRazanTx) return false;
         const dt = tx.date || tx.createdAt;
         if (periodFilter === 'today' && !isSameDay(dt, now)) return false;
         if (periodFilter === 'month' && !isSameMonth(dt, now)) return false;
@@ -6214,6 +6329,8 @@ service cloud.firestore {
       else if (tx.settlement === 'manual_profit') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">📈 ربح يدوي</span>`;
       else if (tx.settlement === 'razan_expense') settleTag = `<span class="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-700 dark:text-pink-300 text-[10px] font-extrabold">🏬 مصروف رزان</span>`;
       else if (tx.settlement === 'razan_shipping') settleTag = `<span class="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-700 dark:text-pink-300 text-[10px] font-extrabold">🏬 شحن رزان</span>`;
+      else if (tx.settlement === 'razan_sale') settleTag = `<span class="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-700 dark:text-pink-300 text-[10px] font-extrabold">🏬 بيع رزان</span>`;
+      else if (tx.settlement === 'razan_capital') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">🏬 رأس مال رزان</span>`;
 
       const paySourceTag = ((tx.type === 'out' && tx.paySource === 'drawer') || ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer'))
         ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 من الدرج</span>` : '';
@@ -6430,6 +6547,7 @@ service cloud.firestore {
       if (!Array.isArray(appData.razan.products)) appData.razan.products = [];
       if (!Array.isArray(appData.razan.sales)) appData.razan.sales = [];
       if (!Array.isArray(appData.razan.expenses)) appData.razan.expenses = [];
+      if (!Array.isArray(appData.razan.capital)) appData.razan.capital = [];
       return appData.razan;
     }
 
@@ -6456,6 +6574,8 @@ service cloud.firestore {
       if (saleDateEl && !saleDateEl.value) saleDateEl.value = nowLocal;
       const expDateEl = document.getElementById('razanExpDateInput');
       if (expDateEl && !expDateEl.value) expDateEl.value = nowLocal;
+      const capDateEl = document.getElementById('razanCapDateInput');
+      if (capDateEl && !capDateEl.value) capDateEl.value = nowLocal;
 
       buildRazanSaleProductOptions();
       buildRazanSourceOptions();
@@ -6475,6 +6595,17 @@ service cloud.firestore {
       netEl.textContent = `${formatMoney(net)} ج.م`;
       netEl.className = `text-base sm:text-lg font-black num-inline ${net < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
       document.getElementById('razanOrdersCount').textContent = sales.length;
+
+      // رأس المال: إجمالي كل الفترات (مش خاضع لفلتر الفترة) — والمتبقي منه بعد التكاليف والشحن والمصاريف
+      const capitalTotal = rz.capital.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const allProdCost = rz.sales.reduce((s, x) => s + (Number(x.cost) || 0) * (Number(x.qty) || 0), 0);
+      const allShipCost = rz.sales.reduce((s, x) => s + (Number(x.shipPaid) || 0), 0);
+      const allExpTotal = rz.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const capitalRemaining = Math.round((capitalTotal - allProdCost - allShipCost - allExpTotal) * 100) / 100;
+      document.getElementById('razanCapitalTotal').textContent = `${formatMoney(capitalTotal)} ج.م`;
+      const capRemEl = document.getElementById('razanCapitalRemaining');
+      capRemEl.textContent = formatMoney(capitalRemaining);
+      capRemEl.className = `num-inline ${capitalRemaining < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
       document.getElementById('razanAvgProfit').textContent = formatMoney(sales.length ? net / sales.length : 0);
 
       const allRevenue = rz.sales.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0) + (Number(x.shipCharged) || 0), 0);
@@ -6512,14 +6643,25 @@ service cloud.firestore {
         salesListEl.innerHTML = sales.map(s => {
           const profit = razanSaleProfit(s);
           const saleTotal = Math.round(((Number(s.price) || 0) * (Number(s.qty) || 0) + (Number(s.shipCharged) || 0)) * 100) / 100;
+          const received = Math.round((Number(s.received) || 0) * 100) / 100;
+          const remaining = Math.round((saleTotal - received) * 100) / 100;
+          const paidFull = s.paidInFull === true || remaining <= 0;
+          let recvText = '';
+          if (paidFull) recvText = ` • <span class="num-inline font-black text-emerald-600">✅ خالص</span>`;
+          else if (received > 0) recvText = ` • مستلم ${formatMoney(received)} ج.م • متبقي <span class="num-inline font-black text-amber-600">${formatMoney(remaining)} ج.م</span>`;
+          else recvText = ` • <span class="text-amber-600">لم يُستلم شيء</span>`;
+          if (received > 0 && s.receivedSourceName) recvText += ` (على ${escapeHtml(s.receivedSourceName)})`;
           const dObj = new Date(s.date || s.createdAt || Date.now());
           return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(s.productName)} × <span class="num-inline">${s.qty}</span> — <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(saleTotal)} ج.م</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
+              <div class="font-extrabold text-xs sm:text-sm truncate">${s.customerName ? escapeHtml(s.customerName) + ' — ' : ''}${escapeHtml(s.productName)} × <span class="num-inline">${s.qty}</span> — <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(saleTotal)} ج.م</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
             </div>
-            <button type="button" onclick="deleteRazanSale('${s.id}')" title="حذف البيع" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${paidFull ? '' : `<button type="button" onclick="openRazanSalePayment('${s.id}')" title="تسجيل دفعة" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center">💰</button>`}
+              <button type="button" onclick="deleteRazanSale('${s.id}')" title="حذف البيع" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">🗑️</button>
+            </div>
           </div>`;
         }).join('');
       }
@@ -6540,16 +6682,32 @@ service cloud.firestore {
           </div>`;
         }).join('');
       }
+      const capListEl = document.getElementById('razanCapitalList');
+      if (!rz.capital.length) {
+        capListEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لسه مفيش رأس مال مضاف — ضيف أول مبلغ من حساباتك.</div>';
+      } else {
+        capListEl.innerHTML = rz.capital.map(c => {
+          const dObj = new Date(c.date || c.createdAt || Date.now());
+          return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm">💰 رأس مال — <span class="num-inline text-amber-600 dark:text-amber-400">${formatMoney(c.amount)} ج.م</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')}${c.sourceName ? ` • من ${escapeHtml(c.sourceName)}` : ''}${c.note ? ` • ${escapeHtml(c.note)}` : ''}</div>
+            </div>
+            <button type="button" onclick="deleteRazanCapital('${c.id}')" title="حذف رأس المال" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+          </div>`;
+        }).join('');
+      }
       updateRazanSalePreview();
     }
 
     function buildRazanSourceOptions() {
-      // اختيار الحساب المخصوم منه (الدرج + كل الحسابات) — نفس نمط مصادر الدفع في القروض ومصاريف البيت
+      // اختيار الحساب (المخصوم منه أو الواصل عليه — الدرج + كل الحسابات) — نفس نمط مصادر الدفع في القروض ومصاريف البيت
       const options = [
         `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
         ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
-      for (const selId of ['razanExpSourceSelect', 'razanSaleShipSourceSelect']) {
+      for (const selId of ['razanExpSourceSelect', 'razanSaleShipSourceSelect', 'razanSaleReceivedSourceSelect', 'razanCapSourceSelect', 'razanSalePaySourceSelect']) {
         const sel = document.getElementById(selId);
         const current = sel.value;
         sel.innerHTML = options;
@@ -6585,10 +6743,25 @@ service cloud.firestore {
       const qty = parseFloat(document.getElementById('razanSaleQtyInput').value) || 0;
       const shipCharged = parseFloat(document.getElementById('razanSaleShipChargedInput').value) || 0;
       const shipPaid = parseFloat(document.getElementById('razanSaleShipPaidInput').value) || 0;
+      const total = Math.round((price * qty + shipCharged) * 100) / 100;
       const profit = Math.round(((price - cost) * qty + shipCharged - shipPaid) * 100) / 100;
+      const paidFullEl = document.getElementById('razanSalePaidFullCheck');
+      const receivedEl = document.getElementById('razanSaleReceivedInput');
+      if (paidFullEl && paidFullEl.checked && receivedEl) receivedEl.value = total;
+      const received = parseFloat(receivedEl ? receivedEl.value : 0) || 0;
+      const remaining = Math.round((total - received) * 100) / 100;
       const el = document.getElementById('razanSaleProfitPreview');
       el.textContent = `${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`;
       el.className = `text-base font-black num-inline ${profit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+      const totalsEl = document.getElementById('razanSaleTotalsPreview');
+      if (totalsEl) totalsEl.textContent = `الإجمالي: ${formatMoney(total)} ج.م • المستلم: ${formatMoney(received)} ج.م • المتبقي: ${formatMoney(Math.max(0, remaining))} ج.م${remaining < 0 ? ' ⚠️ المستلم أكبر من الإجمالي' : ''}`;
+    }
+
+    function onRazanSalePaidFullChanged() {
+      const checked = document.getElementById('razanSalePaidFullCheck').checked;
+      const receivedEl = document.getElementById('razanSaleReceivedInput');
+      if (receivedEl) receivedEl.disabled = checked;
+      updateRazanSalePreview();
     }
 
     function addRazanSale() {
@@ -6601,16 +6774,27 @@ service cloud.firestore {
       const cost = parseFloat(document.getElementById('razanSaleCostInput').value) || 0;
       const shipCharged = parseFloat(document.getElementById('razanSaleShipChargedInput').value) || 0;
       const shipPaid = parseFloat(document.getElementById('razanSaleShipPaidInput').value) || 0;
+      const paidInFull = document.getElementById('razanSalePaidFullCheck').checked;
+      let received = parseFloat(document.getElementById('razanSaleReceivedInput').value) || 0;
+      const customerName = document.getElementById('razanSaleCustomerInput').value.trim();
       const note = document.getElementById('razanSaleNoteInput').value.trim();
       const dateRaw = document.getElementById('razanSaleDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       if (qty <= 0) { showToast('أدخل الكمية.', 'error'); return; }
       if (price <= 0) { showToast('أدخل سعر البيع.', 'error'); return; }
+      const saleTotal = Math.round((price * qty + shipCharged) * 100) / 100;
+      if (paidInFull) received = saleTotal;
+      if (received < 0) { showToast('المبلغ المستلم مينفعش يكون سالب.', 'error'); return; }
+      if (received > saleTotal) { showToast(`المبلغ المستلم (${formatMoney(received)} ج.م) أكبر من إجمالي البيع (${formatMoney(saleTotal)} ج.م).`, 'error'); return; }
+      received = Math.round(received * 100) / 100;
       const saleId = 'rzs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const sale = {
         id: saleId,
-        productId, productName, qty, price, cost, shipCharged, shipPaid,
+        productId, productName, customerName, qty, price, cost, shipCharged, shipPaid,
         shipTxId: '', shipSourceId: '', shipSourceName: '',
+        received, receivedTxId: '', receivedSourceId: '', receivedSourceName: '',
+        paidInFull: paidInFull || received >= saleTotal,
+        payments: [],
         note, date: isoDate, createdAt: Date.now()
       };
       // الشحن اللي اتدفع للشركة بيتخصم فوراً من الحساب اللي اخترته وبيتسجل عملية صرف في السجل
@@ -6643,31 +6827,98 @@ service cloud.firestore {
           createdAt: Date.now()
         });
       }
+      // المبلغ المستلم من العميل بيتزود فوراً على الحساب اللي اخترته وبيتسجل عملية دخل في السجل
+      if (received > 0) {
+        const recvSrcInfo = getHomeExpenseSourceInfo(document.getElementById('razanSaleReceivedSourceSelect').value || 'drawer');
+        const recvTxId = 'txr_' + saleId;
+        sale.receivedTxId = recvTxId;
+        sale.receivedSourceId = recvSrcInfo.id;
+        sale.receivedSourceName = recvSrcInfo.name;
+        if (recvSrcInfo.isDrawer) {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + received) * 100) / 100;
+        } else if (recvSrcInfo.channelObj) {
+          recvSrcInfo.channelObj.balance = Math.round(((Number(recvSrcInfo.channelObj.balance) || 0) + received) * 100) / 100;
+        }
+        appData.transactions.unshift({
+          id: recvTxId,
+          channel: recvSrcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : recvSrcInfo.id,
+          type: 'in',
+          amount: received,
+          customerPaid: received,
+          myPaid: received,
+          fee: 0,
+          networkFee: 0,
+          feeMode: 'razan_sale',
+          settlement: 'razan_sale',
+          customerName: '🏬 رزان',
+          customerPhone: '',
+          note: `🏬 رزان — بيع (${productName} × ${qty})${customerName ? ` — عميل: ${customerName}` : ''} — وصل على (${recvSrcInfo.name})${sale.paidInFull ? ' — ✅ خالص' : ''}`,
+          date: isoDate,
+          createdAt: Date.now()
+        });
+      }
       rz.sales.unshift(sale);
       persistDataAndSync();
       document.getElementById('razanSaleQtyInput').value = '1';
       document.getElementById('razanSaleShipChargedInput').value = '';
       document.getElementById('razanSaleShipPaidInput').value = '';
+      document.getElementById('razanSaleReceivedInput').value = '';
+      const paidFullEl = document.getElementById('razanSalePaidFullCheck');
+      if (paidFullEl) paidFullEl.checked = false;
+      const receivedEl = document.getElementById('razanSaleReceivedInput');
+      if (receivedEl) receivedEl.disabled = false;
+      document.getElementById('razanSaleCustomerInput').value = '';
       document.getElementById('razanSaleNoteInput').value = '';
       document.getElementById('razanSaleDateInput').value = '';
       renderAll();
-      if (shipPaid > 0) {
-        showToast(`تم تسجيل البيع — وشحن ${formatMoney(shipPaid)} ج.م اتخصم من (${sale.shipSourceName}).`, 'success');
-      } else {
-        showToast('تم تسجيل البيع في حسابات رزان.', 'success');
-      }
+      const parts = [];
+      if (received > 0) parts.push(`وصل ${formatMoney(received)} ج.م على (${sale.receivedSourceName})${sale.paidInFull ? ' — ✅ خالص' : ''}`);
+      if (shipPaid > 0) parts.push(`وشحن ${formatMoney(shipPaid)} ج.م اتخصم من (${sale.shipSourceName})`);
+      showToast(parts.length ? `تم تسجيل البيع — ${parts.join('، ')}.` : 'تم تسجيل البيع في حسابات رزان.', 'success');
     }
 
     function deleteRazanSale(saleId) {
       const rz = getRazanData();
       const s = rz.sales.find(x => x.id === saleId);
       if (!s) return;
+      const recv = Math.round((Number(s.received) || 0) * 100) / 100;
+      const payments = Array.isArray(s.payments) ? s.payments : [];
+      const payTotal = Math.round(payments.reduce((a, p) => a + (Number(p.amount) || 0), 0) * 100) / 100;
+      const initialRecv = Math.round((recv - payTotal) * 100) / 100;
+      const msgParts = [];
+      if (initialRecv > 0 && s.receivedTxId) msgParts.push(`والمبلغ المستلم ${formatMoney(initialRecv)} ج.م هيتخصم من (${s.receivedSourceName || 'الدرج النقدي'})`);
+      if (payTotal > 0) msgParts.push(`ودفعات ${formatMoney(payTotal)} ج.م هتتخصم من حساباتها`);
+      if ((Number(s.shipPaid) || 0) > 0 && s.shipTxId) msgParts.push(`وشحن ${formatMoney(s.shipPaid)} ج.م هيرجع إلى (${s.shipSourceName || 'الدرج النقدي'})`);
       showConfirmModal({
         title: 'حذف عملية البيع',
-        message: `هيتم حذف بيع (${s.productName} × ${s.qty}) من حسابات رزان${(Number(s.shipPaid) || 0) > 0 && s.shipTxId ? ` — وشحن ${formatMoney(s.shipPaid)} ج.م هيرجع إلى (${s.shipSourceName || 'الدرج النقدي'})` : ''}. متأكد؟`,
+        message: `هيتم حذف بيع (${s.productName} × ${s.qty}) من حسابات رزان${msgParts.length ? ' — ' + msgParts.join(' ') : ''}. متأكد؟`,
         confirmText: 'نعم، احذفه',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
+          if (initialRecv > 0 && s.receivedTxId) {
+            const srcInfo = getHomeExpenseSourceInfo(s.receivedSourceId || 'drawer');
+            if (srcInfo.isDrawer) {
+              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - initialRecv) * 100) / 100;
+            } else if (srcInfo.channelObj) {
+              srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) - initialRecv) * 100) / 100;
+            } else {
+              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - initialRecv) * 100) / 100;
+            }
+            appData.transactions = appData.transactions.filter(t => t.id !== s.receivedTxId);
+          }
+          for (const p of payments) {
+            const amt = Number(p.amount) || 0;
+            if (amt <= 0 || !p.txId) continue;
+            const srcInfo = getHomeExpenseSourceInfo(p.sourceId || 'drawer');
+            if (srcInfo.isDrawer) {
+              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+            } else if (srcInfo.channelObj) {
+              srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) - amt) * 100) / 100;
+            } else {
+              appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+            }
+            appData.transactions = appData.transactions.filter(t => t.id !== p.txId);
+          }
           if ((Number(s.shipPaid) || 0) > 0 && s.shipTxId) {
             const srcInfo = getHomeExpenseSourceInfo(s.shipSourceId || 'drawer');
             if (srcInfo.isDrawer) {
@@ -6836,6 +7087,142 @@ service cloud.firestore {
       });
     }
 
+
+    function addRazanCapital() {
+      const rz = getRazanData();
+      const amount = parseFloat(document.getElementById('razanCapAmountInput').value) || 0;
+      const note = document.getElementById('razanCapNoteInput').value.trim();
+      const dateRaw = document.getElementById('razanCapDateInput').value;
+      const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
+      if (amount <= 0) { showToast('أدخل مبلغ رأس المال.', 'error'); return; }
+      const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanCapSourceSelect').value || 'drawer');
+      const capId = 'rzc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const txId = 'tx_' + capId;
+      rz.capital.unshift({
+        id: capId, amount, note, date: isoDate, createdAt: Date.now(),
+        sourceId: srcInfo.id, sourceName: srcInfo.name, txId
+      });
+      // رأس المال بيتخصم من الحساب اللي اخترته (فلوس خرجت من حسابك للمتجر) — ومش مصروف في الربح
+      if (srcInfo.isDrawer) {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      } else if (srcInfo.channelObj) {
+        srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) - amount) * 100) / 100;
+      }
+      appData.transactions.unshift({
+        id: txId,
+        channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
+        type: 'out',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'razan_capital',
+        settlement: 'razan_capital',
+        customerName: '🏬 رزان',
+        customerPhone: '',
+        note: `🏬 رزان — رأس مال${note ? `: ${note}` : ''} — من (${srcInfo.name})`,
+        date: isoDate,
+        createdAt: Date.now()
+      });
+      persistDataAndSync();
+      document.getElementById('razanCapAmountInput').value = '';
+      document.getElementById('razanCapNoteInput').value = '';
+      document.getElementById('razanCapDateInput').value = '';
+      renderAll();
+      showToast(`تم إضافة ${formatMoney(amount)} ج.م رأس مال من (${srcInfo.name}).`, 'success');
+    }
+
+    function deleteRazanCapital(capId) {
+      const rz = getRazanData();
+      const c = rz.capital.find(x => x.id === capId);
+      if (!c) return;
+      showConfirmModal({
+        title: 'حذف رأس المال وإرجاع المبلغ',
+        message: `هيتم حذف رأس مال (${formatMoney(c.amount)} ج.م) من حسابات رزان وإرجاع المبلغ إلى (${c.sourceName || 'الدرج النقدي'}). متأكد؟`,
+        confirmText: 'نعم، احذفه',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => {
+          const srcInfo = getHomeExpenseSourceInfo(c.sourceId || 'drawer');
+          if (srcInfo.isDrawer) {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(c.amount) || 0)) * 100) / 100;
+          } else if (srcInfo.channelObj) {
+            srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) + (Number(c.amount) || 0)) * 100) / 100;
+          } else {
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(c.amount) || 0)) * 100) / 100;
+          }
+          rz.capital = rz.capital.filter(x => x.id !== capId);
+          if (c.txId) appData.transactions = appData.transactions.filter(t => t.id !== c.txId);
+          persistDataAndSync();
+          renderAll();
+          showToast(`تم حذف رأس المال وإرجاع المبلغ إلى (${c.sourceName || srcInfo.name}).`, 'info');
+        }
+      });
+    }
+
+    function openRazanSalePayment(saleId) {
+      const rz = getRazanData();
+      const s = rz.sales.find(x => x.id === saleId);
+      if (!s) return;
+      const saleTotal = Math.round(((Number(s.price) || 0) * (Number(s.qty) || 0) + (Number(s.shipCharged) || 0)) * 100) / 100;
+      const received = Math.round((Number(s.received) || 0) * 100) / 100;
+      const remaining = Math.round((saleTotal - received) * 100) / 100;
+      if (remaining <= 0) { showToast('البيع ده خالص أصلاً — مفيش متبقي عليه.', 'info'); return; }
+      document.getElementById('razanSalePaySaleId').value = s.id;
+      document.getElementById('razanSalePayInfoText').textContent = `دفعة من ${s.customerName || 'عميل'} — ${s.productName} × ${s.qty} — المتبقي عليه: ${formatMoney(remaining)} ج.م (من إجمالي ${formatMoney(saleTotal)} ج.م).`;
+      document.getElementById('razanSalePayAmountInput').value = remaining;
+      document.getElementById('razanSalePayNoteInput').value = '';
+      const srcSel = document.getElementById('razanSalePaySourceSelect');
+      if (srcSel) srcSel.value = 'drawer';
+      document.getElementById('razanSalePaymentModal').classList.remove('hidden');
+    }
+
+    function submitRazanSalePayment() {
+      const rz = getRazanData();
+      const saleId = document.getElementById('razanSalePaySaleId').value;
+      const s = rz.sales.find(x => x.id === saleId);
+      if (!s) { closeModal('razanSalePaymentModal'); return; }
+      const saleTotal = Math.round(((Number(s.price) || 0) * (Number(s.qty) || 0) + (Number(s.shipCharged) || 0)) * 100) / 100;
+      const received = Math.round((Number(s.received) || 0) * 100) / 100;
+      const remaining = Math.round((saleTotal - received) * 100) / 100;
+      const amount = Math.round((parseFloat(document.getElementById('razanSalePayAmountInput').value) || 0) * 100) / 100;
+      const note = document.getElementById('razanSalePayNoteInput').value.trim();
+      if (amount <= 0) { showToast('أدخل مبلغ الدفعة.', 'error'); return; }
+      if (amount > remaining) { showToast(`الدفعة (${formatMoney(amount)} ج.م) أكبر من المتبقي على العميل (${formatMoney(remaining)} ج.م).`, 'error'); return; }
+      const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanSalePaySourceSelect').value || 'drawer');
+      const txId = 'txp_' + saleId + '_' + Date.now();
+      if (srcInfo.isDrawer) {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      } else if (srcInfo.channelObj) {
+        srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) + amount) * 100) / 100;
+      }
+      if (!Array.isArray(s.payments)) s.payments = [];
+      s.payments.unshift({ txId, amount, sourceId: srcInfo.id, sourceName: srcInfo.name });
+      s.received = Math.round((received + amount) * 100) / 100;
+      s.paidInFull = s.received >= saleTotal;
+      appData.transactions.unshift({
+        id: txId,
+        channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
+        type: 'in',
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'razan_sale',
+        settlement: 'razan_sale',
+        customerName: '🏬 رزان',
+        customerPhone: '',
+        note: `🏬 رزان — دفعة من ${s.customerName || 'عميل'} لبيع (${s.productName} × ${s.qty})${note ? `: ${note}` : ''} — وصل على (${srcInfo.name})${s.paidInFull ? ' — ✅ خالص' : ''}`,
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+      persistDataAndSync();
+      closeModal('razanSalePaymentModal');
+      renderAll();
+      showToast(`تم تسجيل دفعة ${formatMoney(amount)} ج.م على (${srcInfo.name})${s.paidInFull ? ' — البيع بقى ✅ خالص.' : ` — المتبقي ${formatMoney(Math.round((saleTotal - s.received) * 100) / 100)} ج.م.`}`, 'success');
+    }
+
     /* ==================== الدفع بالنيابة عن صاحب قرض ==================== */
     function buildPayForLoanSources() {
       const sel = document.getElementById('loanPaySourceSelect');
@@ -6985,7 +7372,7 @@ service cloud.firestore {
     function deleteTransaction(txId) {
       const tx = appData.transactions.find(t => t.id === txId);
       if (!tx) return;
-      if (tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping') {
+      if (tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') {
         showToast('العملية دي مربوطة بحسابات رزان — احذفها من تبويب رزان نفسه عشان المبلغ يرجع للحساب الصح.', 'error');
         return;
       }
@@ -7124,8 +7511,8 @@ service cloud.firestore {
     function openEditTransactionModal(txId) {
       const tx = appData.transactions.find(t => t.id === txId);
       if (!tx) return;
-      if (tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping') {
-        showToast('العملية دي (راتب / دفع بالنيابة / استلام من قرض / ربح يدوي / مصروف أو شحن رزان) مش بتتعدل من هنا — احذفها من مكانها (تبويب رزان للمصاريف والشحن) لو غلط وسجلها تاني بالقيمة الصح.', 'error');
+      if (tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') {
+        showToast('العملية دي (راتب / دفع بالنيابة / استلام من قرض / ربح يدوي / مصروف أو شحن أو بيع أو رأس مال رزان) مش بتتعدل من هنا — احذفها من مكانها (تبويب رزان للمصاريف والشحن والمبيعات ورأس المال) لو غلط وسجلها تاني بالقيمة الصح.', 'error');
         return;
       }
 
