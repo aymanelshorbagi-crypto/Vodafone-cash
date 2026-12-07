@@ -1530,6 +1530,7 @@
           </div>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">في قالب الإيميل على emailjs.com: حط في خانة To Email المتغير <span dir="ltr" class="font-mono font-bold">{{to_email}}</span>، وفي الموضوع <span dir="ltr" class="font-mono font-bold">نسخة دفتر الكاش — {{backup_date}}</span>، وفي نص الرسالة المتغيرات <span dir="ltr" class="font-mono font-bold">{{backup_date}} {{tx_count}} {{backup_blob}}</span> — ولازم <span dir="ltr" class="font-mono font-bold">{{backup_blob}}</span> يكون في نص الرسالة، ده كود النسخة المشفرة اللي بترجع بيه البيانات.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">لو النسخة كبيرة الدفتر بيضغطها قبل الإرسال، ولو لسه أكبر من 50KB هتتبعت على أجزاء — كل جزء إيميل لوحده بنفس الموضوع. عند الاستيراد الصق كل الأجزاء ورا بعض بالترتيب في نفس الخانة.</p>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="saveEmailBackupSettings()" class="min-h-[40px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">حفظ إعدادات الإيميل</button>
           <button type="button" onclick="sendEmailBackupNow(true)" class="min-h-[40px] py-2 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">إرسال نسخة الآن</button>
@@ -3592,6 +3593,100 @@ service cloud.firestore {
       } catch (e) {}
     }
 
+    /* ==================== ضغط النسخة (gzip) قبل التشفير ==================== */
+    // EmailJS يرفض المتغيرات لو مجموعها أكبر من 50KB، والنسخة غير المضغوطة
+    // بتعدي الحد ده بكتير. الضغط بيصغّرها ~10 مرات، والتقسيم احتياطي للحالات القصوى.
+    const EMAIL_BACKUP_CHUNK = 44000;
+
+    function gzipSupported() {
+      return typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+    }
+
+    async function gzipCompressToBase64(str) {
+      if (!gzipSupported()) return null;
+      try {
+        const cs = new CompressionStream('gzip');
+        // ابدأ قراءة الخرج قبل الكتابة: لو استنينا لحد ما نقفل الكاتب،
+        // الضغط/فك الضغط ممكن يعلق (backpressure) وما يكمّلش.
+        const bufPromise = new Response(cs.readable).arrayBuffer();
+        const writer = cs.writable.getWriter();
+        await writer.write(new TextEncoder().encode(str));
+        await writer.close();
+        const buf = await bufPromise;
+        return bufToBase64(buf);
+      } catch (e) { return null; }
+    }
+
+    async function gzipDecompressFromBase64(b64) {
+      if (!gzipSupported()) return null;
+      try {
+        const ds = new DecompressionStream('gzip');
+        const bufPromise = new Response(ds.readable).arrayBuffer();
+        const writer = ds.writable.getWriter();
+        await writer.write(base64ToBuf(b64));
+        await writer.close();
+        const buf = await bufPromise;
+        return new TextDecoder().decode(buf);
+      } catch (e) { return null; }
+    }
+
+    // يحوّل بيانات الدفتر إلى الكائن اللي هيتشفّر: مضغوط لو أمكن، وإلا خام كما هو.
+    async function prepareBackupPayloadObject() {
+      const json = JSON.stringify(appData);
+      const gz = await gzipCompressToBase64(json);
+      if (gz) return { gz: 1, data: gz };
+      return appData;
+    }
+
+    // بعد فك التشفير: يرجّع كائن بيانات الدفتر سواء كان مضغوطاً أو خاماً (توافق مع v27).
+    async function unpackBackupPayloadObject(obj) {
+      if (obj && obj.gz === 1 && typeof obj.data === 'string') {
+        const json = await gzipDecompressFromBase64(obj.data);
+        if (json === null) throw new Error('gzip-unavailable');
+        return JSON.parse(json);
+      }
+      return obj;
+    }
+
+    // يقرأ النص الملصوق (سطر واحد أو عدة أسطر) ويرجّع { payload } أو { error }.
+    function parseBackupTextToPayload(text) {
+      const raw = String(text || '').trim();
+      if (!raw) return { error: 'empty' };
+      // 1) النص كله JSON واحد (ملف تصدير عادي أو نسخة سطر واحد)
+      try {
+        const one = JSON.parse(raw);
+        if (one && one.encrypted) return { payload: one.encrypted };
+        if (one && one.salt && one.iv && one.ciphertext) return { payload: one };
+        if (one && typeof one.chunk === 'string' && one.bid && one.part && one.total) {
+          if (one.total === 1) {
+            try { return { payload: JSON.parse(one.chunk) }; }
+            catch (e) { return { error: 'bad-json' }; }
+          }
+          return { error: 'missing-part', total: one.total, got: 1 };
+        }
+        return { error: 'not-a-backup' };
+      } catch (e) { /* ليس JSON واحداً — جرّب سطراً بسطر */ }
+      // 2) عدة أسطر: أجزاء مرقّمة
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return { error: 'bad-json' };
+      const parsed = [];
+      for (const line of lines) {
+        try { parsed.push(JSON.parse(line)); }
+        catch (e) { return { error: 'bad-json' }; }
+      }
+      const parts = parsed.filter(p => p && typeof p.chunk === 'string' && p.bid && p.part && p.total);
+      if (!parts.length || parts.length !== parsed.length) return { error: 'mixed' };
+      const bid = parts[0].bid;
+      const total = parts[0].total;
+      if (!parts.every(p => p.bid === bid && p.total === total)) return { error: 'mixed-bid' };
+      const sorted = [...parts].sort((a, b) => a.part - b.part);
+      for (let i = 0; i < total; i++) {
+        if (!sorted[i] || sorted[i].part !== i + 1) return { error: 'missing-part', total, got: parts.length };
+      }
+      try { return { payload: JSON.parse(sorted.map(p => p.chunk).join('')) }; }
+      catch (e) { return { error: 'bad-json' }; }
+    }
+
     /* ==================== النسخة اليومية على الجيميل (EmailJS) ==================== */
     const EMAIL_BACKUP_DAY_MS = 24 * 60 * 60 * 1000;
     let emailBackupSending = false;
@@ -3645,19 +3740,30 @@ service cloud.firestore {
       if (typeof emailjs === 'undefined') { if (manual) showToast('مكتبة EmailJS لم تُحمّل — تأكد من الاتصال بالإنترنت.', 'error'); return; }
       emailBackupSending = true;
       try {
-        const payload = await encryptPayloadWithPin(appData, sessionPin);
+        const toEncrypt = await prepareBackupPayloadObject();
+        const payload = await encryptPayloadWithPin(toEncrypt, sessionPin);
         const blob = JSON.stringify(payload);
+        const total = Math.max(1, Math.ceil(blob.length / EMAIL_BACKUP_CHUNK));
+        const bid = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
         emailjs.init({ publicKey: em.emailjsKey });
-        await emailjs.send(em.emailjsService, em.emailjsTemplate, {
-          to_email: em.notifyEmail,
-          backup_date: new Date().toLocaleString('ar-EG'),
-          tx_count: appData.transactions.length,
-          backup_blob: blob
-        });
+        for (let i = 0; i < total; i++) {
+          const chunk = blob.slice(i * EMAIL_BACKUP_CHUNK, (i + 1) * EMAIL_BACKUP_CHUNK);
+          const partBlob = total === 1 ? blob : JSON.stringify({ bid, part: i + 1, total, chunk });
+          await emailjs.send(em.emailjsService, em.emailjsTemplate, {
+            to_email: em.notifyEmail,
+            backup_date: new Date().toLocaleString('ar-EG'),
+            tx_count: appData.transactions.length,
+            backup_blob: partBlob,
+            part_index: i + 1,
+            part_total: total
+          });
+        }
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
         localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, lastEmailBackupAt: Date.now() }));
         updateEmailBackupLabels();
-        showToast('تم إرسال نسخة دفتر الكاش إلى ' + em.notifyEmail + ' بنجاح!', 'success');
+        showToast(total === 1
+          ? 'تم إرسال نسخة دفتر الكاش إلى ' + em.notifyEmail + ' بنجاح!'
+          : 'تم إرسال نسخة دفتر الكاش إلى ' + em.notifyEmail + ' في ' + total + ' أجزاء!', 'success');
       } catch (e) {
         showToast('تعذر إرسال نسخة الإيميل: ' + (e && e.text ? e.text : 'تأكد من إعدادات EmailJS'), 'error');
       } finally {
@@ -3677,23 +3783,25 @@ service cloud.firestore {
       } catch (e) {}
     }
 
-    function importEncryptedPayloadObject(parsed) {
-      const payload = parsed && parsed.encrypted ? parsed.encrypted : parsed;
-      if (!payload || !payload.salt || !payload.iv || !payload.ciphertext) return null;
-      return payload;
-    }
-
     async function importEncryptedBackup() {
       if (!sessionPin) { showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
       const raw = (document.getElementById('importEncryptedInput').value || '').trim();
       if (!raw) { showToast('الصق كود النسخة المشفرة أولاً.', 'error'); return; }
-      let parsed;
-      try { parsed = JSON.parse(raw); } catch (e) { showToast('الكود الملصوق ليس نسخة مشفرة صالحة.', 'error'); return; }
-      const payload = importEncryptedPayloadObject(parsed);
-      if (!payload) { showToast('الكود الملصوق ليس نسخة مشفرة صالحة.', 'error'); return; }
+      const found = parseBackupTextToPayload(raw);
+      if (found.error === 'empty') { showToast('الصق كود النسخة المشفرة أولاً.', 'error'); return; }
+      if (found.error === 'bad-json') { showToast('الكود الملصوق ليس نسخة مشفرة صالحة.', 'error'); return; }
+      if (found.error === 'mixed' || found.error === 'mixed-bid') { showToast('الأجزاء الملصوقة من نسخ مختلفة — الصق أجزاء نسخة واحدة فقط.', 'error'); return; }
+      if (found.error === 'missing-part') { showToast('ناقص أجزاء من النسخة — النسخة فيها ' + found.total + ' أجزاء.', 'error'); return; }
+      if (found.error) { showToast('الكود الملصوق ليس نسخة مشفرة صالحة.', 'error'); return; }
       let restored;
-      try { restored = await decryptPayloadWithPin(payload, sessionPin); }
-      catch (e) { showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error'); return; }
+      try {
+        const decrypted = await decryptPayloadWithPin(found.payload, sessionPin);
+        restored = await unpackBackupPayloadObject(decrypted);
+      } catch (e) {
+        if (e && e.message === 'gzip-unavailable') showToast('تعذر فك ضغط النسخة — تأكد من الاتصال بالإنترنت وحدّث المتصفح.', 'error');
+        else showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error');
+        return;
+      }
       showConfirmModal({
         title: 'استيراد نسخة مشفرة؟',
         message: 'سيتم استبدال بيانات الجهاز الحالية بالنسخة المستوردة. تأكد أنك صدّرت نسخة من بياناتك الحالية أولاً لو تحتاجها.',
@@ -8199,13 +8307,19 @@ service cloud.firestore {
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          const payload = importEncryptedPayloadObject(parsed);
-          if (payload) {
+          const found = parseBackupTextToPayload(reader.result);
+          if (found.error === 'bad-json') { showToast('ملف JSON غير صالح.', 'error'); return; }
+          if (!found.error) {
             if (!sessionPin) { showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
             let restored;
-            try { restored = await decryptPayloadWithPin(payload, sessionPin); }
-            catch (e) { showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error'); return; }
+            try {
+              const decrypted = await decryptPayloadWithPin(found.payload, sessionPin);
+              restored = await unpackBackupPayloadObject(decrypted);
+            } catch (e) {
+              if (e && e.message === 'gzip-unavailable') showToast('تعذر فك ضغط النسخة — تأكد من الاتصال بالإنترنت وحدّث المتصفح.', 'error');
+              else showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error');
+              return;
+            }
             showConfirmModal({
               title: 'استيراد نسخة مشفرة؟',
               message: 'الملف ده نسخة مشفرة — سيتم استبدال بيانات الجهاز الحالية بها.',
@@ -8220,6 +8334,9 @@ service cloud.firestore {
             });
             return;
           }
+          if (found.error === 'missing-part') { showToast('ناقص أجزاء من النسخة في الملف.', 'error'); return; }
+          if (found.error === 'mixed' || found.error === 'mixed-bid') { showToast('الملف فيه أجزاء من نسخ مختلفة.', 'error'); return; }
+          const parsed = JSON.parse(reader.result);
           appData = normalizeAppData(parsed);
           persistDataAndSync();
           renderAll();
