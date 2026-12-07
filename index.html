@@ -1505,12 +1505,12 @@
 
       <div class="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="text-xs font-extrabold">📧 نسخة يومية على الجيميل (EmailJS)</h4>
+          <h4 class="text-xs font-extrabold">📧 نسخة كل يومين على الجيميل (EmailJS)</h4>
           <label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
             <input type="checkbox" id="emailBackupEnabledCheck" class="w-4 h-4 accent-indigo-600" /> مفعّلة
           </label>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">كل يوم — أول ما تفتح الدفتر — لو عدى 24 ساعة من آخر نسخة، الدفتر بيبعت نسخة مشفرة بالرقم السري لإيميلك على الجيميل. النسخة المشفرة لا تُقرأ من غير الرقم السري. كل إيميل نسخة بتاريخها، فلو نسخة اتمسحت من السحابة، النسخ القديمة لسه في الجيميل.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">يوم بعد يوم — أول ما تفتح الدفتر — لو عدى 48 ساعة من آخر نسخة، الدفتر بيبعت نسخة مشفرة بالرقم السري لإيميلك على الجيميل. النسخة المشفرة لا تُقرأ من غير الرقم السري. كل إيميل نسخة بتاريخها، فلو نسخة اتمسحت من السحابة، النسخ القديمة لسه في الجيميل.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label for="emailBackupNotifyInput" class="text-[11px] font-extrabold">الإيميل اللي توصله النسخة</label>
@@ -3688,7 +3688,7 @@ service cloud.firestore {
     }
 
     /* ==================== النسخة اليومية على الجيميل (EmailJS) ==================== */
-    const EMAIL_BACKUP_DAY_MS = 24 * 60 * 60 * 1000;
+    const EMAIL_BACKUP_INTERVAL_MS = 48 * 60 * 60 * 1000;
     let emailBackupSending = false;
 
     function getEmailBackupMeta() {
@@ -3778,7 +3778,7 @@ service cloud.firestore {
         if (!em.notifyEmail || !em.emailjsKey || !em.emailjsService || !em.emailjsTemplate) return;
         if (!sessionPin) return;
         if (emailBackupSending) return;
-        if (Date.now() - (em.lastEmailBackupAt || 0) < EMAIL_BACKUP_DAY_MS) return;
+        if (Date.now() - (em.lastEmailBackupAt || 0) < EMAIL_BACKUP_INTERVAL_MS) return;
         sendEmailBackupNow(false);
       } catch (e) {}
     }
