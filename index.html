@@ -25,6 +25,7 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1003,6 +1004,12 @@
             <input type="file" accept=".json,application/json" onchange="importFromJSON(event)" class="hidden" />
           </label>
         </div>
+        <div class="mt-3 p-3 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 space-y-2">
+          <h4 class="text-xs font-extrabold">🔐 استيراد نسخة مشفرة (من إيميل الجيميل)</h4>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">انسخ كود النسخة المشفرة من إيميل النسخة اليومية والصقه هنا — سيتم فك تشفيره بالرقم السري الحالي واستبدال بيانات الجهاز به.</p>
+          <textarea id="importEncryptedInput" rows="3" dir="ltr" placeholder="الصق كود النسخة المشفرة هنا..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-xs font-mono leading-relaxed"></textarea>
+          <button type="button" onclick="importEncryptedBackup()" class="min-h-[44px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">استيراد النسخة المشفرة</button>
+        </div>
       </div>
     </section>
 
@@ -1494,6 +1501,40 @@
         <button type="button" onclick="cloudTestConnection()" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">اختبار الاتصال</button>
         <button type="button" onclick="cloudBackupNow(false)" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">رفع نسخة الآن</button>
         <button type="button" onclick="cloudRestoreNow(false)" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">استعادة</button>
+      </div>
+
+      <div class="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold">📧 نسخة يومية على الجيميل (EmailJS)</h4>
+          <label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+            <input type="checkbox" id="emailBackupEnabledCheck" class="w-4 h-4 accent-indigo-600" /> مفعّلة
+          </label>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">كل يوم — أول ما تفتح الدفتر — لو عدى 24 ساعة من آخر نسخة، الدفتر بيبعت نسخة مشفرة بالرقم السري لإيميلك على الجيميل. النسخة المشفرة لا تُقرأ من غير الرقم السري. كل إيميل نسخة بتاريخها، فلو نسخة اتمسحت من السحابة، النسخ القديمة لسه في الجيميل.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="emailBackupNotifyInput" class="text-[11px] font-extrabold">الإيميل اللي توصله النسخة</label>
+            <input type="email" id="emailBackupNotifyInput" dir="ltr" placeholder="aymanelshorbagi@gmail.com" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+          </div>
+          <div>
+            <label for="emailBackupKeyInput" class="text-[11px] font-extrabold">EmailJS Public Key</label>
+            <input type="text" id="emailBackupKeyInput" dir="ltr" placeholder="Public Key" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+          </div>
+          <div>
+            <label for="emailBackupServiceInput" class="text-[11px] font-extrabold">EmailJS Service ID</label>
+            <input type="text" id="emailBackupServiceInput" dir="ltr" placeholder="service_xxxx" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+          </div>
+          <div>
+            <label for="emailBackupTemplateInput" class="text-[11px] font-extrabold">EmailJS Template ID</label>
+            <input type="text" id="emailBackupTemplateInput" dir="ltr" placeholder="template_xxxx" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">في قالب الإيميل على emailjs.com: حط في خانة To Email المتغير <span dir="ltr" class="font-mono font-bold">{{to_email}}</span>، وفي الموضوع <span dir="ltr" class="font-mono font-bold">نسخة دفتر الكاش — {{backup_date}}</span>، وفي نص الرسالة المتغيرات <span dir="ltr" class="font-mono font-bold">{{backup_date}} {{tx_count}} {{backup_blob}}</span> — ولازم <span dir="ltr" class="font-mono font-bold">{{backup_blob}}</span> يكون في نص الرسالة، ده كود النسخة المشفرة اللي بترجع بيه البيانات.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="saveEmailBackupSettings()" class="min-h-[40px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">حفظ إعدادات الإيميل</button>
+          <button type="button" onclick="sendEmailBackupNow(true)" class="min-h-[40px] py-2 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">إرسال نسخة الآن</button>
+          <span id="emailBackupLastLabel" class="text-[11px] text-slate-400">لم تُرسل نسخة بالإيميل بعد</span>
+        </div>
       </div>
 
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
@@ -2851,6 +2892,7 @@ service cloud.firestore {
       appData.updatedAt = Date.now();
       saveLocalDataOnly();
       scheduleAutoCloudBackup();
+      maybeSendDailyEmailBackup();
     }
 
     /* ==================== التشفير والأمان ==================== */
@@ -3088,6 +3130,7 @@ service cloud.firestore {
       maybeShowMonthlyLimitResetToast();
       if (msg) showToast(msg, 'success');
       checkCloudForNewerBackup();
+      maybeSendDailyEmailBackup();
     }
 
     /* ---- تنبيه تصفير الليمت الشهري: مرة واحدة مع أول فتح في الشهر الجديد ---- */
@@ -3396,6 +3439,13 @@ service cloud.firestore {
     function openCloudModal() {
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
       if (meta.config) document.getElementById('cloudConfigInput').value = JSON.stringify(meta.config, null, 2);
+      const em = getEmailBackupMeta();
+      document.getElementById('emailBackupEnabledCheck').checked = !!em.emailEnabled;
+      document.getElementById('emailBackupNotifyInput').value = em.notifyEmail || '';
+      document.getElementById('emailBackupKeyInput').value = em.emailjsKey || '';
+      document.getElementById('emailBackupServiceInput').value = em.emailjsService || '';
+      document.getElementById('emailBackupTemplateInput').value = em.emailjsTemplate || '';
+      updateEmailBackupLabels();
       document.getElementById('cloudModal').classList.remove('hidden');
     }
 
@@ -3540,6 +3590,123 @@ service cloud.firestore {
           });
         }
       } catch (e) {}
+    }
+
+    /* ==================== النسخة اليومية على الجيميل (EmailJS) ==================== */
+    const EMAIL_BACKUP_DAY_MS = 24 * 60 * 60 * 1000;
+    let emailBackupSending = false;
+
+    function getEmailBackupMeta() {
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      return {
+        emailEnabled: !!meta.emailEnabled,
+        notifyEmail: meta.notifyEmail || 'aymanelshorbagi@gmail.com',
+        emailjsKey: meta.emailjsKey || '',
+        emailjsService: meta.emailjsService || '',
+        emailjsTemplate: meta.emailjsTemplate || '',
+        lastEmailBackupAt: meta.lastEmailBackupAt || 0
+      };
+    }
+
+    function updateEmailBackupLabels() {
+      const el = document.getElementById('emailBackupLastLabel');
+      if (!el) return;
+      const em = getEmailBackupMeta();
+      el.textContent = em.lastEmailBackupAt
+        ? 'آخر نسخة بالإيميل: ' + new Date(em.lastEmailBackupAt).toLocaleString('ar-EG')
+        : 'لم تُرسل نسخة بالإيميل بعد';
+    }
+
+    function saveEmailBackupSettings() {
+      const enabled = document.getElementById('emailBackupEnabledCheck').checked;
+      const notifyEmail = document.getElementById('emailBackupNotifyInput').value.trim();
+      const emailjsKey = document.getElementById('emailBackupKeyInput').value.trim();
+      const emailjsService = document.getElementById('emailBackupServiceInput').value.trim();
+      const emailjsTemplate = document.getElementById('emailBackupTemplateInput').value.trim();
+      if (enabled && (!notifyEmail || !emailjsKey || !emailjsService || !emailjsTemplate)) {
+        showToast('لتشغيل النسخة اليومية املأ الإيميل والـ Public Key والـ Service ID والـ Template ID.', 'error');
+        return;
+      }
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, emailEnabled: enabled, notifyEmail, emailjsKey, emailjsService, emailjsTemplate }));
+      updateEmailBackupLabels();
+      showToast(enabled ? 'تم حفظ إعدادات النسخة اليومية وتفعيلها.' : 'تم حفظ إعدادات النسخة اليومية (متوقفة).', 'success');
+    }
+
+    async function sendEmailBackupNow(manual = false) {
+      if (emailBackupSending) return;
+      const em = getEmailBackupMeta();
+      if (!em.emailEnabled && !manual) return;
+      if (!em.notifyEmail || !em.emailjsKey || !em.emailjsService || !em.emailjsTemplate) {
+        if (manual) showToast('أكمل إعدادات EmailJS في نافذة السحابة أولاً.', 'error');
+        return;
+      }
+      if (!sessionPin) { if (manual) showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
+      if (typeof emailjs === 'undefined') { if (manual) showToast('مكتبة EmailJS لم تُحمّل — تأكد من الاتصال بالإنترنت.', 'error'); return; }
+      emailBackupSending = true;
+      try {
+        const payload = await encryptPayloadWithPin(appData, sessionPin);
+        const blob = JSON.stringify(payload);
+        emailjs.init({ publicKey: em.emailjsKey });
+        await emailjs.send(em.emailjsService, em.emailjsTemplate, {
+          to_email: em.notifyEmail,
+          backup_date: new Date().toLocaleString('ar-EG'),
+          tx_count: appData.transactions.length,
+          backup_blob: blob
+        });
+        const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, lastEmailBackupAt: Date.now() }));
+        updateEmailBackupLabels();
+        showToast('تم إرسال نسخة دفتر الكاش إلى ' + em.notifyEmail + ' بنجاح!', 'success');
+      } catch (e) {
+        showToast('تعذر إرسال نسخة الإيميل: ' + (e && e.text ? e.text : 'تأكد من إعدادات EmailJS'), 'error');
+      } finally {
+        emailBackupSending = false;
+      }
+    }
+
+    function maybeSendDailyEmailBackup() {
+      try {
+        const em = getEmailBackupMeta();
+        if (!em.emailEnabled) return;
+        if (!em.notifyEmail || !em.emailjsKey || !em.emailjsService || !em.emailjsTemplate) return;
+        if (!sessionPin) return;
+        if (emailBackupSending) return;
+        if (Date.now() - (em.lastEmailBackupAt || 0) < EMAIL_BACKUP_DAY_MS) return;
+        sendEmailBackupNow(false);
+      } catch (e) {}
+    }
+
+    function importEncryptedPayloadObject(parsed) {
+      const payload = parsed && parsed.encrypted ? parsed.encrypted : parsed;
+      if (!payload || !payload.salt || !payload.iv || !payload.ciphertext) return null;
+      return payload;
+    }
+
+    async function importEncryptedBackup() {
+      if (!sessionPin) { showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
+      const raw = (document.getElementById('importEncryptedInput').value || '').trim();
+      if (!raw) { showToast('الصق كود النسخة المشفرة أولاً.', 'error'); return; }
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch (e) { showToast('الكود الملصوق ليس نسخة مشفرة صالحة.', 'error'); return; }
+      const payload = importEncryptedPayloadObject(parsed);
+      if (!payload) { showToast('الكود الملصوق ليس نسخة مشفرة صالحة.', 'error'); return; }
+      let restored;
+      try { restored = await decryptPayloadWithPin(payload, sessionPin); }
+      catch (e) { showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error'); return; }
+      showConfirmModal({
+        title: 'استيراد نسخة مشفرة؟',
+        message: 'سيتم استبدال بيانات الجهاز الحالية بالنسخة المستوردة. تأكد أنك صدّرت نسخة من بياناتك الحالية أولاً لو تحتاجها.',
+        confirmText: 'استيراد النسخة',
+        confirmClass: 'bg-indigo-600 hover:bg-indigo-500',
+        onConfirm: () => {
+          appData = normalizeAppData(restored);
+          saveLocalDataOnly();
+          renderAll();
+          document.getElementById('importEncryptedInput').value = '';
+          showToast('تم استيراد النسخة المشفرة بنجاح!', 'success');
+        }
+      });
     }
 
     /* ==================== دوال الحسابات والمحافظ والعملاء والآجل ==================== */
@@ -8030,9 +8197,29 @@ service cloud.firestore {
       const file = ev.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
+          const payload = importEncryptedPayloadObject(parsed);
+          if (payload) {
+            if (!sessionPin) { showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
+            let restored;
+            try { restored = await decryptPayloadWithPin(payload, sessionPin); }
+            catch (e) { showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error'); return; }
+            showConfirmModal({
+              title: 'استيراد نسخة مشفرة؟',
+              message: 'الملف ده نسخة مشفرة — سيتم استبدال بيانات الجهاز الحالية بها.',
+              confirmText: 'استيراد النسخة',
+              confirmClass: 'bg-indigo-600 hover:bg-indigo-500',
+              onConfirm: () => {
+                appData = normalizeAppData(restored);
+                persistDataAndSync();
+                renderAll();
+                showToast('تم استيراد النسخة المشفرة بنجاح!', 'success');
+              }
+            });
+            return;
+          }
           appData = normalizeAppData(parsed);
           persistDataAndSync();
           renderAll();
