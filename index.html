@@ -1465,7 +1465,7 @@
               <strong id="closingExternalLoans" class="text-xs font-black num-inline print-text-dark block">0 ج.م | $0</strong>
             </div>
             <div class="print-box p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-              <span class="text-[11px] text-emerald-700 dark:text-emerald-300 print-text-muted block">إجمالي رأس المال</span>
+              <span class="text-[11px] text-emerald-700 dark:text-emerald-300 print-text-muted block">صافي رأس المال (بعد القروض والآجل)</span>
               <strong id="closingGrandCapital" class="text-sm font-black num-inline text-emerald-700 dark:text-emerald-400 print-text-dark">0.00 ج.م</strong>
             </div>
           </div>
@@ -4617,7 +4617,17 @@ service cloud.firestore {
       showToast(`${cardLabel}: الداخل ${custPaid} ج.م | الخارج ${myPaid} ج.م | الربح +${profit} ج.م`, 'success');
     }
 
+    function syncSettlementOptions() {
+      const sel = document.getElementById('txSettlementSelect');
+      if (!sel) return;
+      const t = wizardState.type;
+      const allowed = t === 'out' ? ['cash', 'due_from_customer'] : t === 'in' ? ['cash', 'due_to_customer'] : ['cash'];
+      [...sel.options].forEach(o => { const ok = allowed.includes(o.value); o.disabled = !ok; o.hidden = !ok; });
+      if (!allowed.includes(sel.value)) sel.value = 'cash';
+    }
+
     function updateWizardStepUI() {
+      syncSettlementOptions();
       for (let s = 1; s <= 4; s++) {
         const panel = document.getElementById(`wizardStep${s}`);
         const badge = document.getElementById(`stepBadge${s}`);
@@ -5670,6 +5680,7 @@ service cloud.firestore {
           fee: 0,
           networkFee: 0,
           feeMode: 'external_loan',
+          loanId: loan.id,
           settlement: 'loan_repaid',
           customerName: loan.personName,
           customerPhone: '',
@@ -8324,6 +8335,31 @@ service cloud.firestore {
     }
 
     /* ==================== عكس وتطبيق أثر العملية + نافذة تعديل العملية ==================== */
+    /* رجوع/تطبيق أثر سداد قرض خارجي على رصيد القرض نفسه (عند حذف أو تعديل عملية السداد) */
+    function adjustLoanForRepayTx(tx, sign) {
+      if (!Array.isArray(appData.externalLoans)) appData.externalLoans = [];
+      const amt = Number(tx.amount) || 0;
+      let loan = appData.externalLoans.find(l => l.id === tx.loanId)
+        || appData.externalLoans.find(l => l.currency !== 'USD' && l.personName === tx.customerName);
+      if (!loan) {
+        if (sign > 0) {
+          appData.externalLoans.unshift({
+            id: tx.loanId || ('loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+            personName: tx.customerName || 'قرض',
+            amount: Math.round(amt * 100) / 100,
+            currency: 'EGP',
+            note: 'اتسجل تاني بعد حذف عملية السداد',
+            createdAt: Date.now()
+          });
+        }
+        return;
+      }
+      loan.amount = Math.round(((Number(loan.amount) || 0) + sign * amt) * 100) / 100;
+      if (sign < 0 && loan.amount <= 0.005) {
+        appData.externalLoans = appData.externalLoans.filter(l => l !== loan);
+      }
+    }
+
     function reverseTransactionBalanceEffect(tx) {
       const ch = appData.channels.find(c => c.id === tx.channel);
       const amt = Number(tx.amount) || 0;
@@ -8348,6 +8384,7 @@ service cloud.firestore {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
+        if (tx.settlement === 'loan_repaid') adjustLoanForRepayTx(tx, +1);
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.channel === 'drawer') {
@@ -8411,6 +8448,7 @@ service cloud.firestore {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
+        if (tx.settlement === 'loan_repaid') adjustLoanForRepayTx(tx, -1);
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.channel === 'drawer') {
@@ -8453,7 +8491,7 @@ service cloud.firestore {
     function openEditTransactionModal(txId) {
       const tx = appData.transactions.find(t => t.id === txId);
       if (!tx) return;
-      if (tx.type === 'fawry_feed' || tx.feeMode === 'cash_adjust' || tx.feeMode === 'balance_adjust' || tx.feeMode === 'merchant_receivable' || tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') {
+      if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid' || tx.type === 'fawry_feed' || tx.feeMode === 'cash_adjust' || tx.feeMode === 'balance_adjust' || tx.feeMode === 'merchant_receivable' || tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') {
         showToast('العملية دي مش بتتعدل من هنا — احذفها من مكانها لو غلط وسجلها تاني بالقيمة الصح.', 'error');
         return;
       }
@@ -8704,7 +8742,7 @@ service cloud.firestore {
       const now = new Date();
       document.getElementById('closingTimestampLabel').textContent =
         `وقت استخراج التقرير: ${now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} — ${now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
-      document.getElementById('closingSelectedDateBadge').textContent = `تاريخ اليومية: ${dateKey}`;
+      document.getElementById('closingSelectedDateBadge').textContent = `تاريخ اليومية: ${dateKey}` + (dateKey !== toDateKey(new Date()) ? ' — الأرصدة والآجل بقيمها الحالية مش بقيم اليوم ده' : '');
 
       const systemDrawer = Number(appData.cashDrawer) || 0;
       const walletsTotal = appData.channels.filter(c => c.category === 'wallet').reduce((s, c) => s + (Number(c.balance) || 0), 0);
@@ -8714,7 +8752,10 @@ service cloud.firestore {
       const homeExpDayTotal = (Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [])
         .filter(e => toDateKey(e.date || e.createdAt || Date.now()) === dateKey)
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal;
+      const closingCustomers = buildCustomersSummary();
+      const closingReceivables = closingCustomers.reduce((a, c) => a + c.dueFromCustomer, 0);
+      const closingLiabilities = closingCustomers.reduce((a, c) => a + c.dueToCustomer, 0) + loansTotals.egp;
+      const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal + closingReceivables + getRazanNetAsset() - closingLiabilities;
 
       document.getElementById('closingSystemDrawer').textContent = `${formatMoney(systemDrawer)} ج.م`;
       document.getElementById('closingWalletsTotal').textContent = `${formatMoney(walletsTotal)} ج.م`;
@@ -8757,6 +8798,11 @@ service cloud.firestore {
         };
       });
 
+      {
+        const rowsProfit = channelRows.reduce((a, r) => a + (Number(r.dayProfit) || 0), 0);
+        const diff = Math.round((netProfit - rowsProfit) * 100) / 100;
+        if (Math.abs(diff) > 0.005) channelRows.push({ name: '💵 الدرج / تحويلات وأرباح أخرى', balance: systemDrawer, dayIn: 0, dayOut: 0, dayProfit: diff });
+      }
       document.getElementById('closingChannelsTableBody').innerHTML = channelRows.map(r => `
         <tr>
           <td class="p-2.5 font-extrabold print-text-dark">${escapeHtml(r.name)}</td>
@@ -8858,7 +8904,7 @@ service cloud.firestore {
         `• رصيد فوري: ${formatMoney(s.fawryTotal)} ج.م`,
         `• مصاريف البيت اليوم: ${formatMoney(s.homeExpDayTotal)} ج.م`,
         `• فلوس الناس (قروض): ${formatMoney(s.loansTotals.egp)} ج.م | $${formatMoney(s.loansTotals.usd)} USD`,
-        `• *إجمالي رأس المال: ${formatMoney(s.grandCapital)} ج.م*`,
+        `• *صافي رأس المال (بعد القروض والآجل): ${formatMoney(s.grandCapital)} ج.م*`,
         `━━━━━━━━━━━━━━`,
         `📈 *حركة وأرباح اليوم:*`,
         `• عدد العمليات: ${s.txCount}`,
