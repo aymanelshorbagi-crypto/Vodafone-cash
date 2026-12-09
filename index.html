@@ -45,6 +45,8 @@
 
   <style>
     :root {
+      --glass-alpha: 0.73;
+      --glass-blur: 19px;
       --bg-app: #f1f5f9;
       --bg-card: #ffffff;
       --bg-subtle: #f8fafc;
@@ -87,6 +89,83 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+    /* ليكويد جلاس للبرنامج بالكامل */
+    html.glass body {
+      background:
+        radial-gradient(60rem 40rem at 110% -10%, rgba(16, 185, 129, 0.35), transparent 60%),
+        radial-gradient(50rem 36rem at -20% 20%, rgba(99, 102, 241, 0.32), transparent 60%),
+        radial-gradient(44rem 32rem at 85% 110%, rgba(245, 158, 11, 0.26), transparent 60%),
+        var(--bg-app);
+      background-attachment: fixed;
+    }
+    html.glass .bg-white,
+    html.glass .bg-slate-50,
+    html.glass .bg-slate-100,
+    html.glass .bg-white\/90,
+    html.glass .bg-white\/95 {
+      background-color: rgb(255 255 255 / var(--glass-alpha)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    }
+    html.dark.glass .dark\:bg-\[\#111827\],
+    html.dark.glass .dark\:bg-\[\#090d16\],
+    html.dark.glass .dark\:bg-\[\#090d16\]\/90,
+    html.dark.glass .dark\:bg-\[\#090d16\]\/95 {
+      background-color: rgb(17 24 39 / var(--glass-alpha)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    }
+    html.dark.glass .dark\:bg-\[\#1e293b\] {
+      background-color: rgb(30 41 59 / var(--glass-alpha)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    }
+    html.glass .border-slate-200,
+    html.glass .border-slate-300 {
+      border-color: rgba(255, 255, 255, 0.55) !important;
+    }
+    html.dark.glass .dark\:border-slate-800,
+    html.dark.glass .dark\:border-slate-700 {
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    html.glass .rounded-2xl,
+    html.glass .rounded-3xl {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 34px rgba(2, 6, 23, 0.14);
+    }
+    html.glass input[type="range"] {
+      accent-color: #10b981;
+    }
+    @media print {
+      html.glass body { background: #ffffff !important; }
+      html.glass * {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* واجهة سهلة للموبايل: الكروت سلايد أفقي بالسحب بدل شبكة طويلة */
+    @media (max-width: 639px) {
+      .easy-slider {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        padding-bottom: 0.5rem;
+      }
+      .easy-slider::-webkit-scrollbar { display: none; }
+      .easy-slider > * {
+        flex: 0 0 86%;
+        scroll-snap-align: center;
+        min-width: 0;
+        margin-top: 0 !important;
+      }
+      .easy-slider-small > * { flex-basis: 62%; }
+      .easy-slider > .col-span-full { flex-basis: 100%; }
+      .easy-slider button { min-height: 44px; }
+      input, select, textarea { font-size: 16px !important; }
     }
 
     ::-webkit-scrollbar {
@@ -228,6 +307,26 @@
     </div>
   </div>
 
+  <!-- ==================== نافذة التحكم في شفافية الزجاج ==================== -->
+  <div id="glassModal" class="hidden fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900 dark:text-slate-100">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-black">🫧 شفافية الزجاج</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">حرّك السلايد والزجاج هيتغير قدامك على طول، واختيارك بيتحفظ</p>
+        </div>
+        <button type="button" onclick="closeModal('glassModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">أقل شفافية</span>
+        <input type="range" id="glassTransparencySlider" min="20" max="95" step="1" value="50" oninput="setGlassTransparency(this.value)" class="flex-1 min-h-[44px]" />
+        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">شفاف أكتر</span>
+      </div>
+      <div class="text-center text-sm font-black">قوة الشفافية: <span id="glassTransparencyValue" class="num-inline">50%</span></div>
+      <button type="button" onclick="closeModal('glassModal')" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold transition">تمام، كده حلو</button>
+    </div>
+  </div>
+
   <!-- ==================== شريط التنبيهات العائم (Toast) ==================== -->
   <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
@@ -264,6 +363,8 @@
           <span>تقفيل اليومية</span>
         </button>
 
+        <button type="button" onclick="openGlassModal()" title="التحكم في شفافية الزجاج" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-base transition active:scale-95">🫧</button>
+
         <button type="button" onclick="toggleTheme()" id="themeToggleBtn" title="تبديل المظهر (ليلي / نهاري)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-base transition active:scale-95">
           ☀️
         </button>
@@ -293,7 +394,8 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 space-y-5 select-text">
 
     <!-- (أ) شريط الملخص العلوي الشامل -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3">
+    <p class="sm:hidden text-[11px] font-bold text-slate-500 dark:text-slate-400 -mb-3">اسحب الكروت يمين وشمال ↔</p>
+    <section class="easy-slider easy-slider-small grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3">
       <!-- 1. الفلوس اللي معايا نقداً (رصيد الدرج) -->
       <div onclick="openDrawerEditModal()" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
@@ -474,8 +576,16 @@
             <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300">الخطوة 1: اختر المحفظة أو انستاباي أو ماكينة فوري</h3>
             <button type="button" onclick="switchView('wallets')" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">+ إدارة الحسابات</button>
           </div>
-          <div id="wizardChannelCards" class="flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto no-scrollbar pb-1 snap-x">
+          <div id="wizardChannelCards" class="flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto no-scrollbar pb-2 pt-1 px-1 snap-x snap-mandatory scroll-smooth">
             <!-- يُملأ ديناميكياً بكل الحسابات والصور -->
+          </div>
+          <div class="flex items-center justify-between gap-2 lg:hidden">
+            <button type="button" onclick="slideWizardChannel(-1)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">→ السابق</button>
+            <div class="min-w-0 text-center">
+              <div id="wizardChannelDots" class="flex items-center justify-center gap-1.5"></div>
+              <div id="wizardChannelCounter" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">اسحب يمين وشمال أو استخدم الأسهم</div>
+            </div>
+            <button type="button" onclick="slideWizardChannel(1)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">التالي ←</button>
           </div>
           <div class="flex justify-end pt-1">
             <button type="button" onclick="goToWizardStep(2)" class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition active:scale-98">
@@ -487,7 +597,7 @@
         <!-- الخطوة 2: اختيار نوع العملية -->
         <div id="wizardStep2" class="wizard-step hidden space-y-4">
           <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300">الخطوة 2: حدد نوع العملية</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="easy-slider grid grid-cols-1 md:grid-cols-3 gap-3">
             <button type="button" onclick="selectTxType('out')" id="txTypeBtn-out" class="tx-type-card min-h-[76px] p-4 rounded-2xl border text-right transition">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold">دفع خدمة / تحويل للعميل (-)</span>
@@ -744,7 +854,7 @@
             + إضافة محفظة
           </button>
         </div>
-        <div id="electronicWalletsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        <div id="electronicWalletsGrid" class="easy-slider grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </div>
 
       <!-- 2. قسم حسابات انستاباي المضافة بالصور -->
@@ -758,7 +868,7 @@
             + إضافة حساب انستاباي بصورة
           </button>
         </div>
-        <div id="instapayWalletsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        <div id="instapayWalletsGrid" class="easy-slider grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </div>
 
       <!-- 3. قسم برنامج ماي فوري وماكينتين فوري -->
@@ -777,7 +887,7 @@
             </button>
           </div>
         </div>
-        <div id="fawryChannelsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        <div id="fawryChannelsGrid" class="easy-slider grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
       </div>
 
       <!-- 4. قسم الفلوس اللي واخدها من الناس وبشتغل بيها (قروض / أمانات بالمصري والدولار الأمريكي) -->
@@ -809,7 +919,7 @@
           </div>
         </div>
 
-        <div id="externalLoansGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        <div id="externalLoansGrid" class="easy-slider grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- 5. قسم الفلوس النقدى اللي في إيدي (الدرج / الخزنة) -->
@@ -886,7 +996,7 @@
           </div>
         </div>
 
-        <div id="merchantReceivablesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        <div id="merchantReceivablesGrid" class="easy-slider grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- 7. قسم مصاريف البيت (اختيار الحساب أو الدرج للخصم التلقائي) -->
@@ -925,7 +1035,7 @@
           </div>
         </div>
 
-        <div id="homeExpensesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        <div id="homeExpensesGrid" class="easy-slider grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
@@ -956,7 +1066,7 @@
         </div>
       </div>
 
-      <div id="customersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="customersGrid" class="easy-slider grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- ==================== القسم 4: سجل العمليات والتصدير ==================== -->
@@ -1126,7 +1236,7 @@
           <div id="razanSaleTotalsPreview" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الإجمالي: 0.00 ج.م • المستلم: 0.00 ج.م • المتبقي: 0.00 ج.م</div>
         </div>
         <button type="button" onclick="addRazanSale()" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">🛒 تسجيل البيع</button>
-        <div id="razanSalesList" class="space-y-2"></div>
+        <div id="razanSalesList" class="easy-slider space-y-2 gap-3"></div>
       </div>
 
       <!-- المنتجات والتكلفة -->
@@ -1154,7 +1264,7 @@
           <button type="button" id="razanProdSaveBtn" onclick="addRazanProduct()" class="flex-1 min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-extrabold">+ حفظ المنتج</button>
           <button type="button" onclick="resetRazanProductForm()" class="min-h-[48px] px-4 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء التعديل</button>
         </div>
-        <div id="razanProductsList" class="space-y-2"></div>
+        <div id="razanProductsList" class="easy-slider space-y-2 gap-3"></div>
       </div>
 
       <!-- مصاريف جانبية -->
@@ -1188,7 +1298,7 @@
           </div>
         </div>
         <button type="button" onclick="addRazanExpense()" class="w-full min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">💸 تسجيل المصروف</button>
-        <div id="razanExpensesList" class="space-y-2"></div>
+        <div id="razanExpensesList" class="easy-slider space-y-2 gap-3"></div>
       </div>
 
       <!-- رأس المال -->
@@ -1214,7 +1324,7 @@
           </div>
         </div>
         <button type="button" onclick="addRazanCapital()" class="w-full min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-extrabold">💰 إضافة رأس مال</button>
-        <div id="razanCapitalList" class="space-y-2"></div>
+        <div id="razanCapitalList" class="easy-slider space-y-2 gap-3"></div>
       </div>
     </section>
   </main>
@@ -1846,7 +1956,7 @@ service cloud.firestore {
           <span class="text-xl">🏦</span>
           <div>
             <h3 class="text-base sm:text-lg font-black">الفلوس اللي واخدها من الناس وبشتغل بيها</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">سجّل كل مبلغ مأخوذ كقرض أو رأس مال عمل بالجنيه المصري أو الدولار الأمريكي</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">ضيف العضو الأول لو حابب، والمبلغ اختياري — ممكن تسيبه فاضي وتضيفه بعدين</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('externalLoansModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -1854,28 +1964,43 @@ service cloud.firestore {
 
       <!-- نموذج إضافة مبلغ / قرض جديد -->
       <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 space-y-3">
-        <div id="loanFormTitle" class="text-xs font-black text-indigo-600 dark:text-indigo-400">+ إضافة مبلغ جديد مستلم للعمل به</div>
+        <div id="loanFormTitle" class="text-xs font-black text-indigo-600 dark:text-indigo-400">+ إضافة عضو جديد / مبلغ مستلم للعمل به</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <label for="loanPersonNameInput" class="block text-xs font-bold mb-1">اسم الشخص / الجهة</label>
             <input type="text" id="loanPersonNameInput" placeholder="مثال: الحاج محمد / أحمد" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
-            <label for="loanAmountInput" class="block text-xs font-bold mb-1">المبلغ</label>
-            <input type="number" id="loanAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-sm font-black num-inline" />
+            <label for="loanAmountInput" id="loanAmountLabel" class="block text-xs font-bold mb-1">المبلغ (اختياري)</label>
+            <input type="number" id="loanAmountInput" inputmode="decimal" min="0" step="any" placeholder="سيبه فاضي لو هتضيفه بعدين" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-sm font-black num-inline" />
           </div>
           <div>
             <label for="loanCurrencySelect" class="block text-xs font-bold mb-1">العملة</label>
-            <select id="loanCurrencySelect" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
+            <select id="loanCurrencySelect" onchange="updateLoanMovementUI()" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
               <option value="EGP">🇪🇬 جنيه مصري (EGP)</option>
               <option value="USD">🇺🇸 دولار أمريكي (USD $)</option>
             </select>
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="loanMovementSelect" class="block text-xs font-bold mb-1">الحركة</label>
+            <select id="loanMovementSelect" onchange="onLoanMovementChanged()" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
+              <option value="none">بدون حركة حساب (عضو / رصيد بس)</option>
+              <option value="receive">أخذت منه</option>
+              <option value="give">أعطيت له</option>
+            </select>
+          </div>
+          <div id="loanAccountWrap" class="hidden">
+            <label for="loanAccountSelect" id="loanAccountLabel" class="block text-xs font-bold mb-1">الحساب</label>
+            <select id="loanAccountSelect" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-extrabold"></select>
+          </div>
+        </div>
+        <p id="loanMovementHint" class="text-[11px] text-slate-500 dark:text-slate-400">من غير حركة حساب: العضو أو الرصيد هيتسجل بس، ومفيش فلوس هتتحرك من الدرج أو أي حساب.</p>
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="text" id="loanNoteInput" placeholder="ملاحظة (مثال: قرض بدون فوائد / موعد السداد...)" class="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs" />
           <button type="button" id="loanSaveBtn" onclick="addExternalLoan()" class="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shrink-0 transition">
-            + حفظ المبلغ
+            + حفظ العضو
           </button>
         </div>
       </div>
@@ -2551,6 +2676,7 @@ service cloud.firestore {
     function initTheme() {
       const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
       applyTheme(savedTheme);
+      initGlass();
     }
 
     function applyTheme(theme) {
@@ -2572,6 +2698,33 @@ service cloud.firestore {
     function toggleTheme() {
       const isDark = document.documentElement.classList.contains('dark');
       applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    /* ==================== ليكويد جلاس: التحكم في قوة الشفافية ==================== */
+    const GLASS_KEY = 'daftar_cash_glass_v1';
+
+    function setGlassTransparency(value) {
+      const transparency = Math.min(95, Math.max(20, Number(value) || 50));
+      // شفافية أقوى = سطح أشف وبلور أعلى، مع حد أدنى للوضوح عشان الكلام يفضل مقروء
+      const alpha = 0.95 - ((transparency - 20) * 0.55 / 75);
+      const blur = 10 + (transparency * 0.18);
+      document.documentElement.classList.add('glass');
+      document.documentElement.style.setProperty('--glass-alpha', alpha.toFixed(3));
+      document.documentElement.style.setProperty('--glass-blur', `${blur.toFixed(1)}px`);
+      const slider = document.getElementById('glassTransparencySlider');
+      if (slider) slider.value = transparency;
+      const label = document.getElementById('glassTransparencyValue');
+      if (label) label.textContent = `${transparency}%`;
+      localStorage.setItem(GLASS_KEY, String(transparency));
+    }
+
+    function initGlass() {
+      setGlassTransparency(localStorage.getItem(GLASS_KEY) || 50);
+    }
+
+    function openGlassModal() {
+      initGlass();
+      document.getElementById('glassModal').classList.remove('hidden');
     }
 
     /* ==================== توليد أيقونة التطبيق و Manifest ==================== */
@@ -4170,7 +4323,7 @@ service cloud.firestore {
       return 'محفظة';
     }
 
-    function renderWizardChannelCards() {
+    function renderWizardChannelCards(scrollToSelected = false) {
       const container = document.getElementById('wizardChannelCards');
       const activeCh = getChannelById(wizardState.channelId);
       if (activeCh) {
@@ -4187,18 +4340,18 @@ service cloud.firestore {
           : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] hover:border-slate-300 dark:hover:border-slate-700';
 
         return `
-          <button type="button" onclick="selectWizardChannel('${ch.id}')" class="snap-start shrink-0 w-[195px] sm:w-[215px] lg:w-auto min-h-[98px] p-3.5 rounded-2xl border text-right transition flex flex-col justify-between gap-2.5 ${cardStyle}">
-            <div class="flex items-center justify-between gap-2 w-full">
-              <div class="flex items-center gap-2 min-w-0">
-                ${getChannelLogoHtml(ch, 'w-9 h-9')}
-                <div class="truncate">
-                  <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white truncate">${escapeHtml(ch.name)}</div>
-                  <div class="text-[10px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || getCategoryLabel(ch.category))}</div>
+          <button type="button" data-wizard-channel="${ch.id}" onclick="selectWizardChannel('${ch.id}')" class="snap-center shrink-0 basis-[82%] sm:basis-[58%] lg:basis-auto min-h-[118px] p-4 rounded-2xl border text-right transition flex flex-col justify-between gap-3 ${cardStyle}">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${getChannelLogoHtml(ch, 'w-11 h-11 shrink-0')}
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(ch.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || getCategoryLabel(ch.category))}</div>
                 </div>
               </div>
-              ${selected ? '<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-black shrink-0">✓</span>' : ''}
+              ${selected ? '<span class="px-2 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-black shrink-0">✓ المختار</span>' : ''}
             </div>
-            <div class="w-full pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs">
+            <div class="w-full pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-sm">
               <span class="text-slate-500 dark:text-slate-400">الرصيد:</span>
               <span class="font-black num-inline text-slate-900 dark:text-white">${formatMoney(st.balance)} ج.م</span>
             </div>
@@ -4206,14 +4359,35 @@ service cloud.firestore {
         `;
       }).join('');
 
+      const activeIndex = Math.max(0, appData.channels.findIndex(ch => ch.id === wizardState.channelId));
+      const dotsEl = document.getElementById('wizardChannelDots');
+      if (dotsEl) {
+        dotsEl.innerHTML = appData.channels.map((ch, i) => `<span class="rounded-full transition-all ${i === activeIndex ? 'w-5 h-2 bg-emerald-500' : 'w-2 h-2 bg-slate-300 dark:bg-slate-700'}"></span>`).join('');
+      }
+      const counterEl = document.getElementById('wizardChannelCounter');
+      if (counterEl && appData.channels.length) {
+        counterEl.textContent = `${activeIndex + 1} / ${appData.channels.length} — ${appData.channels[activeIndex]?.name || ''}`;
+      }
+      if (scrollToSelected) {
+        const selectedCard = container.querySelector(`[data-wizard-channel="${wizardState.channelId}"]`);
+        if (selectedCard) selectedCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
       updateWizardStepUI();
     }
 
     function selectWizardChannel(id) {
       wizardState.channelId = id;
-      renderWizardChannelCards();
+      renderWizardChannelCards(true);
       updateStep3FieldLabels();
       updateWizardCalculation();
+    }
+
+    function slideWizardChannel(direction) {
+      if (!appData.channels.length) return;
+      const currentIndex = Math.max(0, appData.channels.findIndex(ch => ch.id === wizardState.channelId));
+      const nextIndex = (currentIndex + direction + appData.channels.length) % appData.channels.length;
+      selectWizardChannel(appData.channels[nextIndex].id);
     }
 
     function selectTxType(type) {
@@ -5025,7 +5199,7 @@ service cloud.firestore {
         const badgeClass = isUsd
           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
           : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30';
-        const formattedAmt = isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`;
+        const formattedAmt = Number(l.amount) === 0 ? 'لسه مفيش مبلغ' : (isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`);
         const dateStr = new Date(l.createdAt || Date.now()).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
 
         return `
@@ -5045,8 +5219,8 @@ service cloud.firestore {
             <div class="flex items-center justify-end gap-1.5 pt-1">
               ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${l.id}')" title="ادفع له بالنيابة" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold transition">💳 ادفع له</button>` : ''}
               ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${l.id}')" title="استلمت منه فلوس" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">💰 استلمت منه</button>` : ''}
-              <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">✏️ تعديل</button>
-              <button type="button" onclick="openLoanRepayModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>
+              <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">${Number(l.amount) === 0 ? '➕ إضافة مبلغ' : '✏️ تعديل'}</button>
+              ${Number(l.amount) > 0 ? `<button type="button" onclick="openLoanRepayModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>` : ''}
               <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف من القائمة" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">🗑️ حذف</button>
             </div>
           </div>
@@ -5056,14 +5230,74 @@ service cloud.firestore {
 
     let editingLoanId = null;
 
+    function buildLoanMovementAccounts() {
+      const sel = document.getElementById('loanAccountSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = [
+        `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
+        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+      ].join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function updateLoanMovementUI() {
+      const movement = document.getElementById('loanMovementSelect')?.value || 'none';
+      const currency = document.getElementById('loanCurrencySelect')?.value || 'EGP';
+      const wrap = document.getElementById('loanAccountWrap');
+      const accountLabel = document.getElementById('loanAccountLabel');
+      const amountLabel = document.getElementById('loanAmountLabel');
+      const amountInput = document.getElementById('loanAmountInput');
+      const hint = document.getElementById('loanMovementHint');
+      buildLoanMovementAccounts();
+      if (wrap) wrap.classList.toggle('hidden', movement === 'none');
+      if (movement === 'receive') {
+        if (accountLabel) accountLabel.textContent = 'هيتضاف في حساب ايه؟';
+        if (amountLabel) amountLabel.textContent = 'المبلغ اللي أخذته منه';
+        if (amountInput) amountInput.placeholder = 'اكتب المبلغ اللي أخذته';
+        if (hint) hint.textContent = currency === 'USD'
+          ? 'حركة الحساب متاحة بالجنيه بس لأن حساباتك بالجنيه — للدولار اختار «بدون حركة حساب».'
+          : 'رصيد العضو هيزيد بالمبلغ، والمبلغ هيتضاف في الحساب اللي تختاره.';
+      } else if (movement === 'give') {
+        if (accountLabel) accountLabel.textContent = 'هيتخصم من حساب ايه؟';
+        if (amountLabel) amountLabel.textContent = 'المبلغ اللي أعطيته له';
+        if (amountInput) amountInput.placeholder = 'اكتب المبلغ اللي أعطيته';
+        if (hint) hint.textContent = currency === 'USD'
+          ? 'حركة الحساب متاحة بالجنيه بس لأن حساباتك بالجنيه — للدولار اختار «بدون حركة حساب».'
+          : 'رصيد العضو هينقص بالمبلغ، والمبلغ هيتخصم من الحساب اللي تختاره.';
+      } else {
+        if (amountLabel) amountLabel.textContent = 'المبلغ (اختياري)';
+        if (amountInput) amountInput.placeholder = 'سيبه فاضي لو هتضيفه بعدين';
+        if (hint) hint.textContent = 'من غير حركة حساب: العضو أو الرصيد هيتسجل بس، ومفيش فلوس هتتحرك من الدرج أو أي حساب.';
+      }
+    }
+
+    function onLoanMovementChanged() {
+      const movement = document.getElementById('loanMovementSelect').value;
+      const amountInput = document.getElementById('loanAmountInput');
+      if (editingLoanId) {
+        const loan = (appData.externalLoans || []).find(l => l.id === editingLoanId);
+        if (movement === 'none') {
+          amountInput.value = loan && Number(loan.amount) !== 0 ? Number(loan.amount) : '';
+        } else {
+          // في وضع التعديل، مبلغ الحركة غير الرصيد الحالي — فضّي الخانة عشان ما يتسجلش الرصيد كله كحركة بالغلط
+          amountInput.value = '';
+        }
+      }
+      updateLoanMovementUI();
+    }
+
     function resetLoanForm() {
       editingLoanId = null;
       document.getElementById('loanPersonNameInput').value = '';
       document.getElementById('loanAmountInput').value = '';
       document.getElementById('loanCurrencySelect').value = 'EGP';
       document.getElementById('loanNoteInput').value = '';
-      document.getElementById('loanFormTitle').textContent = '+ إضافة مبلغ جديد مستلم للعمل به';
-      document.getElementById('loanSaveBtn').textContent = '+ حفظ المبلغ';
+      document.getElementById('loanFormTitle').textContent = '+ إضافة عضو جديد / مبلغ مستلم للعمل به';
+      document.getElementById('loanSaveBtn').textContent = '+ حفظ العضو';
+      const movementSel = document.getElementById('loanMovementSelect');
+      if (movementSel) movementSel.value = 'none';
+      updateLoanMovementUI();
     }
 
     function openExternalLoansModal() {
@@ -5078,11 +5312,14 @@ service cloud.firestore {
       if (!loan) return;
       editingLoanId = loan.id;
       document.getElementById('loanPersonNameInput').value = loan.personName || '';
-      document.getElementById('loanAmountInput').value = Number(loan.amount) || 0;
+      document.getElementById('loanAmountInput').value = Number(loan.amount) === 0 ? '' : (Number(loan.amount) || 0);
       document.getElementById('loanCurrencySelect').value = loan.currency === 'USD' ? 'USD' : 'EGP';
       document.getElementById('loanNoteInput').value = loan.note || '';
-      document.getElementById('loanFormTitle').textContent = '✏️ تعديل المبلغ — هيتحدث في مكانه من غير ما يتسجل قرض جديد';
+      document.getElementById('loanFormTitle').textContent = Number(loan.amount) === 0 ? '➕ إضافة مبلغ للعضو — هيتحدث في مكانه' : '✏️ تعديل المبلغ — هيتحدث في مكانه من غير ما يتسجل قرض جديد';
       document.getElementById('loanSaveBtn').textContent = '💾 حفظ التعديل';
+      const movementSel = document.getElementById('loanMovementSelect');
+      if (movementSel) movementSel.value = 'none';
+      updateLoanMovementUI();
       renderExternalLoansModalList();
       document.getElementById('externalLoansModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('loanAmountInput').focus(), 100);
@@ -5100,9 +5337,9 @@ service cloud.firestore {
         return;
       }
 
-      listEl.innerHTML = loans.map(l => {
+      grid.innerHTML = loans.map(l => {
         const isUsd = l.currency === 'USD';
-        const formattedAmt = isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`;
+        const formattedAmt = Number(l.amount) === 0 ? 'لسه مفيش مبلغ' : (isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`);
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -5123,54 +5360,113 @@ service cloud.firestore {
 
     function addExternalLoan() {
       const personName = document.getElementById('loanPersonNameInput').value.trim();
-      const amount = parseFloat(document.getElementById('loanAmountInput').value) || 0;
+      const amountRaw = document.getElementById('loanAmountInput').value.trim();
+      const amount = amountRaw === '' ? 0 : parseFloat(amountRaw);
       const currency = document.getElementById('loanCurrencySelect').value === 'USD' ? 'USD' : 'EGP';
       const note = document.getElementById('loanNoteInput').value.trim();
+      const movement = document.getElementById('loanMovementSelect')?.value || 'none';
+      const accountId = document.getElementById('loanAccountSelect')?.value || 'drawer';
 
       if (!personName) {
         showToast('أدخل اسم الشخص أو الجهة.', 'error');
         return;
       }
-      if (amount <= 0) {
-        showToast('أدخل مبلغاً صحيحاً أكبر من الصفر.', 'error');
+      if (!Number.isFinite(amount) || amount < 0) {
+        showToast('المبلغ مينفعش يبقى بالسالب — سيبه فاضي لو هتضيفه بعدين.', 'error');
         return;
+      }
+      if (movement !== 'none') {
+        if (currency === 'USD') {
+          showToast('حركة الحساب متاحة بالجنيه بس — للدولار اختار «بدون حركة حساب».', 'error');
+          return;
+        }
+        if (amount <= 0) {
+          showToast(movement === 'receive' ? 'اكتب المبلغ اللي أخذته منه.' : 'اكتب المبلغ اللي أعطيته له.', 'error');
+          return;
+        }
+        if (accountId !== 'drawer' && !appData.channels.some(c => c.id === accountId)) {
+          showToast('اختار الحساب الأول.', 'error');
+          return;
+        }
+        if (movement === 'give') {
+          const accountBalance = accountId === 'drawer'
+            ? (Number(appData.cashDrawer) || 0)
+            : (Number(appData.channels.find(c => c.id === accountId)?.balance) || 0);
+          if (amount > accountBalance) {
+            showToast(`رصيد الحساب لا يكفي — المتاح ${formatMoney(accountBalance)} ج.م والمطلوب ${formatMoney(amount)} ج.م.`, 'error');
+            return;
+          }
+        }
       }
 
       if (!Array.isArray(appData.externalLoans)) appData.externalLoans = [];
 
-      if (editingLoanId) {
-        const loan = appData.externalLoans.find(l => l.id === editingLoanId);
-        if (loan) {
-          loan.personName = personName;
-          loan.amount = amount;
-          loan.currency = currency;
-          loan.note = note;
-          persistDataAndSync();
-          resetLoanForm();
-          renderExternalLoansModalList();
-          renderAll();
-          showToast(`تم تحديث مبلغ (${personName}) إلى ${currency === 'USD' ? '$' + formatMoney(amount) + ' USD' : formatMoney(amount) + ' ج.م'}`, 'success');
-          return;
-        }
-        editingLoanId = null;
+      let loan = editingLoanId ? appData.externalLoans.find(l => l.id === editingLoanId) : null;
+      const isNewLoan = !loan;
+      if (!loan) {
+        loan = {
+          id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          personName,
+          amount: 0,
+          currency,
+          note,
+          createdAt: Date.now()
+        };
+        appData.externalLoans.unshift(loan);
       }
 
-      appData.externalLoans.unshift({
-        id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        personName,
-        amount,
-        currency,
-        note,
-        createdAt: Date.now()
-      });
+      loan.personName = personName;
+      loan.currency = currency;
+      loan.note = note;
+
+      if (movement === 'none') {
+        loan.amount = amount;
+      } else {
+        const signedAmount = movement === 'receive' ? amount : -amount;
+        loan.amount = Math.round(((Number(loan.amount) || 0) + signedAmount) * 100) / 100;
+        if (accountId === 'drawer') {
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + signedAmount) * 100) / 100;
+        } else {
+          addToChannelBalance(accountId, signedAmount);
+        }
+        appData.transactions.unshift({
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          channel: accountId,
+          type: movement === 'receive' ? 'in' : 'out',
+          paySource: accountId === 'drawer' ? 'drawer' : 'wallet',
+          sourceId: accountId,
+          amount,
+          customerPaid: amount,
+          myPaid: amount,
+          fee: 0,
+          networkFee: 0,
+          feeMode: movement === 'receive' ? 'loan_receive' : 'loan_pay',
+          settlement: movement === 'receive' ? 'loan_receive' : 'loan_pay',
+          loanId: loan.id,
+          loanPersonName: personName,
+          customerName: personName,
+          customerPhone: '',
+          note: note || (movement === 'receive' ? `أخذت فلوس من ${personName}` : `أعطيت فلوس لـ ${personName}`),
+          date: new Date().toISOString(),
+          createdAt: Date.now()
+        });
+      }
 
       persistDataAndSync();
-      document.getElementById('loanPersonNameInput').value = '';
-      document.getElementById('loanAmountInput').value = '';
-      document.getElementById('loanNoteInput').value = '';
+      resetLoanForm();
       renderExternalLoansModalList();
       renderAll();
-      showToast(`تم تسجيل ${currency === 'USD' ? '$' + formatMoney(amount) + ' USD' : formatMoney(amount) + ' ج.م'} من (${personName})`, 'success');
+
+      const accountName = accountId === 'drawer' ? 'الدرج النقدي' : (appData.channels.find(c => c.id === accountId)?.name || 'الحساب');
+      if (movement === 'receive') {
+        showToast(`تم تسجيل أخذ ${formatMoney(amount)} ج.م من (${personName}) ونزلت في (${accountName}) — رصيده دلوقتي ${formatMoney(loan.amount)} ج.م`, 'success');
+      } else if (movement === 'give') {
+        showToast(`تم تسجيل إعطاء ${formatMoney(amount)} ج.م لـ (${personName}) واتخصمت من (${accountName}) — رصيده دلوقتي ${formatMoney(loan.amount)} ج.م`, 'success');
+      } else if (amount === 0) {
+        showToast(isNewLoan ? `تمت إضافة (${personName}) — تقدر تضيف المبلغ بعدين` : `تم حفظ (${personName}) من غير مبلغ — تقدر تضيف المبلغ بعدين`, 'success');
+      } else {
+        showToast(`تم تسجيل ${currency === 'USD' ? '$' + formatMoney(amount) + ' USD' : formatMoney(amount) + ' ج.م'} لـ (${personName})`, 'success');
+      }
     }
 
     /* ==================== سداد (كلي أو جزئي) قرض خارجي من أي حساب ==================== */
