@@ -136,6 +136,15 @@
     html.glass input[type="range"] {
       accent-color: #10b981;
     }
+    /* إصلاح الشريط السفلي: backdrop-filter على body كان بيخلي أي عنصر fixed يتثبت بالنسبة لطول الصفحة كلها فيتحرك مع السكرول */
+    html.glass body,
+    html.dark.glass body {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    #mobileBottomNav { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 40; }
     header button { flex-shrink: 0; }
     /* قوائم منسدلة: عنوان القسم يدوس عليه فتنزل القائمة */
     .dropdown-list { grid-template-columns: minmax(0, 1fr) !important; }
