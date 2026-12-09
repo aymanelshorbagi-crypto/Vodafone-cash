@@ -136,6 +136,7 @@
     html.glass input[type="range"] {
       accent-color: #10b981;
     }
+    header button { flex-shrink: 0; }
     @media print {
       html.glass body { background: #ffffff !important; }
       html.glass * {
@@ -308,7 +309,7 @@
   </div>
 
   <!-- ==================== نافذة التحكم في شفافية الزجاج ==================== -->
-  <div id="glassModal" class="hidden fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+  <div id="glassModal" style="display:none; position:fixed; inset:0; z-index:9999; align-items:flex-end; justify-content:center; padding:12px; background:rgba(2,6,23,0.6); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900 dark:text-slate-100">
       <div class="flex items-center justify-between">
         <div>
@@ -323,16 +324,31 @@
         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">شفاف أكتر</span>
       </div>
       <div class="text-center text-sm font-black">قوة الشفافية: <span id="glassTransparencyValue" class="num-inline">50%</span></div>
-      <button type="button" onclick="closeModal('glassModal')" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold transition">تمام، كده حلو</button>
+      <button type="button" onclick="closeModal('glassModal')" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold transition">→ رجوع</button>
     </div>
   </div>
+
+  <!-- ==================== قائمة اختيار الحساب ==================== -->
+  <div id="accountPickerModal" style="display:none; position:fixed; inset:0; z-index:9998; align-items:flex-end; justify-content:center; padding:12px; background:rgba(2,6,23,0.6); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:86vh; display:flex; flex-direction:column;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base sm:text-lg font-black">اختر الحساب</h3>
+        <button type="button" onclick="closeModal('accountPickerModal')" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">→ رجوع</button>
+      </div>
+      <input type="text" id="accountPickerSearch" oninput="renderAccountPickerList(this.value)" placeholder="ابحث باسم الحساب أو الرقم..." class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold" />
+      <div id="accountPickerList" class="overflow-y-auto space-y-2 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- زر رجوع عائم -->
+  <button type="button" id="appBackBtn" onclick="appBack()" class="fixed bottom-24 lg:bottom-6 left-3 z-40 min-h-[48px] px-4 py-2.5 rounded-2xl bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 text-sm font-extrabold shadow-xl border border-white/20 backdrop-blur-md active:scale-95 transition">→ رجوع</button>
 
   <!-- ==================== شريط التنبيهات العائم (Toast) ==================== -->
   <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
   <!-- ==================== 2. الهيدر العلوي ==================== -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <!-- الشعار والعنوان -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
@@ -349,7 +365,7 @@
       </div>
 
       <!-- أزرار الإجراءات السريعة في الهيدر -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 order-3 w-full sm:order-none sm:w-auto overflow-x-auto no-scrollbar pb-0.5">
         <button type="button" onclick="openGlobalSearchModal()" title="بحث شامل في كل العمليات والعملاء (Ctrl + K)" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-emerald-500/15 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition active:scale-95">
           <span>🔍</span>
           <span class="hidden sm:inline">بحث شامل</span>
@@ -576,17 +592,10 @@
             <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300">الخطوة 1: اختر المحفظة أو انستاباي أو ماكينة فوري</h3>
             <button type="button" onclick="switchView('wallets')" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">+ إدارة الحسابات</button>
           </div>
-          <div id="wizardChannelCards" class="flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto no-scrollbar pb-2 pt-1 px-1 snap-x snap-mandatory scroll-smooth">
-            <!-- يُملأ ديناميكياً بكل الحسابات والصور -->
-          </div>
-          <div class="flex items-center justify-between gap-2 lg:hidden">
-            <button type="button" onclick="slideWizardChannel(-1)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">→ السابق</button>
-            <div class="min-w-0 text-center">
-              <div id="wizardChannelDots" class="flex items-center justify-center gap-1.5"></div>
-              <div id="wizardChannelCounter" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">اسحب يمين وشمال أو استخدم الأسهم</div>
-            </div>
-            <button type="button" onclick="slideWizardChannel(1)" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">التالي ←</button>
-          </div>
+          <button type="button" id="wizardChannelPickerBtn" onclick="openAccountPicker()" class="w-full min-h-[76px] p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35 text-right transition active:scale-[0.99]">
+            <!-- يُملأ ديناميكياً بالحساب المختار -->
+          </button>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-2">دوس على الحساب وهتنزلك قائمة بكل الحسابات تختار منها.</p>
           <div class="flex justify-end pt-1">
             <button type="button" onclick="goToWizardStep(2)" class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition active:scale-98">
               التالي: تحديد نوع العملية ←
@@ -639,7 +648,7 @@
 
           <div class="flex items-center justify-between gap-3 pt-1">
             <button type="button" onclick="goToWizardStep(1)" class="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#1e293b] text-slate-700 dark:text-slate-300 font-bold text-sm transition">
-              → السابق
+              → رجوع
             </button>
             <button type="button" onclick="goToWizardStep(3)" class="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
               التالي: الفلوس والربح التلقائي ←
@@ -766,7 +775,7 @@
 
           <div class="flex items-center justify-between gap-3 pt-1">
             <button type="button" onclick="goToWizardStep(2)" class="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#1e293b] text-slate-700 dark:text-slate-300 font-bold text-sm transition">
-              → السابق
+              → رجوع
             </button>
             <button type="button" onclick="goToWizardStep(4)" class="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
               التالي: بيانات العميل والتأكيد ←
@@ -810,7 +819,7 @@
 
           <div class="flex items-center justify-between gap-3 pt-1">
             <button type="button" onclick="goToWizardStep(3)" class="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-100 dark:bg-[#1e293b] text-slate-700 dark:text-slate-300 font-bold text-sm transition">
-              → السابق
+              → رجوع
             </button>
             <button type="button" onclick="submitTransaction()" class="flex-1 sm:flex-none min-h-[50px] px-7 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-lg shadow-emerald-600/20 transition active:scale-98">
               ✓ حفظ وتأكيد العملية
@@ -2724,7 +2733,7 @@ service cloud.firestore {
 
     function openGlassModal() {
       initGlass();
-      document.getElementById('glassModal').classList.remove('hidden');
+      document.getElementById('glassModal').style.display = 'flex';
     }
 
     /* ==================== توليد أيقونة التطبيق و Manifest ==================== */
@@ -4323,71 +4332,80 @@ service cloud.firestore {
       return 'محفظة';
     }
 
-    function renderWizardChannelCards(scrollToSelected = false) {
-      const container = document.getElementById('wizardChannelCards');
+    function renderWizardChannelCards() {
       const activeCh = getChannelById(wizardState.channelId);
       if (activeCh) {
         document.getElementById('wizardActiveChannelPill').textContent = activeCh.name;
         const step3Badge = document.getElementById('step3ChannelBadge');
         if (step3Badge) step3Badge.textContent = `الحساب المختار: ${activeCh.name}`;
+        const pickerBtn = document.getElementById('wizardChannelPickerBtn');
+        if (pickerBtn) {
+          const st = computeChannelStats(activeCh.id);
+          pickerBtn.innerHTML = `
+            <span class="flex items-center justify-between gap-3 w-full">
+              <span class="flex items-center gap-3 min-w-0">
+                ${getChannelLogoHtml(activeCh, 'w-11 h-11 shrink-0')}
+                <span class="min-w-0">
+                  <span class="block font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(activeCh.name)}</span>
+                  <span class="block text-[11px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(activeCh.phone || getCategoryLabel(activeCh.category))} • الرصيد: ${formatMoney(st.balance)} ج.م</span>
+                </span>
+              </span>
+              <span class="shrink-0 text-center">
+                <span class="block text-lg leading-none">⌄</span>
+                <span class="block text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">غيّر الحساب</span>
+              </span>
+            </span>`;
+        }
       }
+      renderAccountPickerList(document.getElementById('accountPickerSearch')?.value || '');
+      updateWizardStepUI();
+    }
 
-      container.innerHTML = appData.channels.map(ch => {
+    function renderAccountPickerList(filter = '') {
+      const listEl = document.getElementById('accountPickerList');
+      if (!listEl) return;
+      const q = String(filter || '').trim().toLowerCase();
+      const channels = appData.channels.filter(ch => !q
+        || ch.name.toLowerCase().includes(q)
+        || String(ch.phone || '').includes(q)
+        || getCategoryLabel(ch.category).includes(q));
+      if (!channels.length) {
+        listEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">مفيش حساب بالاسم ده.</div>';
+        return;
+      }
+      listEl.innerHTML = channels.map(ch => {
         const selected = ch.id === wizardState.channelId;
         const st = computeChannelStats(ch.id);
-        const cardStyle = selected
-          ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35 ring-2 ring-emerald-500/30'
-          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] hover:border-slate-300 dark:hover:border-slate-700';
-
         return `
-          <button type="button" data-wizard-channel="${ch.id}" onclick="selectWizardChannel('${ch.id}')" class="snap-center shrink-0 basis-[82%] sm:basis-[58%] lg:basis-auto min-h-[118px] p-4 rounded-2xl border text-right transition flex flex-col justify-between gap-3 ${cardStyle}">
-            <div class="flex items-start justify-between gap-2 w-full">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${getChannelLogoHtml(ch, 'w-11 h-11 shrink-0')}
-                <div class="min-w-0">
-                  <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(ch.name)}</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || getCategoryLabel(ch.category))}</div>
-                </div>
-              </div>
-              ${selected ? '<span class="px-2 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-black shrink-0">✓ المختار</span>' : ''}
-            </div>
-            <div class="w-full pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-sm">
-              <span class="text-slate-500 dark:text-slate-400">الرصيد:</span>
-              <span class="font-black num-inline text-slate-900 dark:text-white">${formatMoney(st.balance)} ج.م</span>
-            </div>
-          </button>
-        `;
+          <button type="button" onclick="selectWizardChannel('${ch.id}')" class="w-full min-h-[64px] p-3 rounded-2xl border text-right transition flex items-center justify-between gap-3 ${selected ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16]'}">
+            <span class="flex items-center gap-3 min-w-0">
+              ${getChannelLogoHtml(ch, 'w-10 h-10 shrink-0')}
+              <span class="min-w-0">
+                <span class="block font-extrabold text-sm text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(ch.name)}</span>
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || getCategoryLabel(ch.category))}</span>
+              </span>
+            </span>
+            <span class="shrink-0 text-left">
+              <span class="block font-black num-inline text-sm text-slate-900 dark:text-white">${formatMoney(st.balance)} ج.م</span>
+              ${selected ? '<span class="block text-[10px] font-black text-emerald-600 dark:text-emerald-400">✓ المختار</span>' : ''}
+            </span>
+          </button>`;
       }).join('');
+    }
 
-      const activeIndex = Math.max(0, appData.channels.findIndex(ch => ch.id === wizardState.channelId));
-      const dotsEl = document.getElementById('wizardChannelDots');
-      if (dotsEl) {
-        dotsEl.innerHTML = appData.channels.map((ch, i) => `<span class="rounded-full transition-all ${i === activeIndex ? 'w-5 h-2 bg-emerald-500' : 'w-2 h-2 bg-slate-300 dark:bg-slate-700'}"></span>`).join('');
-      }
-      const counterEl = document.getElementById('wizardChannelCounter');
-      if (counterEl && appData.channels.length) {
-        counterEl.textContent = `${activeIndex + 1} / ${appData.channels.length} — ${appData.channels[activeIndex]?.name || ''}`;
-      }
-      if (scrollToSelected) {
-        const selectedCard = container.querySelector(`[data-wizard-channel="${wizardState.channelId}"]`);
-        if (selectedCard) selectedCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-
-      updateWizardStepUI();
+    function openAccountPicker() {
+      const search = document.getElementById('accountPickerSearch');
+      if (search) search.value = '';
+      renderAccountPickerList('');
+      document.getElementById('accountPickerModal').style.display = 'flex';
     }
 
     function selectWizardChannel(id) {
       wizardState.channelId = id;
-      renderWizardChannelCards(true);
+      closeModal('accountPickerModal');
+      renderWizardChannelCards();
       updateStep3FieldLabels();
       updateWizardCalculation();
-    }
-
-    function slideWizardChannel(direction) {
-      if (!appData.channels.length) return;
-      const currentIndex = Math.max(0, appData.channels.findIndex(ch => ch.id === wizardState.channelId));
-      const nextIndex = (currentIndex + direction + appData.channels.length) % appData.channels.length;
-      selectWizardChannel(appData.channels[nextIndex].id);
     }
 
     function selectTxType(type) {
@@ -8747,7 +8765,10 @@ service cloud.firestore {
     }
 
     /* ==================== التنقل بين الأقسام (Responsive Views) ==================== */
+    let currentViewName = 'home';
+
     function switchView(viewName) {
+      currentViewName = viewName;
       document.querySelectorAll('.app-view').forEach(sec => {
         if (sec.id === `view-${viewName}`) {
           sec.classList.remove('hidden');
@@ -8774,7 +8795,27 @@ service cloud.firestore {
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      if (id === 'glassModal' || id === 'accountPickerModal') el.style.display = 'none';
+    }
+
+    function appBack() {
+      const glass = document.getElementById('glassModal');
+      if (glass && glass.style.display === 'flex') { closeModal('glassModal'); return; }
+      const picker = document.getElementById('accountPickerModal');
+      if (picker && picker.style.display === 'flex') { closeModal('accountPickerModal'); return; }
+      if (currentViewName === 'home' && wizardState.step > 1) {
+        goToWizardStep(wizardState.step - 1);
+        return;
+      }
+      if (currentViewName !== 'home') {
+        switchView('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function showConfirmModal({ title, message, confirmText, confirmClass, onConfirm }) {
