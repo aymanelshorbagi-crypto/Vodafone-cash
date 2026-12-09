@@ -401,6 +401,8 @@
           <span>•</span>
           <span>عند التجار: <strong id="kpiNetReceivables" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</span>
           <span>•</span>
+          <span>رزان: <strong id="kpiNetRazan" class="num-inline text-pink-600 dark:text-pink-400">0</strong> ج.م</span>
+          <span>•</span>
           <span>اللي عليا: <strong id="kpiNetLiabilities" class="num-inline text-rose-600 dark:text-rose-400">0</strong> ج.م</span>
         </div>
         <div id="kpiNetUsdNote" class="mt-1 text-[10px] text-slate-400 hidden"></div>
@@ -516,12 +518,13 @@
 
           <!-- مصدر الدفع — يظهر فقط لعمليات الدفع (out): من المحفظة ولا من الدرج النقدي؟ -->
           <div id="wizardPaySourceWrap" class="hidden">
-            <label for="txPaySourceSelect" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">مصدر الدفع — الفلوس اللي هتدفعها للخدمة هتطلع منين؟</label>
+            <label for="txPaySourceSelect" id="txPaySourceLabel" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">مصدر الدفع — الفلوس اللي هتدفعها للخدمة هتطلع منين؟</label>
             <select id="txPaySourceSelect" onchange="selectPaySource(this.value)" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white">
-              <option value="wallet">من المحفظة / الماكينة المختارة</option>
+              <option value="wallet" id="txPaySourceWalletOpt">من المحفظة / الماكينة المختارة</option>
               <option value="drawer" id="txPaySourceDrawerOpt">💵 من الدرج النقدي</option>
+              <option value="external" id="txPaySourceExternalOpt">من بره الدفتر (بنك / كاش خارج الدرج)</option>
             </select>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">اختار «من الدرج النقدي» لما تدفع كاش من الدرج بإيدك — المبلغ هيتخصم من الدرج مش من رصيد المحفظة.</p>
+            <p id="txPaySourceHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">اختار «من الدرج النقدي» لما تدفع كاش من الدرج بإيدك — المبلغ هيتخصم من الدرج مش من رصيد المحفظة.</p>
           </div>
 
           <div class="flex items-center justify-between gap-3 pt-1">
@@ -717,7 +720,7 @@
     </section>
 
     <!-- ==================== القسم 2: محافظي وانستاباي وفوري ==================== -->
-    <section id="view-wallets" class="app-view hidden lg:block space-y-6">
+    <section id="view-wallets" class="app-view hidden space-y-6">
       <div class="p-3.5 rounded-2xl bg-gradient-to-l from-sky-500/15 via-white to-white dark:from-sky-950/50 dark:via-[#111827] dark:to-[#111827] border border-sky-500/30 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="font-black text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -1108,7 +1111,7 @@
           </div>
           <div>
             <label for="razanSaleDateInput" class="block text-xs font-bold mb-1">تاريخ البيع</label>
-            <input type="datetime-local" id="razanSaleDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+            <input type="datetime-local" id="razanSaleDateInput" dir="ltr" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
             <label for="razanSaleNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
@@ -1177,7 +1180,7 @@
           </div>
           <div>
             <label for="razanExpDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
-            <input type="datetime-local" id="razanExpDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+            <input type="datetime-local" id="razanExpDateInput" dir="ltr" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
             <label for="razanExpNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
@@ -1203,7 +1206,7 @@
           </div>
           <div>
             <label for="razanCapDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
-            <input type="datetime-local" id="razanCapDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+            <input type="datetime-local" id="razanCapDateInput" dir="ltr" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
             <label for="razanCapNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
@@ -1409,7 +1412,7 @@
         <h3 class="text-base font-black">⚡ تغذية مكن فوري</h3>
         <button type="button" onclick="closeModal('fawryFeedModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب. العمولات بتتضاف لربح اليوم. (رصيد المشتريات حساب خاص بيك — بتغذيه أنت من حساباتك من كارت المشتريات نفسه).</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">المندوب بيغذي المكن كل يومين — سجّل تغذية الرصيد الأساسي ورصيد Air Time، وعمولة الربح بتاعة كل واحد فيهم، واختار هتحاسب المندوب من أنهي حساب والعمولة بتوصلك إزاي فعلياً. العمولات بتتضاف لربح اليوم وبتتحرك في الحساب اللي تختاره. (رصيد المشتريات حساب خاص بيك — بتغذيه أنت من حساباتك من كارت المشتريات نفسه).</p>
       <div class="space-y-3">
         <div>
           <label for="feedMachineSelect" class="block text-xs font-bold mb-1">الماكينة</label>
@@ -1447,6 +1450,15 @@
         <div>
           <label for="feedPayFromSelect" class="block text-xs font-bold mb-1">أحاسب المندوب من أنهي حساب؟</label>
           <select id="feedPayFromSelect" onchange="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+        </div>
+        <div>
+          <label for="feedCommissionDestinationSelect" class="block text-xs font-bold mb-1">عمولة التغذية بتوصلك إزاي؟</label>
+          <select id="feedCommissionDestinationSelect" onchange="updateFawryFeedPreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
+            <option value="drawer">💵 كاش في الدرج</option>
+            <option value="machine">⚡ رصيد زيادة على الماكينة</option>
+            <option value="net_payment">🧾 بتتخصم من حساب المندوب (أدفع الصافي)</option>
+          </select>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">اختار اللي بيحصل فعلياً عشان العمولة تظهر في الفلوس الحقيقية مش في الربح بس.</p>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1771,8 +1783,9 @@ service cloud.firestore {
         <div id="editTxPaySourceWrap">
           <label for="editTxPaySource" class="block text-xs font-extrabold mb-1">مصدر الدفع</label>
           <select id="editTxPaySource" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
-            <option value="wallet">من المحفظة / الحساب المختار</option>
+            <option value="wallet" id="editTxPaySourceWalletOpt">من المحفظة / الحساب المختار</option>
             <option value="drawer">💵 من الدرج النقدي</option>
+            <option value="external" id="editTxPaySourceExternalOpt">من بره الدفتر (بنك / كاش خارج الدرج)</option>
           </select>
         </div>
 
@@ -1912,7 +1925,7 @@ service cloud.firestore {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="salaryDateInput" class="block text-xs font-bold mb-1">تاريخ الاستلام</label>
-            <input type="datetime-local" id="salaryDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+            <input type="datetime-local" id="salaryDateInput" dir="ltr" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
             <label for="salaryNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
@@ -1959,7 +1972,7 @@ service cloud.firestore {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="manualProfitDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
-            <input type="datetime-local" id="manualProfitDateInput" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+            <input type="datetime-local" id="manualProfitDateInput" dir="ltr" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
             <label for="manualProfitNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
@@ -2737,10 +2750,30 @@ service cloud.firestore {
         if (normChannel === 'fawry_pos1') normChannel = 'fawry_pos1_main';
         if (normChannel === 'fawry_pos2') normChannel = 'fawry_pos2_main';
 
+        // مصدر الدفع لازم يفضل محفوظ بعد إعادة فتح الدفتر، وإلا عملية الدرج
+        // هتتحسب غلط على ليمت المحفظة المختارة.
+        let paySource = ['drawer', 'wallet', 'none', 'external'].includes(t.paySource) ? t.paySource : '';
+        let sourceId = t.sourceId || '';
+        const noteText = t.note || '';
+        if (!paySource && t.feeMode === 'merchant_receivable') {
+          paySource = noteText === 'أعطيت للتاجر' ? 'drawer' : 'none';
+        }
+        if (!paySource && ['razan_expense', 'razan_shipping', 'razan_capital'].includes(t.feeMode)) {
+          paySource = noteText.includes('الدرج النقدي') ? 'drawer' : 'wallet';
+        }
+        if (!sourceId && t.feeMode === 'razan_sale') {
+          sourceId = noteText.includes('وصل على (💵 الدرج النقدي)') ? 'drawer' : normChannel;
+        }
+        if (!paySource && normChannel === 'drawer') paySource = 'drawer';
+        if (paySource === 'drawer' && !sourceId) sourceId = 'drawer';
+
         return {
           id: t.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
           channel: normChannel,
           type: normType,
+          paySource,
+          sourceId,
+          commissionDestination: ['drawer', 'machine', 'net_payment'].includes(t.commissionDestination) ? t.commissionDestination : '',
           amount,
           customerPaid,
           myPaid,
@@ -3152,8 +3185,9 @@ service cloud.firestore {
         let lastMonthOut = 0;
         for (const tx of appData.transactions) {
           if (!isSameMonth(tx.date || tx.createdAt, lastMonth)) continue;
-          if (tx.type === 'out') lastMonthOut += Number(tx.amount) || 0;
-          else if (tx.type === 'internal_transfer' && tx.fromChannel) lastMonthOut += Number(tx.myPaid) || 0;
+          const notWallet = tx.paySource === 'drawer' || tx.paySource === 'none' || tx.sourceId === 'drawer' || tx.feeMode === 'merchant_receivable';
+          if (tx.type === 'out' && !notWallet) lastMonthOut += Number(tx.amount) || 0;
+          else if (tx.type === 'internal_transfer' && tx.fromChannel && tx.fromChannel !== 'drawer') lastMonthOut += Number(tx.myPaid) || 0;
         }
         const carried = [];
         for (const c of appData.channels) {
@@ -3559,7 +3593,8 @@ service cloud.firestore {
           return;
         }
         const remote = snap.data();
-        const restored = await decryptPayloadWithPin(remote.encrypted, sessionPin);
+        const decrypted = await decryptPayloadWithPin(remote.encrypted, sessionPin);
+        const restored = await unpackBackupPayloadObject(decrypted);
         appData = normalizeAppData(restored);
         saveLocalDataOnly();
         renderAll();
@@ -3892,7 +3927,9 @@ service cloud.firestore {
       let dayIn = 0, dayOut = 0, dayProfit = 0, monthOut = 0;
 
       for (const tx of appData.transactions) {
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
+        if (tx.feeMode === 'balance_adjust') continue;
+        if (tx.settlement === 'debt_settled_in' && (tx.paySource || 'drawer') === 'drawer') continue;
+        if ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer') continue;
         const txDate = new Date(tx.date || tx.createdAt || Date.now());
         const txKey = toDateKey(txDate);
 
@@ -3913,17 +3950,29 @@ service cloud.firestore {
           continue;
         }
 
+        if (tx.type === 'fawry_feed' && tx.feedSource === channelId) {
+          const feedPaid = Math.max(0, (Number(tx.amount) || 0) - (tx.commissionDestination === 'net_payment' ? (Number(tx.fee) || 0) : 0));
+          totalOut += feedPaid;
+          if (txKey === refKey) dayOut += feedPaid;
+          if (isSameMonth(txDate, refDate)) monthOut += feedPaid;
+        }
+
         if (tx.channel !== channelId) continue;
 
         const amt = Number(tx.amount) || 0;
         const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
 
+        // فلوس الدرج (أو تسجيل دين بدون خصم) مش فلوس محفظة، فلا تدخل في
+        // داخل/خارج المحفظة ولا تستهلك ليمتها اليومي أو الشهري.
+        const notWalletMoney = tx.paySource === 'drawer' || tx.paySource === 'none' || tx.sourceId === 'drawer' || tx.feeMode === 'merchant_receivable';
         if (tx.type === 'in' || tx.type === 'topup' || tx.type === 'fawry_feed') {
-          totalIn += amt;
-          if (txKey === refKey) dayIn += amt;
+          if (tx.type === 'fawry_feed' || !notWalletMoney) {
+            const inAmt = tx.type === 'fawry_feed' && tx.commissionDestination === 'machine' ? amt + (Number(tx.fee) || 0) : amt;
+            totalIn += inAmt;
+            if (txKey === refKey) dayIn += inAmt;
+          }
         } else if (tx.type === 'out') {
-          // عمليات الدفع من الدرج النقدي لا تخصم من رصيد المحفظة ولا من ليمتها
-          if (tx.paySource !== 'drawer') {
+          if (!notWalletMoney) {
             totalOut += amt;
             if (txKey === refKey) dayOut += amt;
             if (isSameMonth(txDate, refDate)) monthOut += amt;
@@ -3961,7 +4010,7 @@ service cloud.firestore {
       const map = new Map();
       for (const tx of appData.transactions) {
         if (tx.type === 'internal_transfer' || tx.type === 'fawry_feed') continue;
-        if (tx.feeMode === 'external_loan' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') continue;
+        if (['external_loan', 'razan_expense', 'razan_shipping', 'razan_sale', 'razan_capital', 'salary', 'home_expense', 'manual_profit', 'cash_adjust', 'balance_adjust', 'loan_pay', 'loan_receive'].includes(tx.feeMode)) continue;
         const name = (tx.customerName || 'عميل نقدي').trim();
         const key = name.toLowerCase();
         if (!map.has(key)) {
@@ -3988,15 +4037,18 @@ service cloud.firestore {
         const netFee = Number(tx.networkFee) || 0;
         const netProfit = fee - netFee;
         const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
+        const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
 
         if (tx.type === 'in' || tx.type === 'topup') entry.totalIn += amt;
         if (tx.type === 'out') entry.totalOut += amt;
         entry.totalProfit += netProfit;
 
-        if (tx.settlement === 'due_from_customer') {
+        if (tx.settlement === 'due_from_customer' && tx.type === 'out') {
+          // دفعت للخدمة والعميل لسه هيدفع اللي أخدته منه
           entry.dueFromCustomer += custPaid;
-        } else if (tx.settlement === 'due_to_customer') {
-          entry.dueToCustomer += custPaid;
+        } else if (tx.settlement === 'due_to_customer' && tx.type === 'in') {
+          // استلمت على المحفظة ولسه هتسلّم العميل الكاش بعد خصم عمولتك
+          entry.dueToCustomer += myPaid;
         } else if (tx.settlement === 'debt_settled_in') {
           entry.settledIn += amt;
         } else if (tx.settlement === 'debt_settled_out') {
@@ -4034,6 +4086,20 @@ service cloud.firestore {
       return { egp, usd };
     }
 
+    function getRazanNetAsset() {
+      const rz = getRazanData();
+      const capitalTotal = rz.capital.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+      const productCost = rz.sales.reduce((sum, x) => sum + (Number(x.cost) || 0) * (Number(x.qty) || 0), 0);
+      const receivables = rz.sales.reduce((sum, x) => {
+        const saleTotal = (Number(x.price) || 0) * (Number(x.qty) || 0) + (Number(x.shipCharged) || 0);
+        return sum + Math.max(0, saleTotal - (Number(x.received) || 0));
+      }, 0);
+      // الشحن والمصاريف اتخصموا أصلاً من الحساب المختار، فمش بنخصمهم تاني هنا.
+      // الأصل الصافي = رأس المال − تكلفة البضاعة المباعة + متبقي تحصيل العملاء،
+      // وده بيمثل الكاش/البضاعة اللي لسه في المتجر + اللي لينا عند العملاء.
+      return Math.round((capitalTotal - productCost + receivables) * 100) / 100;
+    }
+
     function renderTopKpis() {
       const now = new Date();
       const walletsSum = appData.channels.filter(c => c.category === 'wallet').reduce((s, c) => s + (Number(c.balance) || 0), 0);
@@ -4043,7 +4109,7 @@ service cloud.firestore {
       let todayProfit = 0, totalProfit = 0, todayCount = 0, yesterdayProfit = 0;
       const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
       for (const tx of appData.transactions) {
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
+        if (tx.feeMode === 'balance_adjust' || tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
         const p = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
         totalProfit += p;
         if (isSameDay(tx.date || tx.createdAt, now)) {
@@ -4060,7 +4126,8 @@ service cloud.firestore {
       // صافي ما أملك = (كل الحسابات + الدرج + اللي عند التجار) − (اللي عليا للتجار + فلوس الناس)
       const accountsSum = walletsSum + instapaySum + fawrySum;
       const liabilitiesSum = totalDueTo + loansTotals.egp;
-      const netWorth = accountsSum + (Number(appData.cashDrawer) || 0) + receivablesSum - liabilitiesSum;
+      const razanAsset = getRazanNetAsset();
+      const netWorth = accountsSum + (Number(appData.cashDrawer) || 0) + receivablesSum + razanAsset - liabilitiesSum;
 
       document.getElementById('kpiDrawerBalance').innerHTML = `${formatMoney(appData.cashDrawer)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiWalletsBalance').innerHTML = `${formatMoney(walletsSum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
@@ -4078,6 +4145,7 @@ service cloud.firestore {
       document.getElementById('kpiNetAccounts').textContent = formatMoney(accountsSum);
       document.getElementById('kpiNetDrawer').textContent = formatMoney(appData.cashDrawer);
       document.getElementById('kpiNetReceivables').textContent = formatMoney(receivablesSum);
+      document.getElementById('kpiNetRazan').textContent = formatMoney(razanAsset);
       document.getElementById('kpiNetLiabilities').textContent = formatMoney(liabilitiesSum);
       const netEl = document.getElementById('kpiNetWorth');
       netEl.innerHTML = `${formatMoney(netWorth)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
@@ -4155,7 +4223,7 @@ service cloud.firestore {
     }
 
     function selectPaySource(source) {
-      wizardState.paySource = source === 'drawer' ? 'drawer' : 'wallet';
+      wizardState.paySource = ['drawer', 'external'].includes(source) ? source : 'wallet';
       updateWizardCalculation();
       renderWizardFinalSummary();
     }
@@ -4256,13 +4324,30 @@ service cloud.firestore {
           : 'tx-type-card min-h-[76px] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] hover:border-slate-300 dark:hover:border-slate-700 text-right transition';
       });
 
-      // اختيار مصدر الدفع يظهر فقط لعمليات الدفع (out)
+      // مصدر الدفع يظهر للدفع (out) ولتغذية الرصيد (topup)
       const payWrap = document.getElementById('wizardPaySourceWrap');
       if (payWrap) {
-        if (wizardState.type === 'out') {
+        if (wizardState.type === 'out' || wizardState.type === 'topup') {
           payWrap.classList.remove('hidden');
           const drawerOpt = document.getElementById('txPaySourceDrawerOpt');
           if (drawerOpt) drawerOpt.textContent = '💵 من الدرج النقدي (' + formatMoney(Number(appData.cashDrawer) || 0) + ' ج.م)';
+          const walletOpt = document.getElementById('txPaySourceWalletOpt');
+          const externalOpt = document.getElementById('txPaySourceExternalOpt');
+          const payLabel = document.getElementById('txPaySourceLabel');
+          const payHint = document.getElementById('txPaySourceHint');
+          if (wizardState.type === 'topup') {
+            if (walletOpt) walletOpt.classList.add('hidden');
+            if (externalOpt) externalOpt.classList.remove('hidden');
+            if (!['drawer', 'external'].includes(wizardState.paySource)) wizardState.paySource = 'drawer';
+            if (payLabel) payLabel.textContent = 'تكلفة التغذية هتطلع منين؟';
+            if (payHint) payHint.textContent = 'من الدرج: التكلفة هتتخصم من الدرج. من بره الدفتر: فلوس من بنك أو كاش خارج الدرج، ومش هتتخصم من الدرج.';
+          } else {
+            if (walletOpt) walletOpt.classList.remove('hidden');
+            if (externalOpt) externalOpt.classList.add('hidden');
+            if (wizardState.paySource === 'external') wizardState.paySource = 'wallet';
+            if (payLabel) payLabel.textContent = 'مصدر الدفع — الفلوس اللي هتدفعها للخدمة هتطلع منين؟';
+            if (payHint) payHint.textContent = 'اختار «من الدرج النقدي» لما تدفع كاش من الدرج بإيدك — المبلغ هيتخصم من الدرج مش من رصيد المحفظة.';
+          }
           const paySel = document.getElementById('txPaySourceSelect');
           if (paySel) paySel.value = wizardState.paySource || 'wallet';
         } else {
@@ -4323,7 +4408,7 @@ service cloud.firestore {
       const customerPaid = parseFloat(document.getElementById('txCustomerPaidInput').value) || 0;
       const myPaidRaw = document.getElementById('txMyPaidInput').value;
       const myPaid = myPaidRaw === '' ? customerPaid : (parseFloat(myPaidRaw) || 0);
-      const profit = wizardState.type === 'topup' ? 0 : Math.round((customerPaid - myPaid) * 100) / 100;
+      const profit = Math.round((customerPaid - myPaid) * 100) / 100;
       return { customerPaid, myPaid, profit };
     }
 
@@ -4359,7 +4444,9 @@ service cloud.firestore {
         cashEffect = settlementVal === 'cash' ? `-${formatMoney(myPaid)} ج.م من الدرج` : 'بدون أثر على الدرج (آجل)';
       } else {
         walletDelta = customerPaid;
-        cashEffect = `تغذية رصيد (+${formatMoney(customerPaid)} ج.م)`;
+        cashEffect = paySourceVal === 'drawer'
+          ? `-${formatMoney(myPaid)} ج.م من الدرج (تكلفة التغذية)`
+          : 'بدون خصم من الدرج (من بره الدفتر)';
       }
 
       const wEl = document.getElementById('calcWalletEffect');
@@ -4376,6 +4463,9 @@ service cloud.firestore {
       const warnEl = document.getElementById('wizardLimitWarning');
       const warns = [];
 
+      if (wizardState.type === 'topup' && (wizardState.paySource || 'drawer') === 'drawer' && myPaid > (Number(appData.cashDrawer) || 0)) {
+        warns.push(`تنبيه الدرج: تكلفة التغذية (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(Number(appData.cashDrawer) || 0)} ج.م).`);
+      }
       if (wizardState.type === 'out') {
         if ((wizardState.paySource || 'wallet') === 'drawer') {
           if (myPaid > (Number(appData.cashDrawer) || 0)) warns.push(`تنبيه الدرج: المبلغ (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(Number(appData.cashDrawer) || 0)} ج.م).`);
@@ -4414,9 +4504,10 @@ service cloud.firestore {
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الحساب / الماكينة:</span><strong>${escapeHtml(ch.name)}</strong></div>
         <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">نوع العملية:</span><strong>${typeNames[wizardState.type]}</strong></div>
         ${wizardState.type === 'out' ? `<div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">مصدر الدفع:</span><strong>${(wizardState.paySource || 'wallet') === 'drawer' ? '💵 الدرج النقدي' : 'من ' + escapeHtml(ch.name)}</strong></div>` : ''}
-        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الفلوس اللي أخدتها من العميل:</span><strong class="num-inline">${formatMoney(customerPaid)} ج.م</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">الفلوس اللي دفعتها للخدمة:</span><strong class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(myPaid)} ج.م</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">حالة السداد:</span><strong>${settleNames[settlement]}</strong></div>
+        ${wizardState.type === 'topup' ? `<div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">مصدر تكلفة التغذية:</span><strong>${(wizardState.paySource || 'drawer') === 'drawer' ? '💵 الدرج النقدي' : 'من بره الدفتر'}</strong></div>` : ''}
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">${wizardState.type === 'topup' ? 'قيمة التغذية المضافة:' : wizardState.type === 'in' ? 'المبلغ المستلم على الحساب:' : 'الفلوس اللي أخدتها من العميل:'}</span><strong class="num-inline">${formatMoney(customerPaid)} ج.م</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">${wizardState.type === 'topup' ? 'تكلفة التغذية المدفوعة:' : wizardState.type === 'in' ? 'الفلوس اللي هتسلّمها للعميل كاش:' : 'الفلوس اللي دفعتها للخدمة:'}</span><strong class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(myPaid)} ج.م</strong></div>
+        ${wizardState.type !== 'topup' ? `<div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">حالة السداد:</span><strong>${settleNames[settlement]}</strong></div>` : ''}
         <div class="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800"><span class="text-slate-500 dark:text-slate-400">الربح المحسوب تلقائياً:</span><strong class="num-inline text-emerald-600 dark:text-emerald-400 font-black">${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م</strong></div>
       `;
     }
@@ -4429,13 +4520,30 @@ service cloud.firestore {
         return;
       }
 
-      const customerName = document.getElementById('txCustomerName').value.trim() || 'عميل نقدي';
+      const rawCustomerName = document.getElementById('txCustomerName').value.trim();
       const customerPhone = document.getElementById('txCustomerPhone').value.trim();
       const settlement = document.getElementById('txSettlementSelect').value;
+      if (settlement !== 'cash' && !rawCustomerName) {
+        showToast('يرجى إدخال اسم العميل أو التاجر للعمليات الآجلة.', 'error');
+        return;
+      }
+      if (wizardState.type === 'out' && settlement === 'due_to_customer') {
+        showToast('اختيار آجل غلط: في عملية الدفع، الآجل الصح هو «ليا عند العميل» لو العميل لسه هيدفع نقدي.', 'error');
+        return;
+      }
+      if (wizardState.type === 'in' && settlement === 'due_from_customer') {
+        showToast('اختيار آجل غلط: في عملية الاستلام، الآجل الصح هو «آجل للعميل» لو لسه هتسلّمه الكاش.', 'error');
+        return;
+      }
+      if (wizardState.type === 'topup' && settlement !== 'cash') {
+        showToast('تغذية الرصيد مفيهاش آجل — اختار «نقدي» وحدد مصدر تكلفة التغذية.', 'error');
+        return;
+      }
+      const customerName = rawCustomerName || 'عميل نقدي';
       const note = document.getElementById('txNoteInput').value.trim();
       const dateRaw = document.getElementById('txDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
-      const paySource = wizardState.type === 'out' ? (wizardState.paySource || 'wallet') : 'wallet';
+      const paySource = wizardState.type === 'out' ? (wizardState.paySource || 'wallet') : wizardState.type === 'topup' ? (wizardState.paySource || 'drawer') : 'wallet';
 
       let baseAmount = wizardState.type === 'out' ? myPaid : customerPaid;
 
@@ -4458,6 +4566,13 @@ service cloud.firestore {
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         }
       } else {
+        if (paySource === 'drawer') {
+          if (myPaid > (Number(appData.cashDrawer) || 0)) {
+            showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
+            return;
+          }
+          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
+        }
         ch.balance = Math.round(((Number(ch.balance) || 0) + customerPaid) * 100) / 100;
       }
 
@@ -4661,17 +4776,26 @@ service cloud.firestore {
       const machineId = document.getElementById('feedMachineSelect').value;
       const { main, air } = feedMachineChannels(machineId);
       const payFrom = document.getElementById('feedPayFromSelect').value;
+      const commissionDestination = document.getElementById('feedCommissionDestinationSelect')?.value || 'drawer';
       const el = document.getElementById('feedPreviewBox');
       if (!main || !air) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
       const total = Math.round((mainAmt + airAmt) * 100) / 100;
       const totalFee = Math.round((mainFee + airFee) * 100) / 100;
+      const payAmount = commissionDestination === 'net_payment' ? Math.max(0, total - totalFee) : total;
       const srcName = payFrom === 'drawer' ? 'الدرج النقدي' : (getChannelById(payFrom)?.name || 'حساب');
+      const mainAdded = mainAmt + (commissionDestination === 'machine' ? mainFee : 0);
+      const airAdded = airAmt + (commissionDestination === 'machine' ? airFee : 0);
+      const commissionText = commissionDestination === 'machine'
+        ? `العمولة هتنزل رصيد زيادة على الماكينة (+${formatMoney(totalFee)} ج.م)`
+        : commissionDestination === 'net_payment'
+          ? `العمولة هتتخصم من حساب المندوب، فهتدفع الصافي بس`
+          : `العمولة هتدخل كاش في الدرج (+${formatMoney(totalFee)} ج.م)`;
       el.innerHTML = `
-        <div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>
-        <div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAmt)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>
-        <div>هتدفع للمندوب من ${escapeHtml(srcName)}: <strong class="text-rose-600 dark:text-rose-400 num-inline">-${formatMoney(total)} ج.م</strong></div>
+        <div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAdded)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>
+        <div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAdded)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>
+        <div>هتدفع للمندوب من ${escapeHtml(srcName)}: <strong class="text-rose-600 dark:text-rose-400 num-inline">-${formatMoney(payAmount)} ج.م</strong></div>
         <div>إجمالي ربح اليوم (عمولتي التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
-        <div class="text-slate-500 dark:text-slate-400">العمولات ربح مسجّل بس — مش بتتحرك من الحساب.</div>`;
+        <div class="text-slate-500 dark:text-slate-400">${commissionText}.</div>`;
     }
 
     function submitFawryFeed() {
@@ -4685,20 +4809,37 @@ service cloud.firestore {
       if (mainAmt <= 0 && airAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time.', 'error'); return; }
       if (mainFee < 0 || airFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
       const payFrom = document.getElementById('feedPayFromSelect').value;
+      const commissionDestination = document.getElementById('feedCommissionDestinationSelect')?.value || 'drawer';
       const repName = document.getElementById('feedRepNameInput').value.trim();
       const noteRaw = document.getElementById('feedNoteInput').value.trim();
       const dateRaw = document.getElementById('feedDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       const note = [repName ? `المندوب: ${repName}` : '', noteRaw].filter(Boolean).join(' — ');
       const total = Math.round((mainAmt + airAmt) * 100) / 100;
+      const totalFee = Math.round((mainFee + airFee) * 100) / 100;
+      if (commissionDestination === 'net_payment' && totalFee > total) {
+        showToast('عمولة التغذية أكبر من مبلغ التغذية — راجع الأرقام.', 'error');
+        return;
+      }
+      const payAmount = commissionDestination === 'net_payment' ? total - totalFee : total;
+      const sourceBalance = payFrom === 'drawer'
+        ? (Number(appData.cashDrawer) || 0)
+        : (Number(getChannelById(payFrom)?.balance) || 0);
+      if (payAmount > sourceBalance) {
+        showToast(`رصيد حساب الدفع لا يكفي — المتاح ${formatMoney(sourceBalance)} ج.م والمطلوب ${formatMoney(payAmount)} ج.م.`, 'error');
+        return;
+      }
 
-      addToChannelBalance(main.id, mainAmt);
-      addToChannelBalance(air.id, airAmt);
+      addToChannelBalance(main.id, mainAmt + (commissionDestination === 'machine' ? mainFee : 0));
+      addToChannelBalance(air.id, airAmt + (commissionDestination === 'machine' ? airFee : 0));
       if (payFrom === 'drawer') {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - total) * 100) / 100;
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - payAmount) * 100) / 100;
       } else {
         const src = getChannelById(payFrom);
-        if (src) addToChannelBalance(src.id, -total);
+        if (src) addToChannelBalance(src.id, -payAmount);
+      }
+      if (commissionDestination === 'drawer' && totalFee > 0) {
+        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + totalFee) * 100) / 100;
       }
 
       const mkFeedTx = (ch, amount, fee) => ({
@@ -4712,6 +4853,7 @@ service cloud.firestore {
         networkFee: 0,
         feeMode: 'fawry_feed',
         feedSource: payFrom,
+        commissionDestination,
         settlement: 'cash',
         customerName: 'مندوب فوري',
         customerPhone: '',
@@ -5172,13 +5314,27 @@ service cloud.firestore {
 
         if (tx.settlement === 'debt_settled_in') {
           if ((tx.paySource || 'drawer') === 'drawer') todayCashIn += amt;
-        } else if (tx.settlement === 'debt_settled_out') {
+        } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
           if ((tx.paySource || 'drawer') === 'drawer') todayCashOut += amt;
-        } else if (tx.settlement === 'loan_repaid') {
-          if ((tx.paySource || 'drawer') === 'drawer') todayCashOut += amt;
-        } else if (tx.settlement === 'cash') {
-          if (tx.type === 'out') todayCashIn += custPaid;
-          else if (tx.type === 'in') todayCashOut += myPaid;
+        } else if (tx.type === 'fawry_feed') {
+          if (tx.feedSource === 'drawer') todayCashOut += Math.max(0, amt - (tx.commissionDestination === 'net_payment' ? (Number(tx.fee) || 0) : 0));
+          if (tx.commissionDestination === 'drawer') todayCashIn += Number(tx.fee) || 0;
+        } else if (tx.type === 'topup') {
+          if (tx.paySource === 'drawer') todayCashOut += myPaid;
+        } else if (tx.channel === 'drawer') {
+          if (tx.type === 'in') todayCashIn += custPaid;
+          else if (tx.type === 'out') todayCashOut += myPaid;
+        } else if (tx.feeMode === 'merchant_receivable') {
+          if (tx.paySource === 'drawer') todayCashOut += amt;
+        } else if (['razan_expense', 'razan_shipping', 'razan_capital'].includes(tx.feeMode)) {
+          if (tx.paySource === 'drawer' || tx.sourceId === 'drawer') todayCashOut += amt;
+        } else if (tx.feeMode === 'razan_sale') {
+          if (tx.paySource === 'drawer' || tx.sourceId === 'drawer') todayCashIn += amt;
+        } else if (tx.type === 'out') {
+          if (tx.paySource === 'drawer') todayCashOut += myPaid;
+          if (tx.settlement === 'cash') todayCashIn += custPaid;
+        } else if (tx.type === 'in') {
+          if (tx.settlement === 'cash') todayCashOut += myPaid;
         }
       }
 
@@ -5333,6 +5489,8 @@ service cloud.firestore {
         id: 'tx_merch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: appData.channels[0]?.id || 'vodafone',
         type: 'out',
+        paySource: source === 'drawer' ? 'drawer' : 'none',
+        sourceId: source,
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -5594,6 +5752,8 @@ service cloud.firestore {
         id: 'tx_' + expId,
         channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
         type: 'out',
+        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
+        sourceId: srcInfo.id,
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -5898,8 +6058,36 @@ service cloud.firestore {
       setTimeout(() => document.getElementById('editDrawerBalanceInput').focus(), 100);
     }
 
+    function recordBalanceAdjustTx(channelId, oldBalance, newBalance, label) {
+      const diff = Math.round(((Number(newBalance) || 0) - (Number(oldBalance) || 0)) * 100) / 100;
+      if (diff === 0) return;
+      const amount = Math.abs(diff);
+      appData.transactions.unshift({
+        id: 'tx_balance_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        channel: channelId,
+        type: diff > 0 ? 'in' : 'out',
+        paySource: channelId === 'drawer' ? 'drawer' : 'wallet',
+        sourceId: channelId,
+        amount,
+        customerPaid: amount,
+        myPaid: amount,
+        fee: 0,
+        networkFee: 0,
+        feeMode: 'balance_adjust',
+        settlement: 'balance_adjust',
+        customerName: 'تعديل رصيد يدوي',
+        customerPhone: '',
+        note: `${label}: من ${formatMoney(oldBalance)} إلى ${formatMoney(newBalance)} ج.م`,
+        date: new Date().toISOString(),
+        createdAt: Date.now()
+      });
+    }
+
     function saveDrawerBalance() {
-      appData.cashDrawer = parseFloat(document.getElementById('editDrawerBalanceInput').value) || 0;
+      const oldBalance = Number(appData.cashDrawer) || 0;
+      const newBalance = parseFloat(document.getElementById('editDrawerBalanceInput').value) || 0;
+      appData.cashDrawer = newBalance;
+      recordBalanceAdjustTx('drawer', oldBalance, newBalance, 'تعديل رصيد الدرج يدوياً');
       persistDataAndSync();
       closeModal('drawerEditModal');
       renderAll();
@@ -6007,6 +6195,7 @@ service cloud.firestore {
       if (id) {
         const ch = getChannelById(id);
         if (ch) {
+          const oldBalance = Number(ch.balance) || 0;
           ch.name = name;
           ch.category = category;
           ch.phone = phone;
@@ -6019,6 +6208,7 @@ service cloud.firestore {
           ch.dailyLimit = dailyLimit;
           ch.monthlyLimit = monthlyLimit;
           if (pendingCustomLogoDataUrl !== null) ch.customLogo = pendingCustomLogoDataUrl;
+          recordBalanceAdjustTx(ch.id, oldBalance, ch.balance, `تعديل رصيد ${ch.name} يدوياً`);
         }
       } else {
         const newId = 'ch_' + Date.now();
@@ -6217,6 +6407,7 @@ service cloud.firestore {
         fee: 0,
         networkFee: 0,
         feeMode: 'settle',
+        paySource: 'drawer',
         settlement: 'debt_settled_in',
         customerName: cust.name,
         customerPhone: cust.phone || '',
@@ -6242,6 +6433,8 @@ service cloud.firestore {
         id: 'tx_merch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: appData.channels[0]?.id || 'vodafone',
         type: 'out',
+        paySource: 'drawer',
+        sourceId: 'drawer',
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -6296,6 +6489,7 @@ service cloud.firestore {
         fee: 0,
         networkFee: 0,
         feeMode: 'settle',
+        paySource: 'drawer',
         settlement: 'debt_settled_in',
         customerName: cust.name,
         customerPhone: cust.phone || '',
@@ -6439,6 +6633,7 @@ service cloud.firestore {
             myPaid: debtAmt,
             fee: 0,
             networkFee: 0,
+            paySource: 'drawer',
             feeMode: 'settle',
             settlement: direction === 'from_customer' ? 'debt_settled_in' : 'debt_settled_out',
             customerName: cust.name,
@@ -6553,6 +6748,7 @@ service cloud.firestore {
         const feedFee = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
         const feedSrcCh = tx.feedSource && tx.feedSource !== 'drawer' ? getChannelById(tx.feedSource) : null;
         const feedSrcLabel = tx.feedSource === 'drawer' ? 'من الدرج' : feedSrcCh ? `من: ${escapeHtml(feedSrcCh.name)}` : 'من خارج الدرج';
+        const commissionDestLabel = tx.commissionDestination === 'machine' ? 'العمولة رصيد ماكينة' : tx.commissionDestination === 'net_payment' ? 'العمولة مخصومة من المندوب' : tx.commissionDestination === 'drawer' ? 'العمولة كاش بالدرج' : '';
         return `
           <div class="p-3.5 rounded-2xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/30 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -6562,6 +6758,7 @@ service cloud.firestore {
                   <span class="font-extrabold text-xs sm:text-sm truncate">تغذية مكن فوري</span>
                   <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">تغذية (+)</span>
                   <span class="px-2 py-0.5 rounded-md bg-slate-500/15 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold">${feedSrcLabel}</span>
+                  ${commissionDestLabel ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">${commissionDestLabel}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                   ${escapeHtml(chF ? chF.name : 'ماكينة فوري')} • <span class="num-inline">${dtStrF}</span>
@@ -6606,8 +6803,9 @@ service cloud.firestore {
       else if (tx.settlement === 'razan_shipping') settleTag = `<span class="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-700 dark:text-pink-300 text-[10px] font-extrabold">🏬 شحن رزان</span>`;
       else if (tx.settlement === 'razan_sale') settleTag = `<span class="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-700 dark:text-pink-300 text-[10px] font-extrabold">🏬 بيع رزان</span>`;
       else if (tx.settlement === 'razan_capital') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">🏬 رأس مال رزان</span>`;
+      else if (tx.settlement === 'balance_adjust') settleTag = `<span class="px-2 py-0.5 rounded-md bg-slate-500/20 text-slate-700 dark:text-slate-300 text-[10px] font-extrabold">✏️ تعديل رصيد يدوي</span>`;
 
-      const paySourceTag = ((tx.type === 'out' && tx.paySource === 'drawer') || ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer'))
+      const paySourceTag = (((tx.type === 'out' || tx.type === 'topup') && tx.paySource === 'drawer') || ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer'))
         ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 من الدرج</span>` : '';
 
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
@@ -7088,6 +7286,8 @@ service cloud.firestore {
           id: shipTxId,
           channel: shipSrcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : shipSrcInfo.id,
           type: 'out',
+          paySource: shipSrcInfo.isDrawer ? 'drawer' : 'wallet',
+          sourceId: shipSrcInfo.id,
           amount: shipPaid,
           customerPaid: shipPaid,
           myPaid: shipPaid,
@@ -7118,6 +7318,8 @@ service cloud.firestore {
           id: recvTxId,
           channel: recvSrcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : recvSrcInfo.id,
           type: 'in',
+          paySource: recvSrcInfo.isDrawer ? 'drawer' : 'wallet',
+          sourceId: recvSrcInfo.id,
           amount: received,
           customerPaid: received,
           myPaid: received,
@@ -7314,6 +7516,8 @@ service cloud.firestore {
         id: txId,
         channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
         type: 'out',
+        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
+        sourceId: srcInfo.id,
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -7387,6 +7591,8 @@ service cloud.firestore {
         id: txId,
         channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
         type: 'out',
+        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
+        sourceId: srcInfo.id,
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -7479,6 +7685,8 @@ service cloud.firestore {
         id: txId,
         channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
         type: 'in',
+        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
+        sourceId: srcInfo.id,
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -7542,6 +7750,7 @@ service cloud.firestore {
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: sourceId,
         type: 'out',
+        paySource: sourceId === 'drawer' ? 'drawer' : 'wallet',
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -7614,6 +7823,7 @@ service cloud.firestore {
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: destId,
         type: 'in',
+        paySource: destId === 'drawer' ? 'drawer' : 'wallet',
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -7689,7 +7899,9 @@ service cloud.firestore {
         if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) - amt) * 100) / 100;
       }
 
-      if (tx.settlement === 'debt_settled_in') {
+      if (tx.feeMode === 'merchant_receivable') {
+        if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+      } else if (tx.settlement === 'debt_settled_in') {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
@@ -7715,14 +7927,19 @@ service cloud.firestore {
           if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + myPaid) * 100) / 100;
         } else if (tx.type === 'topup') {
           ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
+          if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + myPaid) * 100) / 100;
         } else if (tx.type === 'fawry_feed') {
-          ch.balance = Math.round(((Number(ch.balance) || 0) - custPaid) * 100) / 100;
+          const feedFee = Number(tx.fee) || 0;
+          const machineAdded = custPaid + (tx.commissionDestination === 'machine' ? feedFee : 0);
+          const feedPaid = Math.max(0, custPaid - (tx.commissionDestination === 'net_payment' ? feedFee : 0));
+          ch.balance = Math.round(((Number(ch.balance) || 0) - machineAdded) * 100) / 100;
           if (tx.feedSource === 'drawer') {
-            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + custPaid) * 100) / 100;
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + feedPaid) * 100) / 100;
           } else if (tx.feedSource) {
             const srcCh = appData.channels.find(c => c.id === tx.feedSource);
-            if (srcCh) srcCh.balance = Math.round(((Number(srcCh.balance) || 0) + custPaid) * 100) / 100;
+            if (srcCh) srcCh.balance = Math.round(((Number(srcCh.balance) || 0) + feedPaid) * 100) / 100;
           }
+          if (tx.commissionDestination === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - feedFee) * 100) / 100;
         }
       }
     }
@@ -7745,7 +7962,9 @@ service cloud.firestore {
         if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) + amt) * 100) / 100;
       }
 
-      if (tx.settlement === 'debt_settled_in') {
+      if (tx.feeMode === 'merchant_receivable') {
+        if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+      } else if (tx.settlement === 'debt_settled_in') {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
@@ -7771,14 +7990,19 @@ service cloud.firestore {
           if (tx.settlement === 'cash') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         } else if (tx.type === 'topup') {
           ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
+          if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         } else if (tx.type === 'fawry_feed') {
-          ch.balance = Math.round(((Number(ch.balance) || 0) + custPaid) * 100) / 100;
+          const feedFee = Number(tx.fee) || 0;
+          const machineAdded = custPaid + (tx.commissionDestination === 'machine' ? feedFee : 0);
+          const feedPaid = Math.max(0, custPaid - (tx.commissionDestination === 'net_payment' ? feedFee : 0));
+          ch.balance = Math.round(((Number(ch.balance) || 0) + machineAdded) * 100) / 100;
           if (tx.feedSource === 'drawer') {
-            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - custPaid) * 100) / 100;
+            appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - feedPaid) * 100) / 100;
           } else if (tx.feedSource) {
             const srcCh = appData.channels.find(c => c.id === tx.feedSource);
-            if (srcCh) srcCh.balance = Math.round(((Number(srcCh.balance) || 0) - custPaid) * 100) / 100;
+            if (srcCh) srcCh.balance = Math.round(((Number(srcCh.balance) || 0) - feedPaid) * 100) / 100;
           }
+          if (tx.commissionDestination === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + feedFee) * 100) / 100;
         }
       }
     }
@@ -7786,8 +8010,8 @@ service cloud.firestore {
     function openEditTransactionModal(txId) {
       const tx = appData.transactions.find(t => t.id === txId);
       if (!tx) return;
-      if (tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') {
-        showToast('العملية دي (راتب / دفع بالنيابة / استلام من قرض / ربح يدوي / مصروف أو شحن أو بيع أو رأس مال رزان) مش بتتعدل من هنا — احذفها من مكانها (تبويب رزان للمصاريف والشحن والمبيعات ورأس المال) لو غلط وسجلها تاني بالقيمة الصح.', 'error');
+      if (tx.type === 'fawry_feed' || tx.feeMode === 'cash_adjust' || tx.feeMode === 'balance_adjust' || tx.feeMode === 'merchant_receivable' || tx.feeMode === 'salary' || tx.feeMode === 'loan_pay' || tx.feeMode === 'loan_receive' || tx.feeMode === 'manual_profit' || tx.feeMode === 'razan_expense' || tx.feeMode === 'razan_shipping' || tx.feeMode === 'razan_sale' || tx.feeMode === 'razan_capital') {
+        showToast('العملية دي مش بتتعدل من هنا — احذفها من مكانها لو غلط وسجلها تاني بالقيمة الصح.', 'error');
         return;
       }
 
@@ -7799,7 +8023,9 @@ service cloud.firestore {
 
       document.getElementById('editTxId').value = tx.id;
       document.getElementById('editTxType').value = tx.type || 'out';
-      document.getElementById('editTxPaySource').value = tx.paySource || 'wallet';
+      document.getElementById('editTxPaySource').value = tx.type === 'topup'
+        ? (tx.paySource === 'drawer' ? 'drawer' : 'external')
+        : (tx.paySource || 'wallet');
 
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
       const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
@@ -7829,11 +8055,18 @@ service cloud.firestore {
       const type = document.getElementById('editTxType').value;
       const custPaid = parseFloat(document.getElementById('editTxCustomerPaid').value) || 0;
       const myPaid = parseFloat(document.getElementById('editTxMyPaid').value) || 0;
-      const profit = type === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
+      const profit = Math.round((custPaid - myPaid) * 100) / 100;
 
-      // مصدر الدفع يظهر فقط لعمليات الدفع (out)
+      // مصدر الدفع يظهر للدفع (out) ولتغذية الرصيد (topup)
       const payWrap = document.getElementById('editTxPaySourceWrap');
-      if (payWrap) payWrap.classList.toggle('hidden', type !== 'out');
+      if (payWrap) payWrap.classList.toggle('hidden', type !== 'out' && type !== 'topup');
+      const paySel = document.getElementById('editTxPaySource');
+      const walletOpt = document.getElementById('editTxPaySourceWalletOpt');
+      const externalOpt = document.getElementById('editTxPaySourceExternalOpt');
+      if (walletOpt) walletOpt.classList.toggle('hidden', type === 'topup');
+      if (externalOpt) externalOpt.classList.toggle('hidden', type !== 'topup');
+      if (paySel && type === 'topup' && paySel.value === 'wallet') paySel.value = 'drawer';
+      if (paySel && type === 'out' && paySel.value === 'external') paySel.value = 'wallet';
 
       const prevEl = document.getElementById('editTxProfitPreview');
       prevEl.textContent = `${profit >= 0 ? '+' : ''}${formatMoney(profit)} ج.م`;
@@ -7855,10 +8088,18 @@ service cloud.firestore {
         return;
       }
 
-      const newPaySource = document.getElementById('editTxPaySource').value;
-      if (newType === 'out' && newPaySource === 'drawer') {
+      const newSettlement = document.getElementById('editTxSettlement').value;
+      if ((newType === 'out' && newSettlement === 'due_to_customer') || (newType === 'in' && newSettlement === 'due_from_customer') || (newType === 'topup' && newSettlement !== 'cash')) {
+        showToast('حالة السداد مش مناسبة لنوع العملية — راجع اختيار الآجل.', 'error');
+        return;
+      }
+      let newPaySource = document.getElementById('editTxPaySource').value;
+      if (newType === 'in') newPaySource = 'wallet';
+      if (newType === 'out' && newPaySource === 'external') newPaySource = 'wallet';
+      if (newType === 'topup' && newPaySource === 'wallet') newPaySource = 'external';
+      if ((newType === 'out' || newType === 'topup') && newPaySource === 'drawer') {
         const oldMyPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
-        const available = (Number(appData.cashDrawer) || 0) + (tx.type === 'out' && (tx.paySource || 'wallet') === 'drawer' ? oldMyPaid : 0);
+        const available = (Number(appData.cashDrawer) || 0) + (((tx.type === 'out' || tx.type === 'topup') && tx.paySource === 'drawer') ? oldMyPaid : 0);
         if (myPaid > available) {
           showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
           return;
@@ -7867,19 +8108,20 @@ service cloud.firestore {
 
       reverseTransactionBalanceEffect(tx);
 
-      const newProfit = newType === 'topup' ? 0 : Math.round((custPaid - myPaid) * 100) / 100;
+      const newProfit = Math.round((custPaid - myPaid) * 100) / 100;
       const newAmount = newType === 'out' ? myPaid : custPaid;
       const dateRaw = document.getElementById('editTxDate').value;
 
       tx.channel = newChannel;
       tx.type = newType;
       tx.paySource = newPaySource;
+      tx.sourceId = newPaySource === 'drawer' ? 'drawer' : newChannel;
       tx.amount = newAmount;
       tx.customerPaid = custPaid;
       tx.myPaid = myPaid;
       tx.fee = newProfit;
       tx.networkFee = 0;
-      tx.settlement = document.getElementById('editTxSettlement').value;
+      tx.settlement = newSettlement;
       tx.customerName = document.getElementById('editTxCustomerName').value.trim() || 'عميل نقدي';
       tx.customerPhone = document.getElementById('editTxCustomerPhone').value.trim();
       tx.note = document.getElementById('editTxNote').value.trim();
@@ -7925,6 +8167,8 @@ service cloud.firestore {
         tx.note || '',
         ch?.name || '',
         ch?.phone || '',
+        tx.type === 'internal_transfer' ? getTransferEndpointLabel(tx.fromChannel) : '',
+        tx.type === 'internal_transfer' ? getTransferEndpointLabel(tx.toChannel) : '',
         String(tx.amount || ''),
         String(custPaid),
         String(myPaid),
@@ -7966,7 +8210,13 @@ service cloud.firestore {
       const chFilter = document.getElementById('globalSearchChannelFilter')?.value || 'all';
 
       const results = appData.transactions.filter(tx => {
-        if (chFilter !== 'all' && tx.channel !== chFilter) return false;
+        if (chFilter !== 'all') {
+          if (tx.type === 'internal_transfer') {
+            if (tx.fromChannel !== chFilter && tx.toChannel !== chFilter) return false;
+          } else if (tx.channel !== chFilter) {
+            return false;
+          }
+        }
         if (dateFilter && toDateKey(tx.date || tx.createdAt) !== dateFilter) return false;
         if (q.trim() && !matchesTransactionSearch(tx, q)) return false;
         return true;
@@ -8031,11 +8281,12 @@ service cloud.firestore {
       document.getElementById('closingExternalLoans').textContent = `${formatMoney(loansTotals.egp)} ج.م | $${formatMoney(loansTotals.usd)}`;
       document.getElementById('closingGrandCapital').textContent = `${formatMoney(grandCapital)} ج.م`;
 
+      const nonServiceModes = new Set(['razan_expense', 'razan_shipping', 'razan_sale', 'razan_capital', 'loan_pay', 'loan_receive', 'merchant_receivable', 'salary', 'manual_profit']);
       let txCount = 0, outTotal = 0, inTotal = 0, netProfit = 0;
       for (const tx of appData.transactions) {
-        if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
+        if (tx.feeMode === 'balance_adjust' || tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') continue;
         if (toDateKey(tx.date || tx.createdAt) !== dateKey) continue;
-        if (tx.type === 'internal_transfer') {
+        if (tx.type === 'internal_transfer' || nonServiceModes.has(tx.feeMode)) {
           netProfit += (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
           continue;
         }
@@ -8272,10 +8523,18 @@ service cloud.firestore {
         const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
         const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
         const net = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
+        const chLabel = tx.type === 'internal_transfer'
+          ? `${getTransferEndpointLabel(tx.fromChannel)} ← ${getTransferEndpointLabel(tx.toChannel)}`
+          : (tx.channel === 'drawer' ? 'الدرج النقدي' : ch.name);
+        const typeLabel = tx.type === 'out' ? 'دفع خدمة'
+          : tx.type === 'in' ? 'استلام'
+          : tx.type === 'internal_transfer' ? 'تحويل داخلي'
+          : tx.type === 'fawry_feed' ? 'تغذية مكن فوري'
+          : 'تغذية';
         return [
           new Date(tx.date || tx.createdAt).toLocaleString('ar-EG'),
-          tx.channel === 'drawer' ? 'الدرج النقدي' : ch.name,
-          tx.type === 'out' ? 'دفع خدمة' : tx.type === 'in' ? 'استلام' : 'تغذية',
+          chLabel,
+          typeLabel,
           custPaid,
           myPaid,
           net,
