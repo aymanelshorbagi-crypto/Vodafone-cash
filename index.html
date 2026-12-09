@@ -383,10 +383,10 @@
   </div>
 
   <!-- زر رجوع عائم -->
-  <button type="button" id="appBackBtn" onclick="appBack()" class="fixed left-3 z-40 min-h-[48px] px-4 py-2.5 rounded-2xl bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 text-sm font-extrabold shadow-xl border border-white/20 backdrop-blur-md active:scale-95 transition" style="bottom:calc(88px + env(safe-area-inset-bottom));">→ رجوع</button>
+  <button type="button" id="appBackBtn" onclick="appBack()" class="fixed left-3 min-h-[48px] px-4 py-2.5 rounded-2xl bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 text-sm font-extrabold shadow-xl border border-white/20 backdrop-blur-md active:scale-95 transition" style="bottom:calc(88px + env(safe-area-inset-bottom)); z-index:46;">→ رجوع</button>
 
   <!-- ==================== شريط التنبيهات العائم (Toast) ==================== -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none" style="z-index:10001;"></div>
 
   <!-- ==================== 2. الهيدر العلوي ==================== -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80">
@@ -1381,7 +1381,7 @@
   </main>
 
   <!-- ==================== 4. شريط التنقل السفلي الثابت للموبايل ==================== -->
-  <nav id="mobileBottomNav" class="lg:hidden bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 gap-1 px-1.5 pt-1.5" style="position:fixed; left:0; right:0; bottom:0; z-index:9990; padding-bottom:calc(6px + env(safe-area-inset-bottom));">
+  <nav id="mobileBottomNav" class="lg:hidden bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 gap-1 px-1.5 pt-1.5" style="position:fixed; left:0; right:0; bottom:0; z-index:40; padding-bottom:calc(6px + env(safe-area-inset-bottom));">
     <button type="button" onclick="switchView('home')" data-view="home" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
       <span class="text-base leading-none">⚡</span>
       <span>الرئيسية</span>
@@ -2825,16 +2825,18 @@ service cloud.firestore {
       const vv = window.visualViewport;
       const top = vv ? vv.offsetTop : 0;
       const height = vv ? vv.height : window.innerHeight;
-      ['accountPickerModal', 'glassModal', 'pinOverlay'].forEach(id => {
+      ['accountPickerModal', 'glassModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.top = '0px'; el.style.height = height + 'px'; el.style.bottom = 'auto'; }
       });
+      const pin = document.getElementById('pinOverlay');
+      if (pin) { pin.style.top = '0px'; pin.style.bottom = '0px'; pin.style.height = '100dvh'; }
       const sheet = document.getElementById('accountPickerSheet');
       if (sheet) sheet.style.height = Math.min(720, Math.round(height * 0.86)) + 'px';
       const nav = document.getElementById('mobileBottomNav');
-      if (nav) { nav.style.top = 'auto'; nav.style.bottom = '0px'; }
+      if (nav) { nav.style.bottom = 'auto'; nav.style.top = Math.max(0, height - nav.offsetHeight) + 'px'; }
       const back = document.getElementById('appBackBtn');
-      if (back) { back.style.top = 'auto'; back.style.bottom = 'calc(88px + env(safe-area-inset-bottom))'; }
+      if (back) { back.style.bottom = 'auto'; back.style.top = Math.max(0, height - (nav ? nav.offsetHeight : 64) - 60) + 'px'; }
     }
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', pinFixedToVisualViewport);
@@ -2842,6 +2844,9 @@ service cloud.firestore {
     }
     window.addEventListener('resize', pinFixedToVisualViewport);
     window.addEventListener('scroll', pinFixedToVisualViewport, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pinFixedToVisualViewport(); });
+    window.addEventListener('pageshow', pinFixedToVisualViewport);
+    window.addEventListener('focus', pinFixedToVisualViewport);
 
     function openGlassModal() {
       initGlass();
