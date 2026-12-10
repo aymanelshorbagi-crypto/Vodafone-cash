@@ -673,7 +673,13 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 space-y-5 select-text">
 
     <!-- (أ) شريط الملخص العلوي الشامل -->
-    <p class="sm:hidden text-[11px] font-bold text-slate-500 dark:text-slate-400 -mb-3">اسحب الكروت يمين وشمال ↔</p>
+    <div id="kpiSummaryBox" class="space-y-3">
+      <div id="kpiSummaryHeader" role="button" tabindex="0" class="flex items-center justify-between gap-2 cursor-pointer select-none">
+        <h2 id="kpiSummaryTitle" class="dropdown-section-title dropdown-section-open text-base sm:text-lg font-black text-slate-900 dark:text-white">📊 ملخص الحسابات والأرباح<span class="dropdown-chevron">⌄</span></h2>
+        <span id="kpiSummaryPeek" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 text-[11px] font-black text-amber-600 dark:text-amber-300 num-inline truncate"></span>
+      </div>
+      <div id="kpiSummaryBody" class="space-y-3">
+    <p class="sm:hidden text-[11px] font-bold text-slate-500 dark:text-slate-400">اسحب الكروت يمين وشمال ↔</p>
     <section class="easy-slider easy-slider-small grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3">
       <!-- 1. الفلوس اللي معايا نقداً (رصيد الدرج) -->
       <div onclick="openDrawerEditModal()" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
@@ -798,6 +804,8 @@
         <span class="text-xs font-extrabold text-pink-600 dark:text-pink-400 shrink-0">فتح التبويب ←</span>
       </div>
     </section>
+      </div>
+    </div>
 
     <!-- (ب) ألسنة التنقل على الشاشات الكبيرة (Desktop Tabs) -->
     <nav class="hidden lg:flex items-center gap-2 bg-white dark:bg-[#111827] p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -3014,6 +3022,7 @@ service cloud.firestore {
       applyTheme(savedTheme);
       initGlass();
       initDropdownSections();
+      initKpiSummaryDropdown();
       pinFixedToVisualViewport();
       document.addEventListener('click', (event) => {
         document.querySelectorAll('.dropdown-list').forEach(grid => {
@@ -3072,6 +3081,37 @@ service cloud.firestore {
     }
 
     /* ==================== قوائم منسدلة في حساباتي والعملاء ==================== */
+    /* قائمة منسدلة لكروت الملخص العلوي (بتفتكر آخر حالة، وبتعرض صافي ما أملك وهي مقفولة) */
+    function initKpiSummaryDropdown() {
+      const header = document.getElementById('kpiSummaryHeader');
+      const title = document.getElementById('kpiSummaryTitle');
+      const body = document.getElementById('kpiSummaryBody');
+      const peek = document.getElementById('kpiSummaryPeek');
+      if (!header || !title || !body || !peek || header.dataset.ready) return;
+      header.dataset.ready = '1';
+      let open = true;
+      try { open = localStorage.getItem('kpiSummaryOpen') !== '0'; } catch (e) {}
+      const refreshPeek = () => {
+        const n = document.getElementById('kpiNetWorth');
+        peek.textContent = n ? 'صافي ما أملك: ' + n.textContent.trim() : '';
+      };
+      const apply = (o) => {
+        open = o;
+        body.classList.toggle('hidden', !o);
+        title.classList.toggle('dropdown-section-open', o);
+        peek.classList.toggle('hidden', o);
+        refreshPeek();
+        try { localStorage.setItem('kpiSummaryOpen', o ? '1' : '0'); } catch (e) {}
+      };
+      header.addEventListener('click', () => apply(!open));
+      header.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(!open); }
+      });
+      const net = document.getElementById('kpiNetWorth');
+      if (net) new MutationObserver(refreshPeek).observe(net, { childList: true, subtree: true, characterData: true });
+      apply(open);
+    }
+
     function initDropdownSections() {
       const sections = [
         ['electronicWalletsGrid', false],
