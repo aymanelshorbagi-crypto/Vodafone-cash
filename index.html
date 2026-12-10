@@ -2187,6 +2187,7 @@ service cloud.firestore {
         <button type="button" onclick="closeModal('confirmModal')" class="flex-1 min-h-[44px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
         <button type="button" id="confirmModalOkBtn" class="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">تأكيد</button>
       </div>
+      <button type="button" id="confirmModalAltBtn" class="hidden w-full min-h-[44px] rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-300 text-xs font-extrabold"></button>
     </div>
   </div>
 
@@ -6948,6 +6949,17 @@ service cloud.firestore {
           renderInternalTransfersList();
           renderAll();
           showToast('تم إلغاء وعكس التحويل وتصحيح الأرصدة بنجاح.', 'success');
+        },
+        altText: '🗑 حذف نهائي بدون عكس الأثر',
+        onAlt: () => {
+          appData.internalTransfers = appData.internalTransfers.filter(t => t.id !== trId);
+          appData.transactions = appData.transactions.filter(t => t.transferId !== trId && t.id !== 'tx_' + trId);
+          persistDataAndSync();
+          populateTransferSelects();
+          updateInternalTransferPreview();
+          renderInternalTransfersList();
+          renderAll();
+          showToast('تم حذف التحويل نهائياً من السجل من غير ما أي رصيد يتغير.', 'info');
         }
       });
     }
@@ -8762,29 +8774,32 @@ service cloud.firestore {
         showToast('العملية دي مربوطة بحسابات رزان — احذفها من تبويب رزان نفسه عشان المبلغ يرجع للحساب الصح.', 'error');
         return;
       }
+      const finish = (reverse) => {
+        if (reverse) reverseTransactionBalanceEffect(tx);
+        appData.transactions = appData.transactions.filter(t => t.id !== txId);
+        persistDataAndSync();
+        renderAll();
+        if (!document.getElementById('salaryModal').classList.contains('hidden')) renderSalaryList();
+        if (!document.getElementById('manualProfitModal').classList.contains('hidden')) renderManualProfitList();
+        if (!document.getElementById('externalLoansModal').classList.contains('hidden')) renderExternalLoansModalList();
+        const custModal = document.getElementById('customerDetailModal');
+        if (custModal && !custModal.classList.contains('hidden')) {
+          const enc = window.__openCustEncoded || '';
+          let still = false;
+          try { const n = decodeURIComponent(enc); still = !!n && buildCustomersSummary().some(c => c.name === n); } catch (e) {}
+          if (still) openCustomerDetail(enc); else custModal.classList.add('hidden');
+        }
+        refreshOpenSearchViews();
+        showToast(reverse ? 'تم حذف العملية وعكس أثرها على الأرصدة.' : 'تم حذف العملية نهائياً من السجل من غير ما أي رصيد يتغير.', 'info');
+      };
       showConfirmModal({
-        title: 'حذف العملية وعكس الأرصدة',
-        message: 'سيتم حذف هذه العملية وعكس أثرها المالي على رصيد الحساب والدرج النقدي. هل أنت متأكد؟',
+        title: 'حذف العملية',
+        message: 'اختار: «حذف وعكس الأثر» عشان العملية تتمسح وأثرها على رصيد الحساب والدرج يتعكس، أو «حذف نهائي» عشان تتمسح من السجل بس من غير ما أي رصيد أو دين يتغير.',
         confirmText: 'حذف وعكس الأثر',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
-        onConfirm: () => {
-          reverseTransactionBalanceEffect(tx);
-          appData.transactions = appData.transactions.filter(t => t.id !== txId);
-          persistDataAndSync();
-          renderAll();
-          if (!document.getElementById('salaryModal').classList.contains('hidden')) renderSalaryList();
-          if (!document.getElementById('manualProfitModal').classList.contains('hidden')) renderManualProfitList();
-          if (!document.getElementById('externalLoansModal').classList.contains('hidden')) renderExternalLoansModalList();
-          const custModal = document.getElementById('customerDetailModal');
-          if (custModal && !custModal.classList.contains('hidden')) {
-            const enc = window.__openCustEncoded || '';
-            let still = false;
-            try { const n = decodeURIComponent(enc); still = !!n && buildCustomersSummary().some(c => c.name === n); } catch (e) {}
-            if (still) openCustomerDetail(enc); else custModal.classList.add('hidden');
-          }
-          refreshOpenSearchViews();
-          showToast('تم حذف العملية وعكس أثرها على الأرصدة.', 'info');
-        }
+        onConfirm: () => finish(true),
+        altText: '🗑 حذف نهائي بدون عكس الأثر',
+        onAlt: () => finish(false)
       });
     }
 
@@ -9450,7 +9465,7 @@ service cloud.firestore {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showConfirmModal({ title, message, confirmText, confirmClass, onConfirm }) {
+    function showConfirmModal({ title, message, confirmText, confirmClass, onConfirm, altText, onAlt }) {
       document.getElementById('confirmModalTitle').textContent = title || 'تأكيد';
       document.getElementById('confirmModalMessage').textContent = message || '';
       const okBtn = document.getElementById('confirmModalOkBtn');
@@ -9460,6 +9475,20 @@ service cloud.firestore {
         closeModal('confirmModal');
         if (onConfirm) onConfirm();
       };
+      const altBtn = document.getElementById('confirmModalAltBtn');
+      if (altBtn) {
+        if (altText && onAlt) {
+          altBtn.textContent = altText;
+          altBtn.classList.remove('hidden');
+          altBtn.onclick = () => {
+            closeModal('confirmModal');
+            onAlt();
+          };
+        } else {
+          altBtn.classList.add('hidden');
+          altBtn.onclick = null;
+        }
+      }
       document.getElementById('confirmModal').classList.remove('hidden');
     }
 
