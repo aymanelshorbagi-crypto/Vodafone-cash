@@ -292,6 +292,148 @@
         display: none !important;
       }
     }
+
+    /* ==================== تحسين القوائم المنسدلة والزجاج الليلي (Liquid Glass + iOS Select) ==================== */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-inline-start: 2.35rem !important;
+      background-repeat: no-repeat !important;
+      background-position: left 0.85rem center !important;
+      background-size: 16px 16px !important;
+      cursor: pointer;
+    }
+    html:not(.dark) select {
+      color-scheme: light;
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.18) !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    }
+    html.dark select {
+      color-scheme: dark;
+      background-color: rgba(15, 23, 42, 0.9) !important;
+      color: #f8fafc !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    }
+    select option {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    html.dark select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.dark textarea {
+      background-color: rgba(15, 23, 42, 0.86) !important;
+      color: #f8fafc !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    html:not(.dark) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html:not(.dark) textarea {
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+    }
+
+    /* ضبط تباين البطاقات في الوضع الليلي الزجاجي بدون بهتان أبيض */
+    html.dark.glass .bg-white:not(#appBackBtn):not(.dark\:bg-white\/90),
+    html.dark.glass .bg-slate-50,
+    html.dark.glass .bg-slate-100 {
+      background-color: rgb(17 24 39 / max(var(--glass-alpha), 0.72)) !important;
+      color: #f8fafc;
+    }
+    html.dark.glass .dark\:bg-\[\#111827\],
+    html.dark.glass .dark\:bg-\[\#090d16\],
+    html.dark.glass .dark\:bg-\[\#090d16\]\/90,
+    html.dark.glass .dark\:bg-\[\#090d16\]\/95 {
+      background-color: rgb(15 23 42 / max(var(--glass-alpha), 0.74)) !important;
+    }
+    html.dark.glass .dark\:bg-\[\#1e293b\] {
+      background-color: rgb(30 41 59 / max(var(--glass-alpha), 0.78)) !important;
+    }
+
+    /* الهيدر الزجاجي الضبابي */
+    header {
+      z-index: 50 !important;
+      background: rgba(248, 250, 252, 0.86) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+      backdrop-filter: blur(18px) saturate(180%) !important;
+    }
+    html.dark header {
+      background: rgba(9, 13, 22, 0.84) !important;
+    }
+
+    /* تحسين تموضع وظهور زر الرجوع العائم */
+    #appBackBtn {
+      bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+      transition: opacity 0.2s ease, transform 0.2s ease !important;
+    }
+    #appBackBtn.app-back-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(8px) scale(0.95) !important;
+    }
+
+    /* تصميم نافذة القوائم المنسدلة المخصصة */
+    html.dark #iosSelectSheet {
+      background-color: rgba(15, 23, 42, 0.94) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    html:not(.dark) #iosSelectSheet {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    .ios-select-option {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.75rem 1rem;
+      border-radius: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      text-align: right;
+      font-size: 0.875rem;
+      font-weight: 800;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .ios-select-option:active {
+      transform: scale(0.985);
+    }
+    html.dark .ios-select-option {
+      background-color: rgba(30, 41, 59, 0.65);
+      color: #f1f5f9;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .ios-select-option:hover {
+      background-color: rgba(51, 65, 85, 0.85);
+    }
+    html:not(.dark) .ios-select-option {
+      background-color: rgba(248, 250, 252, 0.9);
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    html:not(.dark) .ios-select-option:hover {
+      background-color: rgba(241, 245, 249, 1);
+    }
+    .ios-select-option.is-selected {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+      border-color: rgba(16, 185, 129, 0.55) !important;
+      color: #10b981 !important;
+    }
+    html:not(.dark) .ios-select-option.is-selected {
+      color: #047857 !important;
+    }
+    .ios-select-option:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-24 lg:pb-10 select-none">
@@ -388,6 +530,18 @@
       </div>
       <input type="text" id="accountPickerSearch" oninput="renderAccountPickerList(this.value)" placeholder="ابحث باسم الحساب أو الرقم..." class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold" />
       <div id="accountPickerList" class="space-y-2 pr-0.5" style="flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== قائمة اختيار منسدلة مخصصة (Liquid Glass Select) ==================== -->
+  <div id="iosSelectModal" onclick="if(event.target===this)closeIosSelectModal()" style="display:none; position:fixed; inset:0; z-index:10000; align-items:flex-end; justify-content:center; padding:12px; background:rgba(2,6,23,0.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);">
+    <div id="iosSelectSheet" class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:76vh; max-height:76dvh; display:flex; flex-direction:column; overflow:hidden;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="iosSelectTitle" class="text-base sm:text-lg font-black truncate">اختر من القائمة</h3>
+        <button type="button" onclick="closeIosSelectModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">✕ إغلاق</button>
+      </div>
+      <input type="text" id="iosSelectSearch" oninput="filterIosSelectOptions(this.value)" placeholder="ابحث في الخيارات..." class="hidden w-full min-h-[44px] px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold" />
+      <div id="iosSelectList" class="space-y-1.5 pr-0.5" style="flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;"></div>
     </div>
   </div>
 
@@ -2834,7 +2988,7 @@ service cloud.firestore {
       const vv = window.visualViewport;
       const top = vv ? vv.offsetTop : 0;
       const height = vv ? vv.height : window.innerHeight;
-      ['accountPickerModal', 'glassModal'].forEach(id => {
+      ['accountPickerModal', 'glassModal', 'iosSelectModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.top = '0px'; el.style.height = height + 'px'; el.style.bottom = 'auto'; }
       });
@@ -2842,10 +2996,12 @@ service cloud.firestore {
       if (pin) { pin.style.top = '0px'; pin.style.bottom = '0px'; pin.style.height = '100dvh'; }
       const sheet = document.getElementById('accountPickerSheet');
       if (sheet) sheet.style.height = Math.min(720, Math.round(height * 0.86)) + 'px';
+      const iosSheet = document.getElementById('iosSelectSheet');
+      if (iosSheet) iosSheet.style.maxHeight = Math.min(680, Math.round(height * 0.82)) + 'px';
       const nav = document.getElementById('mobileBottomNav');
       if (nav) { nav.style.bottom = 'auto'; nav.style.top = Math.max(0, height - nav.offsetHeight) + 'px'; }
       const back = document.getElementById('appBackBtn');
-      if (back) { back.style.bottom = 'auto'; back.style.top = Math.max(0, height - (nav ? nav.offsetHeight : 64) - 60) + 'px'; }
+      if (back) { back.style.bottom = 'auto'; back.style.top = Math.max(0, height - (nav ? nav.offsetHeight : 64) - 64) + 'px'; }
     }
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', pinFixedToVisualViewport);
@@ -8973,10 +9129,13 @@ service cloud.firestore {
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.add('hidden');
-      if (id === 'glassModal' || id === 'accountPickerModal') el.style.display = 'none';
+      if (id === 'glassModal' || id === 'accountPickerModal' || id === 'iosSelectModal') el.style.display = 'none';
+      if (typeof updateAppBackBtnVisibility === 'function') updateAppBackBtnVisibility();
     }
 
     function appBack() {
+      const iosSel = document.getElementById('iosSelectModal');
+      if (iosSel && iosSel.style.display === 'flex') { closeIosSelectModal(); return; }
       const glass = document.getElementById('glassModal');
       if (glass && glass.style.display === 'flex') { closeModal('glassModal'); return; }
       const picker = document.getElementById('accountPickerModal');
@@ -9131,6 +9290,233 @@ service cloud.firestore {
       if (cloudMeta.enabled && cloudMeta.config) {
         updateCloudStatusBadge('ok', 'مفعل');
       }
+    });
+
+    /* ==================== نظام القوائم المنسدلة الزجاجية المخصصة (Liquid Glass Select) ==================== */
+    let activeIosSelectEl = null;
+
+    function getSelectFriendlyTitle(selectEl) {
+      if (!selectEl) return 'اختر من القائمة';
+      if (selectEl.dataset && selectEl.dataset.pickerTitle) return selectEl.dataset.pickerTitle;
+      if (selectEl.getAttribute('aria-label')) return selectEl.getAttribute('aria-label');
+      if (selectEl.id) {
+        const linkedLabel = document.querySelector(`label[for="${CSS.escape(selectEl.id)}"]`);
+        if (linkedLabel && linkedLabel.textContent.trim()) return linkedLabel.textContent.trim();
+      }
+      const parent = selectEl.parentElement;
+      if (parent) {
+        const lbl = parent.querySelector('label');
+        if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+      }
+      return 'اختر من القائمة';
+    }
+
+    function openIosSelectModal(selectEl) {
+      if (!selectEl || selectEl.disabled) return;
+      activeIosSelectEl = selectEl;
+      const modal = document.getElementById('iosSelectModal');
+      const titleEl = document.getElementById('iosSelectTitle');
+      const searchEl = document.getElementById('iosSelectSearch');
+      if (!modal) return;
+
+      if (titleEl) titleEl.textContent = getSelectFriendlyTitle(selectEl);
+      const totalOptions = selectEl.options ? selectEl.options.length : 0;
+      if (searchEl) {
+        searchEl.value = '';
+        if (totalOptions > 6) {
+          searchEl.classList.remove('hidden');
+        } else {
+          searchEl.classList.add('hidden');
+        }
+      }
+
+      renderIosSelectOptions('');
+      modal.style.display = 'flex';
+      if (typeof pinFixedToVisualViewport === 'function') pinFixedToVisualViewport();
+      if (typeof updateAppBackBtnVisibility === 'function') updateAppBackBtnVisibility();
+
+      requestAnimationFrame(() => {
+        const selectedBtn = document.querySelector('#iosSelectList .ios-select-option.is-selected');
+        if (selectedBtn) selectedBtn.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function closeIosSelectModal() {
+      const modal = document.getElementById('iosSelectModal');
+      if (modal) modal.style.display = 'none';
+      activeIosSelectEl = null;
+      if (typeof updateAppBackBtnVisibility === 'function') updateAppBackBtnVisibility();
+    }
+
+    function filterIosSelectOptions(query) {
+      renderIosSelectOptions(query);
+    }
+
+    function renderIosSelectOptions(filterText) {
+      const listEl = document.getElementById('iosSelectList');
+      if (!listEl || !activeIosSelectEl) return;
+      const q = String(filterText || '').trim().toLowerCase();
+      listEl.innerHTML = '';
+
+      const options = Array.from(activeIosSelectEl.options || []);
+      let renderedCount = 0;
+      let lastGroupLabel = null;
+
+      options.forEach((opt) => {
+        if (opt.hidden) return;
+        const label = (opt.textContent || opt.label || '').trim();
+        if (q && !label.toLowerCase().includes(q)) return;
+
+        if (opt.parentElement && opt.parentElement.tagName === 'OPTGROUP') {
+          const grp = opt.parentElement.label || '';
+          if (grp && grp !== lastGroupLabel) {
+            lastGroupLabel = grp;
+            const grpHeader = document.createElement('div');
+            grpHeader.className = 'px-2 pt-2 pb-1 text-[11px] font-black text-emerald-500';
+            grpHeader.textContent = grp;
+            listEl.appendChild(grpHeader);
+          }
+        }
+
+        const isSelected = opt.value === activeIosSelectEl.value;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = Boolean(opt.disabled);
+        btn.className = 'ios-select-option' + (isSelected ? ' is-selected' : '');
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'truncate';
+        textSpan.textContent = label || '—';
+        btn.appendChild(textSpan);
+
+        if (isSelected) {
+          const checkSpan = document.createElement('span');
+          checkSpan.className = 'shrink-0 text-sm font-black';
+          checkSpan.textContent = '✓';
+          btn.appendChild(checkSpan);
+        }
+
+        btn.addEventListener('click', () => {
+          if (!activeIosSelectEl || opt.disabled) return;
+          const targetSelect = activeIosSelectEl;
+          const changed = targetSelect.value !== opt.value;
+          targetSelect.value = opt.value;
+          closeIosSelectModal();
+          if (changed) {
+            targetSelect.dispatchEvent(new Event('input', { bubbles: true }));
+            targetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+
+        listEl.appendChild(btn);
+        renderedCount++;
+      });
+
+      if (renderedCount === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'py-8 text-center text-xs font-bold text-slate-400';
+        empty.textContent = 'لا توجد نتائج مطابقة';
+        listEl.appendChild(empty);
+      }
+    }
+
+    function updateAppBackBtnVisibility() {
+      const btn = document.getElementById('appBackBtn');
+      if (!btn) return;
+      const iosSel = document.getElementById('iosSelectModal');
+      const glass = document.getElementById('glassModal');
+      const picker = document.getElementById('accountPickerModal');
+      const hasOverlay =
+        (iosSel && iosSel.style.display === 'flex') ||
+        (glass && glass.style.display === 'flex') ||
+        (picker && picker.style.display === 'flex');
+      const shouldShow =
+        hasOverlay ||
+        (typeof currentViewName !== 'undefined' && currentViewName !== 'home') ||
+        (typeof wizardState !== 'undefined' && wizardState.step > 1);
+      btn.classList.toggle('app-back-hidden', !shouldShow);
+    }
+
+    function initIosSelectInterceptor() {
+      if (window.__iosSelectInterceptorReady) return;
+      window.__iosSelectInterceptorReady = true;
+
+      let touchStartY = 0;
+      let touchMoved = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          touchStartY = e.touches[0].clientY;
+          touchMoved = false;
+        }
+      }, { capture: true, passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientY - touchStartY) > 8) {
+          touchMoved = true;
+        }
+      }, { capture: true, passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (touchMoved) return;
+        const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+        if (!sel || sel.hasAttribute('data-native-select')) return;
+        e.preventDefault();
+        sel.focus({ preventScroll: true });
+        openIosSelectModal(sel);
+      }, true);
+
+      document.addEventListener('mousedown', (e) => {
+        const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+        if (!sel || sel.hasAttribute('data-native-select')) return;
+        e.preventDefault();
+        sel.focus({ preventScroll: true });
+        openIosSelectModal(sel);
+      }, true);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const iosSel = document.getElementById('iosSelectModal');
+          if (iosSel && iosSel.style.display === 'flex') {
+            e.preventDefault();
+            closeIosSelectModal();
+            return;
+          }
+        }
+        const active = document.activeElement;
+        if (active && active.tagName === 'SELECT' && !active.hasAttribute('data-native-select')) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            openIosSelectModal(active);
+          }
+        }
+      }, true);
+
+      if (typeof goToWizardStep === 'function' && !goToWizardStep.__wrappedForBackBtn) {
+        const origGoToWizardStep = goToWizardStep;
+        goToWizardStep = function(step) {
+          const res = origGoToWizardStep.apply(this, arguments);
+          updateAppBackBtnVisibility();
+          return res;
+        };
+        goToWizardStep.__wrappedForBackBtn = true;
+      }
+
+      if (typeof switchView === 'function' && !switchView.__wrappedForBackBtn) {
+        const origSwitchView = switchView;
+        switchView = function(viewName) {
+          const res = origSwitchView.apply(this, arguments);
+          updateAppBackBtnVisibility();
+          return res;
+        };
+        switchView.__wrappedForBackBtn = true;
+      }
+
+      updateAppBackBtnVisibility();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initIosSelectInterceptor();
     });
   </script>
 </body>
