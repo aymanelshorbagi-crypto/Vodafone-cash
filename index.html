@@ -434,6 +434,54 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+
+    /* ===== مظهر موحّد للقوائم: كارت اختيار زي كارت اختيار الحساب ===== */
+    select[data-ios-skin] {
+      position: absolute !important; width: 1px !important; height: 1px !important;
+      opacity: 0 !important; pointer-events: none !important;
+      margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
+    }
+    .ios-trigger {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%; min-height: 64px; padding: 10px 14px; border-radius: 18px; text-align: right;
+      border: 1.5px solid rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.09);
+      color: #0f172a; cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    html.dark .ios-trigger { background: rgba(6, 78, 59, 0.30); border-color: rgba(52, 211, 153, 0.55); color: #f8fafc; }
+    .ios-trigger:active { transform: scale(0.985); }
+    .ios-trigger.is-disabled { opacity: 0.5; pointer-events: none; }
+    .ios-trigger .it-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .ios-trigger .it-text { min-width: 0; flex: 1; display: block; }
+    .ios-trigger .it-title { display: block; font-weight: 800; font-size: 14px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ios-trigger .it-sub { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    html.dark .ios-trigger .it-sub { color: #94a3b8; }
+    .ios-trigger .it-chev { flex: none; text-align: center; line-height: 1; }
+    .ios-trigger .it-chev b { display: block; font-size: 18px; line-height: 1; }
+    .ios-trigger .it-chev small { display: block; font-size: 10px; font-weight: 800; color: #059669; }
+    html.dark .ios-trigger .it-chev small { color: #34d399; }
+    .ios-trigger.is-placeholder .it-title { color: #94a3b8; font-weight: 700; }
+    .it-logo { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .it-logo > * { width: 100% !important; height: 100% !important; }
+    .it-logo svg, .it-logo img { width: 100%; height: 100%; display: block; }
+    .it-emoji {
+      flex: none; width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; background: rgba(16, 185, 129, 0.14);
+    }
+    .ios-trigger.is-compact { width: auto; min-height: 42px; padding: 6px 12px; border-radius: 14px; border-width: 1px; gap: 8px; }
+    .ios-trigger.is-compact .it-title { font-size: 12px; }
+    .ios-trigger.is-compact .it-chev b { font-size: 14px; }
+    .ios-trigger.is-compact .it-sub, .ios-trigger.is-compact .it-chev small { display: none; }
+    .ios-trigger.is-compact .it-emoji { width: 26px; height: 26px; border-radius: 9px; font-size: 14px; }
+    .ios-trigger.is-compact.flex-1 { width: auto; }
+    .ios-select-option.is-rich { min-height: 64px; }
+    .ios-select-option .io-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .ios-select-option .io-text { min-width: 0; display: block; text-align: right; }
+    .ios-select-option .io-title { display: block; font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ios-select-option .io-sub { display: block; font-size: 11px; font-weight: 600; opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ios-select-option .io-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
+    .ios-select-option .io-end b { font-size: 13px; font-weight: 900; }
+    .ios-select-option .io-end i { font-style: normal; font-size: 10px; font-weight: 900; color: #10b981; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-24 lg:pb-10 select-none">
@@ -9494,22 +9542,16 @@ service cloud.firestore {
         }
 
         const isSelected = opt.value === activeIosSelectEl.value;
+        const vis = iosOptionVisual(activeIosSelectEl, opt);
+        const rich = Boolean(vis.isChannel);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = Boolean(opt.disabled);
-        btn.className = 'ios-select-option' + (isSelected ? ' is-selected' : '');
-
-        const textSpan = document.createElement('span');
-        textSpan.className = 'truncate';
-        textSpan.textContent = label || '—';
-        btn.appendChild(textSpan);
-
-        if (isSelected) {
-          const checkSpan = document.createElement('span');
-          checkSpan.className = 'shrink-0 text-sm font-black';
-          checkSpan.textContent = '✓';
-          btn.appendChild(checkSpan);
-        }
+        btn.className = 'ios-select-option' + (isSelected ? ' is-selected' : '') + (rich ? ' is-rich' : '');
+        const subLine = rich ? vis.subBase : '';
+        btn.innerHTML = `
+          <span class="io-main">${vis.logo || ''}<span class="io-text"><span class="io-title">${escapeHtml(vis.title || label || '—')}</span>${subLine ? `<span class="io-sub">${escapeHtml(subLine)}</span>` : ''}</span></span>
+          <span class="io-end">${rich && vis.balance ? `<b>${escapeHtml(vis.balance)}</b>` : ''}${isSelected ? '<i>✓ المختار</i>' : ''}</span>`;
 
         btn.addEventListener('click', () => {
           if (!activeIosSelectEl || opt.disabled) return;
@@ -9630,8 +9672,170 @@ service cloud.firestore {
       updateAppBackBtnVisibility();
     }
 
+    /* ==================== مظهر موحّد للقوائم: كارت زي كارت اختيار الحساب ==================== */
+    const IOS_EMOJI_RE = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u;
+
+    function iosOptionVisual(sel, opt) {
+      const val = opt ? opt.value : '';
+      const raw = opt ? String(opt.textContent || '').trim() : '';
+      let ch = null;
+      try { ch = (val && val !== 'drawer') ? (appData.channels || []).find(c => c.id === val) : null; } catch (e) {}
+      if (ch) {
+        let bal = '';
+        try { bal = formatMoney(computeChannelStats(ch.id).balance) + ' ج.م'; } catch (e) {}
+        return {
+          isChannel: true,
+          logo: '<span class="it-logo">' + getChannelLogoHtml(ch, 'w-10 h-10 shrink-0') + '</span>',
+          title: ch.name,
+          subBase: ch.phone || getCategoryLabel(ch.category),
+          balance: bal,
+          sub: [bal ? 'الرصيد: ' + bal : '', ch.phone || getCategoryLabel(ch.category)].filter(Boolean).join(' • ')
+        };
+      }
+      if (val === 'drawer') {
+        const bal = formatMoney(Number(appData.cashDrawer) || 0) + ' ج.م';
+        const t = raw.replace(IOS_EMOJI_RE, '').replace(/\s*[\(\[—–].*$/, '').trim() || 'الدرج النقدي';
+        return {
+          isChannel: true,
+          logo: '<span class="it-logo">' + getChannelLogoHtml({ id: 'drawer' }, 'w-10 h-10 shrink-0') + '</span>',
+          title: t,
+          subBase: 'كاش',
+          balance: bal,
+          sub: 'الرصيد: ' + bal
+        };
+      }
+      const m = raw.match(IOS_EMOJI_RE);
+      return {
+        isChannel: false,
+        logo: m ? `<span class="it-emoji">${m[1]}</span>` : '',
+        title: raw.replace(IOS_EMOJI_RE, '').trim() || raw,
+        sub: ''
+      };
+    }
+
+    function iosTriggerSignature(sel) {
+      const opt = sel.options[sel.selectedIndex] || null;
+      let extra = '';
+      if (opt) {
+        if (opt.value === 'drawer') extra = String(appData.cashDrawer);
+        else {
+          const ch = (appData.channels || []).find(c => c.id === opt.value);
+          if (ch) extra = [ch.name, ch.phone, ch.balance, ch.customLogo ? 1 : 0].join('~');
+        }
+      }
+      return [sel.selectedIndex, sel.options.length, opt ? opt.textContent : '', sel.disabled ? 1 : 0,
+        (sel.classList.contains('hidden') || sel.hidden) ? 1 : 0, extra].join('|');
+    }
+
+    function renderIosTrigger(sel) {
+      const trg = sel && sel.__iosTrigger;
+      if (!trg) return;
+      const sig = iosTriggerSignature(sel);
+      if (trg.__sig === sig) return;
+      trg.__sig = sig;
+      const opt = sel.options[sel.selectedIndex] || null;
+      const raw = opt ? String(opt.textContent || '').trim() : '';
+      const vis = opt ? iosOptionVisual(sel, opt) : { title: '', sub: '', logo: '', isChannel: false };
+      const compact = trg.classList.contains('is-compact');
+      let cap = '';
+      try { cap = getSelectFriendlyTitle(sel); } catch (e) {}
+      if (cap === 'اختر من القائمة') cap = '';
+      const sub = vis.sub || (cap && cap !== vis.title ? cap : '');
+      const changeLabel = vis.isChannel ? 'غيّر الحساب' : 'غيّر';
+      trg.classList.toggle('is-placeholder', /^\s*(اختر|—|-)/.test(raw) || !opt);
+      trg.classList.toggle('is-disabled', Boolean(sel.disabled));
+      trg.style.display = (sel.classList.contains('hidden') || sel.hidden) ? 'none' : '';
+      trg.innerHTML = `<span class="it-main">${vis.logo || ''}<span class="it-text"><span class="it-title">${escapeHtml(vis.title || (opt ? '—' : 'اختر'))}</span>${sub ? `<span class="it-sub">${escapeHtml(sub)}</span>` : ''}</span></span><span class="it-chev"><b>⌄</b>${compact ? '' : `<small>${changeLabel}</small>`}</span>`;
+    }
+
+    function enhanceIosSelect(sel) {
+      if (!sel || sel.__iosTrigger || sel.hasAttribute('data-native-select')) return;
+      if (sel.multiple || sel.size > 1) return;
+      const cls = sel.className || '';
+      const compact = !/\bw-full\b/.test(cls);
+      const trg = document.createElement('button');
+      trg.type = 'button';
+      trg.className = 'ios-trigger' + (compact ? ' is-compact' : '') + (/\bflex-1\b/.test(cls) ? ' flex-1 min-w-0' : '');
+      trg.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!sel.disabled) openIosSelectModal(sel);
+      });
+      sel.__iosTrigger = trg;
+      sel.setAttribute('data-ios-skin', '1');
+      sel.setAttribute('tabindex', '-1');
+      sel.insertAdjacentElement('beforebegin', trg);
+      renderIosTrigger(sel);
+    }
+
+    function scanIosSelects(root) {
+      (root || document).querySelectorAll('select').forEach(sel => {
+        if (!sel.__iosTrigger) enhanceIosSelect(sel); else renderIosTrigger(sel);
+      });
+    }
+
+    function initIosSelectSkin() {
+      if (window.__iosSkinReady) return;
+      window.__iosSkinReady = true;
+
+      // أي تغيير برمجي في value / selectedIndex يحدّث الكارت فوراً
+      ['value', 'selectedIndex'].forEach(prop => {
+        const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+        if (!d || !d.set) return;
+        Object.defineProperty(HTMLSelectElement.prototype, prop, {
+          configurable: true, enumerable: d.enumerable, get: d.get,
+          set(v) { d.set.call(this, v); try { renderIosTrigger(this); } catch (e) {} }
+        });
+      });
+
+      let queued = false;
+      const pending = new Set();
+      let scanAll = false;
+      const flush = () => {
+        queued = false;
+        if (scanAll) { scanAll = false; pending.clear(); scanIosSelects(); return; }
+        pending.forEach(sel => { if (sel.__iosTrigger) renderIosTrigger(sel); else enhanceIosSelect(sel); });
+        pending.clear();
+      };
+      const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(flush); } };
+
+      new MutationObserver((muts) => {
+        for (const m of muts) {
+          const t = m.target;
+          if (!t || (t.closest && t.closest('.ios-trigger'))) continue;
+          if (m.type === 'childList') {
+            if (t.tagName === 'SELECT') pending.add(t);
+            else if (t.tagName === 'OPTGROUP' && t.parentElement) pending.add(t.parentElement);
+            m.addedNodes.forEach(n => {
+              if (n.nodeType !== 1) return;
+              if (n.tagName === 'SELECT') pending.add(n);
+              else if (n.querySelectorAll) n.querySelectorAll('select').forEach(x => pending.add(x));
+            });
+          } else if (m.type === 'attributes' && t.tagName === 'SELECT') {
+            pending.add(t);
+          }
+        }
+        if (pending.size) schedule();
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'class'] });
+
+      if (typeof renderAll === 'function' && !renderAll.__iosWrapped) {
+        const origRenderAll = renderAll;
+        renderAll = function () {
+          const r = origRenderAll.apply(this, arguments);
+          try { scanAll = true; schedule(); } catch (e) {}
+          return r;
+        };
+        renderAll.__iosWrapped = true;
+      }
+
+      scanIosSelects();
+      setTimeout(scanIosSelects, 600);
+      setTimeout(scanIosSelects, 2000);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initIosSelectInterceptor();
+      initIosSelectSkin();
     });
   </script>
 </body>
