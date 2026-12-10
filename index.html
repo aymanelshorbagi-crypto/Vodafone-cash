@@ -590,18 +590,28 @@
           ☀️
         </button>
 
-        <button type="button" onclick="openCloudModal()" id="cloudStatusBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-bold transition">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="cloudStatusText" class="text-slate-700 dark:text-slate-300 hidden xs:inline sm:inline">سحابة</span>
+        <button type="button" onclick="sendEmailBackupNow(true)" title="إرسال نسخة مشفرة فوراً إلى الجيميل" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/35 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+          <span>📧</span>
+          <span>إرسال للإيميل</span>
         </button>
 
-        <button type="button" onclick="openChangePinModal()" title="تغيير الرقم السري" class="p-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1 transition">
+        <button type="button" onclick="openCloudModal()" id="cloudStatusBtn" class="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-bold transition">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="cloudStatusText" class="text-slate-700 dark:text-slate-300">سحابة</span>
+        </button>
+
+        <button type="button" onclick="openSettingsModal()" title="الضبط والإعدادات والنسخ الاحتياطي" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+          <span>⚙️</span>
+          <span>الضبط</span>
+        </button>
+
+        <button type="button" onclick="openChangePinModal()" title="تغيير الرقم السري" class="shrink-0 p-2 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1 transition">
           <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
           </svg>
         </button>
 
-        <button type="button" onclick="lockApp('تم قفل التطبيق يدوياً')" title="قفل الشاشة فوراً" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1 transition">
+        <button type="button" onclick="lockApp('تم قفل التطبيق يدوياً')" title="قفل الشاشة فوراً" class="shrink-0 p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="11" width="18" height="11" rx="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -1544,24 +1554,28 @@
   </main>
 
   <!-- ==================== 4. شريط التنقل السفلي الثابت للموبايل ==================== -->
-  <nav id="mobileBottomNav" class="lg:hidden bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 gap-1 px-1.5 pt-1.5" style="position:fixed; left:0; right:0; bottom:0; z-index:40; padding-bottom:calc(6px + env(safe-area-inset-bottom));">
-    <button type="button" onclick="switchView('home')" data-view="home" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
+  <nav id="mobileBottomNav" class="lg:hidden bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 gap-1 px-1 pt-1.5" style="position:fixed; left:0; right:0; bottom:0; z-index:40; padding-bottom:calc(6px + env(safe-area-inset-bottom));">
+    <button type="button" onclick="switchView('home')" data-view="home" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
       <span class="text-base leading-none">⚡</span>
       <span>الرئيسية</span>
     </button>
-    <button type="button" onclick="switchView('wallets')" data-view="wallets" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+    <button type="button" onclick="switchView('wallets')" data-view="wallets" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
       <span class="text-base leading-none">💳</span>
       <span>حساباتي</span>
     </button>
-    <button type="button" onclick="openDailyClosingModal()" class="min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black bg-gradient-to-t from-amber-600 to-orange-500 text-white shadow-md shadow-amber-500/20">
+    <button type="button" onclick="openDailyClosingModal()" class="min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-black bg-gradient-to-t from-amber-600 to-orange-500 text-white shadow-md shadow-amber-500/20">
       <span class="text-base leading-none">📊</span>
-      <span>تقفيل اليومية</span>
+      <span>اليومية</span>
     </button>
-    <button type="button" onclick="switchView('customers')" data-view="customers" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+    <button type="button" onclick="switchView('customers')" data-view="customers" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
       <span class="text-base leading-none">👥</span>
       <span>العملاء</span>
     </button>
-    <button type="button" onclick="switchView('history')" data-view="history" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+    <button type="button" onclick="switchView('razan')" data-view="razan" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+      <span class="text-base leading-none">🏬</span>
+      <span>رزان</span>
+    </button>
+    <button type="button" onclick="switchView('history')" data-view="history" class="mobile-nav-btn min-h-[50px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
       <span class="text-base leading-none">📜</span>
       <span>السجل</span>
     </button>
@@ -1839,7 +1853,7 @@
         <button type="button" onclick="cloudRestoreNow(false)" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">استعادة</button>
       </div>
 
-      <div class="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 p-3 space-y-2.5">
+      <div id="emailBackupSection" class="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h4 class="text-xs font-extrabold">📧 نسخة كل يومين على الجيميل (EmailJS)</h4>
           <label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
@@ -1891,6 +1905,66 @@ service cloud.firestore {
   }
 }</pre>
         <p class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">القواعد بتسمح بالوصول لمستند النسخة بس، وبتقفل باقي قاعدة البيانات. الأمان الحقيقي هو التشفير بالرقم السري.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== نافذة الضبط والإعدادات الشاملة (#settingsModal) ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h3 class="text-base sm:text-lg font-black">الضبط وإعدادات التطبيق</h3>
+        </div>
+        <button type="button" onclick="closeModal('settingsModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 1. النسخ الاحتياطي على الجيميل -->
+      <div class="rounded-2xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-black text-indigo-700 dark:text-indigo-300">📧 النسخ الاحتياطي على الجيميل (EmailJS)</h4>
+          <span id="settingsEmailStatusBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">—</span>
+        </div>
+        <p id="settingsEmailInfoText" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">إرسال نسخة مشفرة بالرقم السري إلى بريدك الإلكتروني.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal('settingsModal'); sendEmailBackupNow(true);" class="min-h-[42px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">📧 إرسال نسخة للإيميل الآن</button>
+          <button type="button" onclick="closeModal('settingsModal'); openCloudModalAndScrollEmail();" class="min-h-[42px] py-2 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">⚙️ ضبط إعدادات الإيميل</button>
+        </div>
+      </div>
+
+      <!-- 2. السحابة المشفرة (Firebase) -->
+      <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-black text-emerald-700 dark:text-emerald-300">☁️ المزامنة السحابية المشفرة (Firebase)</h4>
+          <span id="settingsCloudStatusBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">—</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="closeModal('settingsModal'); openCloudModal();" class="min-h-[40px] py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">إعدادات السحابة</button>
+          <button type="button" onclick="closeModal('settingsModal'); cloudBackupNow(false);" class="min-h-[40px] py-2 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">رفع نسخة</button>
+          <button type="button" onclick="closeModal('settingsModal'); cloudRestoreNow(false);" class="min-h-[40px] py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">استعادة</button>
+        </div>
+      </div>
+
+      <!-- 3. الأمان والمظهر -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16]/70 p-3.5 space-y-2.5">
+        <h4 class="text-xs font-black text-slate-700 dark:text-slate-200">🔒 الأمان والمظهر</h4>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal('settingsModal'); openChangePinModal();" class="min-h-[42px] py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">🔑 تغيير الرقم السري</button>
+          <button type="button" onclick="closeModal('settingsModal'); lockApp('تم قفل التطبيق يدوياً');" class="min-h-[42px] py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition">🔒 قفل الشاشة فوراً</button>
+          <button type="button" onclick="toggleTheme(); updateSettingsModalLabels();" class="min-h-[42px] py-2 px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">🌓 تبديل المظهر (<span id="settingsThemeLabel">ليلي</span>)</button>
+          <button type="button" onclick="closeModal('settingsModal'); openGlassModal();" class="min-h-[42px] py-2 px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">🫧 شفافية الزجاج</button>
+        </div>
+      </div>
+
+      <!-- 4. تصدير واستيراد البيانات -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#090d16]/70 p-3.5 space-y-2.5">
+        <h4 class="text-xs font-black text-slate-700 dark:text-slate-200">💾 النسخ الاحتياطي اليدوي والتصدير</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="exportToJSON()" class="min-h-[40px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold transition">💾 تصدير نسخة كاملة (JSON)</button>
+          <button type="button" onclick="exportToCSV()" class="min-h-[40px] py-2 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">📊 تصدير السجل (CSV)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3915,6 +3989,44 @@ service cloud.firestore {
       }
     }
 
+
+    function openCloudModalAndScrollEmail() {
+      openCloudModal();
+      setTimeout(() => {
+        const el = document.getElementById('emailBackupSection');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+
+    function updateSettingsModalLabels() {
+      const em = getEmailBackupMeta();
+      const emailBadge = document.getElementById('settingsEmailStatusBadge');
+      const emailInfo = document.getElementById('settingsEmailInfoText');
+      if (emailBadge) {
+        const ready = !!(em.notifyEmail && em.emailjsKey && em.emailjsService && em.emailjsTemplate);
+        emailBadge.textContent = ready ? (em.emailEnabled ? 'مفعّلة تلقائياً' : 'جاهزة للإرسال اليدوي') : 'غير مضبوطة';
+      }
+      if (emailInfo) {
+        const lastTxt = em.lastEmailBackupAt ? (' • آخر إرسال: ' + new Date(em.lastEmailBackupAt).toLocaleString('ar-EG')) : '';
+        emailInfo.textContent = 'الإيميل المستلم: ' + (em.notifyEmail || 'غير محدد') + lastTxt;
+      }
+      const cloudBadge = document.getElementById('settingsCloudStatusBadge');
+      const headerCloudText = document.getElementById('cloudStatusText');
+      if (cloudBadge && headerCloudText) {
+        cloudBadge.textContent = headerCloudText.textContent || 'سحابة';
+      }
+      const themeLbl = document.getElementById('settingsThemeLabel');
+      if (themeLbl) {
+        themeLbl.textContent = document.documentElement.classList.contains('dark') ? 'ليلي' : 'نهاري';
+      }
+    }
+
+    function openSettingsModal() {
+      updateSettingsModalLabels();
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
     function openCloudModal() {
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
       if (meta.config) document.getElementById('cloudConfigInput').value = JSON.stringify(meta.config, null, 2);
@@ -4212,7 +4324,10 @@ service cloud.firestore {
       const em = getEmailBackupMeta();
       if (!em.emailEnabled && !manual) return;
       if (!em.notifyEmail || !em.emailjsKey || !em.emailjsService || !em.emailjsTemplate) {
-        if (manual) showToast('أكمل إعدادات EmailJS في نافذة السحابة أولاً.', 'error');
+        if (manual) {
+          showToast('أكمل إعدادات EmailJS أولاً — تم فتح الإعدادات لك.', 'error');
+          openCloudModalAndScrollEmail();
+        }
         return;
       }
       if (!sessionPin) { if (manual) showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
