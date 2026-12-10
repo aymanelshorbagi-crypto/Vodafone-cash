@@ -149,12 +149,18 @@
     /* قوائم منسدلة: عنوان القسم يدوس عليه فتنزل القائمة */
     .dropdown-list { grid-template-columns: minmax(0, 1fr) !important; }
     .dropdown-list > * { min-width: 0; }
-    .dropdown-section-title { cursor: pointer; user-select: none; }
+    .dropdown-section-title {
+      display: flex !important; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; padding: 12px 14px; border-radius: 16px; cursor: pointer; user-select: none; text-align: right;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff !important; font-weight: 900;
+      border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 8px 18px -10px rgba(79, 70, 229, 0.85);
+    }
+    #kpiSummaryTitle { flex: 1; min-width: 0; }
     .dropdown-chevron {
       display: inline-flex; align-items: center; justify-content: center;
       width: 28px; height: 28px; margin-inline-start: 8px; border-radius: 9px;
-      background: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 15px;
-      vertical-align: middle; transition: transform 0.2s ease;
+      background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 15px;
+      vertical-align: middle; transition: transform 0.2s ease; flex: none;
     }
     .dropdown-section-open .dropdown-chevron { transform: rotate(180deg); }
     @media (max-width: 1023px) {
@@ -197,26 +203,8 @@
       }
     }
 
-    /* واجهة سهلة للموبايل: الكروت سلايد أفقي بالسحب بدل شبكة طويلة */
+    /* مفيش سحب أفقي: كل القوائم نازلة لتحت / منسدلة */
     @media (max-width: 639px) {
-      .easy-slider {
-        display: flex !important;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        scrollbar-width: none;
-        padding-bottom: 0.5rem;
-      }
-      .easy-slider::-webkit-scrollbar { display: none; }
-      .easy-slider > * {
-        flex: 0 0 86%;
-        scroll-snap-align: center;
-        min-width: 0;
-        margin-top: 0 !important;
-      }
-      .easy-slider-small > * { flex-basis: 62%; }
-      .easy-slider > .col-span-full { flex-basis: 100%; }
-      .easy-slider button { min-height: 44px; }
       input, select, textarea { font-size: 16px !important; }
     }
 
@@ -369,15 +357,9 @@
     }
 
     /* تحسين تموضع وظهور زر الرجوع العائم */
-    #appBackBtn {
-      bottom: calc(96px + env(safe-area-inset-bottom)) !important;
-      transition: opacity 0.2s ease, transform 0.2s ease !important;
-    }
-    #appBackBtn.app-back-hidden {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translateY(8px) scale(0.95) !important;
-    }
+    #appBackBtn.app-back-hidden { display: none !important; }
+    /* لما الكيبورد يفتح: اخفي الشريط السفلي عشان ميطلعش فوق الكيبورد */
+    html.kb-open #mobileBottomNav { display: none !important; }
 
     /* تصميم نافذة القوائم المنسدلة المخصصة */
     html.dark #iosSelectSheet {
@@ -501,6 +483,87 @@
     #kpiSummaryBody > section.easy-slider > * > :nth-child(n+4) { grid-column: 1 / -1; grid-row: auto; margin: 2px 0 0 !important; }
     /* كروت اللي ملهاش قيمة منفصلة (رزان): العنوان على الصف كله */
     #kpiSummaryBody > section.easy-slider > * > :only-child { grid-column: 1 / -1; }
+
+    /* ================= ثيم iOS 27 — Liquid Glass متعدد الطبقات ================= */
+    :root { --glass-tint: rgba(0, 0, 0, 0); }
+    html[data-glass-mode="tinted"] { --glass-tint: rgba(16, 185, 129, 0.14); }
+    html.dark[data-glass-mode="tinted"] { --glass-tint: rgba(52, 211, 153, 0.13); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Arabic', 'SF Pro Text', 'Tajawal', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    /* كروت: مادة زجاجية بطبقتين (لمعة علوية + حافة مضيئة) */
+    html.glass .rounded-2xl { border-radius: 22px; }
+    html.glass .rounded-3xl { border-radius: 30px; }
+    html.glass .rounded-2xl:not([class*="bg-gradient"]):not(.ios-trigger),
+    html.glass .rounded-3xl:not([class*="bg-gradient"]) {
+      background-image:
+        linear-gradient(var(--glass-tint), var(--glass-tint)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 46%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.60),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+        0 16px 40px -18px rgba(2, 6, 23, 0.40);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+    }
+    html.dark.glass .rounded-2xl:not([class*="bg-gradient"]):not(.ios-trigger),
+    html.dark.glass .rounded-3xl:not([class*="bg-gradient"]) {
+      background-image:
+        linear-gradient(var(--glass-tint), var(--glass-tint)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0) 46%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+        0 18px 44px -18px rgba(0, 0, 0, 0.75);
+    }
+    /* الهيدر: شريط زجاجي شفاف */
+    html.glass header {
+      background: rgba(255, 255, 255, 0.58) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(190%) !important; backdrop-filter: blur(28px) saturate(190%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.38);
+    }
+    html.dark.glass header { background: rgba(9, 13, 22, 0.56) !important; border-bottom-color: rgba(255, 255, 255, 0.08); }
+    /* الشريط السفلي: كبسولة زجاجية عايمة زي iOS 26/27 */
+    @media (max-width: 1023px) {
+      html.glass #mobileBottomNav {
+        left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+        padding: 6px !important; border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.40) !important;
+        background-color: rgba(255, 255, 255, 0.62) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(200%); backdrop-filter: blur(30px) saturate(200%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 20px 44px -16px rgba(2, 6, 23, 0.55);
+      }
+      html.dark.glass #mobileBottomNav {
+        background-color: rgba(15, 23, 42, 0.58) !important; border-color: rgba(255, 255, 255, 0.14) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 44px -16px rgba(0, 0, 0, 0.85);
+      }
+      html.glass body { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+    }
+    /* أزرار الإجراء الرئيسية: كبسولة بلمعة */
+    html.glass button[class*="bg-emerald-600"], html.glass button[class*="bg-rose-600"],
+    html.glass button[class*="bg-sky-600"], html.glass button[class*="bg-indigo-600"],
+    html.glass button[class*="bg-amber-500 "], html.glass button[class*="bg-orange-500 "] {
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 10px 22px -10px rgba(0, 0, 0, 0.45);
+    }
+    /* حقول الإدخال */
+    html.glass input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.glass textarea { border-radius: 16px; }
+    /* ضغطة بنبضة زي iOS */
+    html.glass button, html.glass [role="button"] {
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    html.glass button:active:not(:disabled) { transform: scale(0.965); }
+    @media (prefers-reduced-motion: reduce) { html.glass button { transition: none; } }
+    /* شيتات القوائم: حواف أكبر ومادة أقوى */
+    #glassModal > div, #accountPickerSheet, #iosSelectSheet { border-radius: 34px; }
+    /* اختيار نوع الزجاج: Clear / افتراضي / Tinted */
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: rgba(120, 130, 150, 0.18); }
+    .seg button { min-height: 42px; border-radius: 14px; font-size: 12px; font-weight: 800; color: inherit; opacity: 0.72; }
+    .seg button.seg-active { background: rgba(255, 255, 255, 0.92); color: #0f172a; opacity: 1; box-shadow: 0 2px 10px rgba(2, 6, 23, 0.2); }
+    html.dark .seg button.seg-active { background: rgba(255, 255, 255, 0.2); color: #fff; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-24 lg:pb-10 select-none">
@@ -578,9 +641,14 @@
         </div>
         <button type="button" onclick="closeModal('glassModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
+      <div class="seg" role="group" aria-label="نوع الزجاج">
+        <button type="button" data-glass-mode-btn="clear" onclick="setGlassMode('clear')">شفاف (Clear)</button>
+        <button type="button" data-glass-mode-btn="default" onclick="setGlassMode('default')">افتراضي</button>
+        <button type="button" data-glass-mode-btn="tinted" onclick="setGlassMode('tinted')">ملوّن (Tinted)</button>
+      </div>
       <div class="flex items-center gap-3">
         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">أقل شفافية</span>
-        <input type="range" id="glassTransparencySlider" min="20" max="95" step="1" value="50" oninput="setGlassTransparency(this.value)" class="flex-1 min-h-[44px]" />
+        <input type="range" id="glassTransparencySlider" min="20" max="95" step="1" value="50" oninput="setGlassTransparency(this.value, true)" class="flex-1 min-h-[44px]" />
         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">شفاف أكتر</span>
       </div>
       <div class="text-center text-sm font-black">قوة الشفافية: <span id="glassTransparencyValue" class="num-inline">50%</span></div>
@@ -613,7 +681,7 @@
   </div>
 
   <!-- زر رجوع عائم -->
-  <button type="button" id="appBackBtn" onclick="appBack()" class="fixed left-3 min-h-[48px] px-4 py-2.5 rounded-2xl bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 text-sm font-extrabold shadow-xl border border-white/20 backdrop-blur-md active:scale-95 transition" style="bottom:calc(88px + env(safe-area-inset-bottom)); z-index:46;">→ رجوع</button>
+
 
   <!-- ==================== شريط التنبيهات العائم (Toast) ==================== -->
   <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none" style="z-index:10001;"></div>
@@ -635,6 +703,9 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
+
+      <!-- زر الرجوع (بيظهر بس لما تكون جوه شاشة غير الرئيسية) -->
+      <button type="button" id="appBackBtn" onclick="appBack()" class="min-h-[40px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-indigo-500/25 active:scale-95 transition app-back-hidden">→ رجوع</button>
 
       <!-- أزرار الإجراءات السريعة في الهيدر -->
       <div class="flex items-center gap-1.5 sm:gap-2 order-3 w-full sm:order-none sm:w-auto overflow-x-auto no-scrollbar pb-0.5">
@@ -895,7 +966,13 @@
         <!-- الخطوة 2: اختيار نوع العملية -->
         <div id="wizardStep2" class="wizard-step hidden space-y-4">
           <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300">الخطوة 2: حدد نوع العملية</h3>
-          <div class="easy-slider grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select id="wizardTypeSelect" onchange="selectTxType(this.value)" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
+            <option value="out" data-sub="دفعت من الحساب واستلمت من العميل" data-desc="يخصم تكلفة الخدمة من المحفظة/الماكينة ويضيف ما دفعه العميل للدرج.">⬆️ دفع خدمة / تحويل للعميل (-)</option>
+            <option value="in" data-sub="استلام على الحساب وتسليم نقدي" data-desc="يزيد رصيد المحفظة/الحساب ويُصرف للعميل نقداً من الدرج.">⬇️ استلام تحويل / سحب (+)</option>
+            <option value="topup" data-sub="تغذية / شحن رصيد الحساب" data-desc="إضافة رصيد شخصي للمحفظة أو ماكينة فوري.">🔄 تغذية رصيد (+)</option>
+          </select>
+          <p id="wizardTypeHint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+          <div class="hidden" aria-hidden="true">
             <button type="button" onclick="selectTxType('out')" id="txTypeBtn-out" class="tx-type-card min-h-[76px] p-4 rounded-2xl border text-right transition">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold">دفع خدمة / تحويل للعميل (-)</span>
@@ -1535,7 +1612,7 @@
           <div id="razanSaleTotalsPreview" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">الإجمالي: 0.00 ج.م • المستلم: 0.00 ج.م • المتبقي: 0.00 ج.م</div>
         </div>
         <button type="button" onclick="addRazanSale()" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">🛒 تسجيل البيع</button>
-        <div id="razanSalesList" class="easy-slider space-y-2 gap-3"></div>
+        <div id="razanSalesList" class="space-y-2"></div>
       </div>
 
       <!-- المنتجات والتكلفة -->
@@ -1563,7 +1640,7 @@
           <button type="button" id="razanProdSaveBtn" onclick="addRazanProduct()" class="flex-1 min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-extrabold">+ حفظ المنتج</button>
           <button type="button" onclick="resetRazanProductForm()" class="min-h-[48px] px-4 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء التعديل</button>
         </div>
-        <div id="razanProductsList" class="easy-slider space-y-2 gap-3"></div>
+        <div id="razanProductsList" class="space-y-2"></div>
       </div>
 
       <!-- مصاريف جانبية -->
@@ -1597,7 +1674,7 @@
           </div>
         </div>
         <button type="button" onclick="addRazanExpense()" class="w-full min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">💸 تسجيل المصروف</button>
-        <div id="razanExpensesList" class="easy-slider space-y-2 gap-3"></div>
+        <div id="razanExpensesList" class="space-y-2"></div>
       </div>
 
       <!-- رأس المال -->
@@ -1623,7 +1700,7 @@
           </div>
         </div>
         <button type="button" onclick="addRazanCapital()" class="w-full min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-extrabold">💰 إضافة رأس مال</button>
-        <div id="razanCapitalList" class="easy-slider space-y-2 gap-3"></div>
+        <div id="razanCapitalList" class="space-y-2"></div>
       </div>
     </section>
   </main>
@@ -2762,7 +2839,7 @@ service cloud.firestore {
           <span class="text-xl">🏠</span>
           <div>
             <h3 class="text-base sm:text-lg font-black">مصاريف البيت (اختيار الحساب للخصم التلقائي)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">اسحب واختر الحساب أو الدرج النقدي الذي تم الصرف منه ليُخصم المبلغ تلقائياً</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">اختر الحساب أو الدرج النقدي الذي تم الصرف منه ليُخصم المبلغ تلقائياً</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('homeExpenseModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -2770,12 +2847,13 @@ service cloud.firestore {
 
       <div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-1">
-          <span class="text-xs font-black text-orange-700 dark:text-orange-300">1. اسحب واختر الحساب المخصوم منه:</span>
+          <span class="text-xs font-black text-orange-700 dark:text-orange-300">1. اختر الحساب المخصوم منه:</span>
           <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">المحدد: <strong id="homeExpSelectedSourceBadge" class="text-orange-600 dark:text-orange-400">💵 الدرج النقدي</strong> (<strong id="homeExpModalCurrentCash" class="num-inline text-emerald-600 dark:text-emerald-400">0 ج.م</strong>)</span>
         </div>
 
-        <!-- سليدر أفقي لاختيار الحساب أو الدرج النقدي -->
-        <div id="homeExpSourceSlider" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5 snap-x">
+        <!-- قايمة منسدلة لاختيار الحساب أو الدرج النقدي -->
+        <select id="homeExpSourceSelect" onchange="selectHomeExpenseSource(this.value)" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+        <div id="homeExpSourceSlider" class="hidden">
           <!-- يُملأ ديناميكياً بالدرج النقدي + المحافظ + انستاباي + فوري -->
         </div>
 
@@ -3081,7 +3159,7 @@ service cloud.firestore {
     /* ==================== ليكويد جلاس: التحكم في قوة الشفافية ==================== */
     const GLASS_KEY = 'daftar_cash_glass_v1';
 
-    function setGlassTransparency(value) {
+    function setGlassTransparency(value, manual) {
       const transparency = Math.min(95, Math.max(20, Number(value) || 50));
       // شفافية أقوى = سطح أشف وبلور أعلى، مع حد أدنى للوضوح عشان الكلام يفضل مقروء
       const alpha = 0.95 - ((transparency - 20) * 0.55 / 75);
@@ -3094,10 +3172,32 @@ service cloud.firestore {
       const label = document.getElementById('glassTransparencyValue');
       if (label) label.textContent = `${transparency}%`;
       localStorage.setItem(GLASS_KEY, String(transparency));
+      if (manual) {
+        document.documentElement.setAttribute('data-glass-mode', 'custom');
+        localStorage.setItem('glassMode', 'custom');
+        updateGlassModeButtons();
+      }
+    }
+
+    /* نوع الزجاج زي iOS 27: شفاف (Clear) / افتراضي / ملوّن (Tinted) */
+    function setGlassMode(mode) {
+      const presets = { clear: 85, default: 50, tinted: 22 };
+      if (!(mode in presets)) return;
+      document.documentElement.setAttribute('data-glass-mode', mode);
+      localStorage.setItem('glassMode', mode);
+      setGlassTransparency(presets[mode]);
+      updateGlassModeButtons();
+    }
+
+    function updateGlassModeButtons() {
+      const m = document.documentElement.getAttribute('data-glass-mode') || 'custom';
+      document.querySelectorAll('[data-glass-mode-btn]').forEach(b => b.classList.toggle('seg-active', b.dataset.glassModeBtn === m));
     }
 
     function initGlass() {
+      document.documentElement.setAttribute('data-glass-mode', localStorage.getItem('glassMode') || 'custom');
       setGlassTransparency(localStorage.getItem(GLASS_KEY) || 50);
+      updateGlassModeButtons();
     }
 
     /* ==================== قوائم منسدلة في حساباتي والعملاء ==================== */
@@ -3132,7 +3232,29 @@ service cloud.firestore {
       apply(open);
     }
 
+    /* قوائم رزان (المبيعات/المنتجات/المصاريف/رأس المال): عنوان بيفتح ويقفل القايمة */
+    function initCollapsibleLists() {
+      [['razanSalesList', '📋 سجل المبيعات'], ['razanProductsList', '📦 قايمة المنتجات'],
+       ['razanExpensesList', '🧾 سجل المصاريف الجانبية'], ['razanCapitalList', '💼 سجل رأس المال']].forEach(([id, label]) => {
+        const list = document.getElementById(id);
+        if (!list || list.dataset.collapsibleReady) return;
+        list.dataset.collapsibleReady = '1';
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'dropdown-section-title';
+        head.innerHTML = `<span>${label}</span><span class="dropdown-chevron">⌄</span>`;
+        list.parentNode.insertBefore(head, list);
+        const apply = (open) => {
+          list.style.display = open ? '' : 'none';
+          head.classList.toggle('dropdown-section-open', open);
+        };
+        head.addEventListener('click', () => apply(list.style.display === 'none'));
+        apply(false);
+      });
+    }
+
     function initDropdownSections() {
+      initCollapsibleLists();
       const sections = [
         ['electronicWalletsGrid', false],
         ['instapayWalletsGrid', false],
@@ -3180,11 +3302,27 @@ service cloud.firestore {
       if (sheet) sheet.style.height = Math.min(720, Math.round(height * 0.86)) + 'px';
       const iosSheet = document.getElementById('iosSelectSheet');
       if (iosSheet) iosSheet.style.maxHeight = Math.min(680, Math.round(height * 0.82)) + 'px';
-      const nav = document.getElementById('mobileBottomNav');
-      if (nav) { nav.style.bottom = 'auto'; nav.style.top = Math.max(0, height - nav.offsetHeight) + 'px'; }
-      const back = document.getElementById('appBackBtn');
-      if (back) { back.style.bottom = 'auto'; back.style.top = Math.max(0, height - (nav ? nav.offsetHeight : 64) - 64) + 'px'; }
+      /* الشريط السفلي بقى ثابت بالـ CSS (bottom:0) من غير حسابات JS */
     }
+
+    /* لما الكيبورد يظهر: اخفي الشريط السفلي لحد ما يتقفل */
+    (function initKeyboardAwareChrome() {
+      const root = document.documentElement;
+      const skip = ['checkbox', 'radio', 'button', 'submit', 'range', 'file', 'color', 'reset', 'image'];
+      const isText = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !skip.includes((el.type || '').toLowerCase())));
+      let timer;
+      document.addEventListener('focusin', (e) => { if (isText(e.target)) { clearTimeout(timer); root.classList.add('kb-open'); } });
+      document.addEventListener('focusout', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (!isText(document.activeElement)) root.classList.remove('kb-open'); }, 150);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (window.innerHeight - window.visualViewport.height > 120) root.classList.add('kb-open');
+          else if (!isText(document.activeElement)) root.classList.remove('kb-open');
+        });
+      }
+    })();
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', pinFixedToVisualViewport);
       window.visualViewport.addEventListener('scroll', pinFixedToVisualViewport);
@@ -4997,6 +5135,13 @@ service cloud.firestore {
     }
 
     function syncSettlementOptions() {
+      const typeSel = document.getElementById('wizardTypeSelect');
+      if (typeSel && wizardState.type) {
+        if (typeSel.value !== wizardState.type) typeSel.value = wizardState.type;
+        const hint = document.getElementById('wizardTypeHint');
+        const o = typeSel.options[typeSel.selectedIndex];
+        if (hint && o) hint.textContent = o.getAttribute('data-desc') || '';
+      }
       const sel = document.getElementById('txSettlementSelect');
       if (!sel) return;
       const t = wizardState.type;
@@ -5873,7 +6018,7 @@ service cloud.firestore {
         return;
       }
 
-      grid.innerHTML = loans.map(l => {
+      listEl.innerHTML = loans.map(l => {
         const isUsd = l.currency === 'USD';
         const formattedAmt = Number(l.amount) === 0 ? 'لسه مفيش مبلغ' : (isUsd ? `$${formatMoney(l.amount)} USD` : `${formatMoney(l.amount)} ج.م`);
         return `
@@ -6515,6 +6660,12 @@ service cloud.firestore {
       }).join('');
 
       sliderEl.innerHTML = drawerCard + channelCards;
+      const srcSel = document.getElementById('homeExpSourceSelect');
+      if (srcSel) {
+        srcSel.innerHTML = '<option value="drawer">💵 الدرج النقدي</option>' +
+          appData.channels.map(ch => `<option value="${escapeHtml(ch.id)}">${escapeHtml(ch.name)}</option>`).join('');
+        srcSel.value = selectedHomeExpenseSourceId;
+      }
     }
 
     function getHomeExpensesStats(refDate = new Date()) {
@@ -8681,8 +8832,8 @@ service cloud.firestore {
       });
       persistDataAndSync();
       closeModal('payForLoanModal');
-      renderExternalLoansModalList();
       renderAll();
+      renderExternalLoansModalList();
       const remainingText = loan.amount >= 0
         ? `الباقي معاك: ${formatMoney(loan.amount)} ج.م`
         : `حسابه بقى بالسالب: ${formatMoney(loan.amount)} ج.م (عليه لك)`;
@@ -8753,9 +8904,19 @@ service cloud.firestore {
         createdAt: Date.now()
       });
       persistDataAndSync();
+      // تأكيد إن رصيد الشخص اتحفظ فعلاً: لو نسخة قديمة كتبت فوق البيانات، نرجّع الرقم الصح ونحفظ تاني
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const savedLoan = (saved.externalLoans || []).find(l => l.id === loan.id);
+        if (!savedLoan || Math.abs((Number(savedLoan.amount) || 0) - loan.amount) > 0.005) {
+          const current = (appData.externalLoans || []).find(l => l.id === loan.id);
+          if (current) current.amount = loan.amount;
+          persistDataAndSync();
+        }
+      } catch (e) { /* الحفظ الأساسي تم */ }
       closeModal('receiveFromLoanModal');
-      renderExternalLoansModalList();
       renderAll();
+      renderExternalLoansModalList();
       let msg;
       if (oldBalance < 0 && loan.amount >= 0) {
         msg = `تم استلام ${formatMoney(amount)} ج.م من (${loan.personName}) — اتخصم اللي عليه (${formatMoney(-oldBalance)} ج.م) والباقي ${formatMoney(loan.amount)} ج.م بقى معاك من فلوسه.`;
@@ -9712,7 +9873,7 @@ service cloud.firestore {
         btn.type = 'button';
         btn.disabled = Boolean(opt.disabled);
         btn.className = 'ios-select-option' + (isSelected ? ' is-selected' : '') + (rich ? ' is-rich' : '');
-        const subLine = rich ? vis.subBase : '';
+        const subLine = rich ? vis.subBase : (vis.sub || '');
         btn.innerHTML = `
           <span class="io-main">${vis.logo || ''}<span class="io-text"><span class="io-title">${escapeHtml(vis.title || label || '—')}</span>${subLine ? `<span class="io-sub">${escapeHtml(subLine)}</span>` : ''}</span></span>
           <span class="io-end">${rich && vis.balance ? `<b>${escapeHtml(vis.balance)}</b>` : ''}${isSelected ? '<i>✓ المختار</i>' : ''}</span>`;
@@ -9873,7 +10034,7 @@ service cloud.firestore {
         isChannel: false,
         logo: m ? `<span class="it-emoji">${m[1]}</span>` : '',
         title: raw.replace(IOS_EMOJI_RE, '').trim() || raw,
-        sub: ''
+        sub: (opt && opt.getAttribute('data-sub')) || ''
       };
     }
 
