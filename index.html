@@ -428,7 +428,7 @@
       width: 100%; min-height: 64px; padding: 10px 14px; border-radius: 18px; text-align: right;
       border: 1.5px solid rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.09);
       color: #0f172a; cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform calc(0.12s * var(--m, 1)) ease, background-color calc(0.15s * var(--m, 1)) ease, border-color calc(0.15s * var(--m, 1)) ease;
     }
     html.dark .ios-trigger { background: rgba(6, 78, 59, 0.30); border-color: rgba(52, 211, 153, 0.55); color: #f8fafc; }
     .ios-trigger:active { transform: scale(0.985); }
@@ -553,7 +553,7 @@
     html.glass textarea { border-radius: 16px; }
     /* ضغطة بنبضة زي iOS */
     html.glass button, html.glass [role="button"] {
-      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25), background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform calc(0.22s * var(--m, 1)) cubic-bezier(0.2, 0.9, 0.3, 1.25), background-color calc(0.2s * var(--m, 1)) ease, box-shadow calc(0.2s * var(--m, 1)) ease;
     }
     html.glass button:active:not(:disabled) { transform: scale(0.965); }
     @media (prefers-reduced-motion: reduce) { html.glass button { transition: none; } }
@@ -563,6 +563,86 @@
     html.glass main :is(.bg-white, .bg-slate-50, .bg-slate-100, .rounded-2xl, .rounded-3xl) :is(.bg-white, .bg-slate-50, .bg-slate-100, .rounded-2xl, .rounded-3xl, [class*="dark:bg-["]) {
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
+    }
+    /* ===== القايمة المنبثقة: بتفتح تحت الكارت نفسه بدل آخر الشاشة ===== */
+    #iosSelectModal.ios-pop {
+      align-items: flex-start !important; justify-content: flex-start !important; padding: 0 !important;
+      background: rgba(2, 6, 23, 0.22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
+    #iosSelectModal.ios-pop #iosSelectSheet {
+      position: absolute; max-width: none; border-radius: 22px; padding: 8px;
+      box-shadow: 0 26px 60px -14px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.10);
+      animation: iosPopSpring calc(0.42s * var(--m, 1)) var(--spring) both; will-change: transform, opacity;
+    }
+    #iosSelectModal.ios-pop { animation: iosFade calc(0.2s * var(--m, 1)) ease-out both; }
+    #iosSelectModal.ios-pop.closing { background: rgba(2, 6, 23, 0) !important; pointer-events: none; transition: background calc(0.14s * var(--m, 1)) ease; }
+    #iosSelectModal.ios-pop.closing #iosSelectSheet { animation: iosPopOut calc(0.15s * var(--m, 1)) ease-in both; }
+    #iosSelectModal.ios-pop #iosSelectHeader { display: none; }
+    #iosSelectModal.ios-pop #iosSelectSearch { margin-bottom: 2px; }
+    @keyframes iosPopSpring {
+      0% { opacity: 0; transform: translateY(var(--pop-dy, -10px)) scale(0.86); }
+      45% { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes iosPopOut { to { opacity: 0; transform: translateY(var(--pop-dy, -6px)) scale(0.94); } }
+    @keyframes iosFade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ===== حركات iOS 27: زنبركية وسريعة ===== */
+    :root { --spring: cubic-bezier(0.22, 1.15, 0.36, 1); }
+    #iosSelectList.stagger .ios-select-option { animation: iosItemIn calc(0.4s * var(--m, 1)) var(--spring) both; animation-delay: calc((var(--i, 0) * 24ms + 40ms) * var(--m, 1)); }
+    @keyframes iosItemIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .ios-trigger .it-chev b { display: block; transition: transform calc(0.35s * var(--m, 1)) var(--spring); }
+    .ios-trigger.is-open .it-chev b { transform: rotate(180deg); }
+    .ios-trigger.is-open { border-color: rgba(52, 211, 153, 0.95); }
+    /* النوافذ والشيتات: طلوع زنبركي */
+    [id$="Modal"].fixed:not(.hidden):not(#iosSelectModal) { animation: iosFade calc(0.22s * var(--m, 1)) ease-out both; }
+    [id$="Modal"].fixed:not(.hidden):not(#iosSelectModal) > div { animation: iosSheetIn calc(0.46s * var(--m, 1)) var(--spring) both; }
+    #glassModal > div, #accountPickerModal > div { animation: iosSheetIn calc(0.46s * var(--m, 1)) var(--spring) both; }
+    @keyframes iosSheetIn { from { opacity: 0; transform: translateY(34px) scale(0.95); } to { opacity: 1; transform: none; } }
+    /* التبويبات وخطوات تسجيل العملية */
+    .app-view:not(.hidden) { animation: iosViewIn calc(0.38s * var(--m, 1)) var(--spring) both; }
+    [id^="wizardStep"]:not(.hidden) { animation: iosViewIn calc(0.34s * var(--m, 1)) var(--spring) both; }
+    @keyframes iosViewIn { from { opacity: 0; transform: translateY(14px) scale(0.992); } to { opacity: 1; transform: none; } }
+    /* القوائم المنسدلة بتنزل بنعومة */
+    .dropdown-list, [data-collapsible-ready="1"], #kpiSummaryBody:not(.hidden) { animation: iosDropIn calc(0.38s * var(--m, 1)) var(--spring) both; transform-origin: top center; }
+    @keyframes iosDropIn { from { opacity: 0; transform: translateY(-10px) scaleY(0.96); } to { opacity: 1; transform: none; } }
+    /* التنبيهات */
+    #toastContainer > div { animation: iosToastIn calc(0.5s * var(--m, 1)) var(--spring) both; }
+    @keyframes iosToastIn { from { opacity: 0; transform: translateY(-22px) scale(0.92); } to { opacity: 1; transform: none; } }
+    /* زرار التنقل السفلي: نبضة لما يتفعل */
+    .mobile-nav-btn { transition: background-color calc(0.25s * var(--m, 1)) ease, color calc(0.25s * var(--m, 1)) ease, transform calc(0.3s * var(--m, 1)) var(--spring); }
+    .mobile-nav-btn[class*="bg-emerald-500/10"] { animation: iosNavPop calc(0.5s * var(--m, 1)) var(--spring); }
+    @keyframes iosNavPop { 0% { transform: scale(0.9); } 100% { transform: none; } }
+    :root { --m: 1; }
+    /* لمعة زجاجية بتعدي على الكروت لما التبويب يفتح، وعلى الشريط السفلي لما تغيّر التبويب */
+    html.glass .app-view:not(.hidden) .rounded-3xl:not([class*="bg-gradient"]):not(.ios-trigger) {
+      background-image:
+        linear-gradient(var(--glass-tint), var(--glass-tint)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 46%),
+        linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.36) 50%, rgba(255, 255, 255, 0) 62%);
+      background-size: auto, auto, 260% 100%;
+      background-repeat: no-repeat;
+      background-position: 0 0, 0 0, 160% 0;
+      animation: iosGlassSweep calc(1.1s * var(--m, 1)) ease-out calc(0.15s * var(--m, 1)) 1 both;
+    }
+    html.dark.glass .app-view:not(.hidden) .rounded-3xl:not([class*="bg-gradient"]):not(.ios-trigger) {
+      background-image:
+        linear-gradient(var(--glass-tint), var(--glass-tint)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0) 46%),
+        linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.17) 50%, rgba(255, 255, 255, 0) 62%);
+    }
+    html.glass .app-view:not(.hidden) .rounded-3xl:nth-child(even) { animation-delay: calc(0.32s * var(--m, 1)); }
+    @keyframes iosGlassSweep { from { background-position: 0 0, 0 0, 160% 0; } to { background-position: 0 0, 0 0, -60% 0; } }
+    #mobileBottomNav::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0) 62%) no-repeat;
+      background-size: 260% 100%; background-position: 160% 0;
+    }
+    html.dark #mobileBottomNav::after { background-image: linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0) 62%); }
+    #mobileBottomNav.nav-sweep::after { opacity: 1; animation: iosNavSweep calc(0.9s * var(--m, 1)) ease-out 1 both; }
+    @keyframes iosNavSweep { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
     }
     /* ===== السجل مقسّم لأيام ===== */
     .day-head {
@@ -674,6 +754,22 @@
         <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">شفاف أكتر</span>
       </div>
       <div class="text-center text-sm font-black">قوة الشفافية: <span id="glassTransparencyValue" class="num-inline">50%</span></div>
+      <div class="h-px bg-slate-200 dark:bg-slate-800"></div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-sm font-black">⚡ سرعة الحركات</h4>
+          <span id="motionSpeedValue" class="text-sm font-black num-inline">100%</span>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">يمين = أسرع، شمال = أبطأ، وعلى 0 الحركات بتتقفل خالص. بتتطبق على كل البرنامج.</p>
+        <input type="range" id="motionSpeedSlider" min="0" max="250" step="5" value="100" oninput="setMotionSpeed(this.value)" class="w-full min-h-[44px]" />
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="setMotionSpeed(0)" class="min-h-[40px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-extrabold">بدون</button>
+          <button type="button" onclick="setMotionSpeed(60)" class="min-h-[40px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-extrabold">بطيء</button>
+          <button type="button" onclick="setMotionSpeed(100)" class="min-h-[40px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-extrabold">عادي</button>
+          <button type="button" onclick="setMotionSpeed(170)" class="min-h-[40px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-extrabold">سريع</button>
+        </div>
+        <button type="button" onclick="playMotionPreview()" class="w-full min-h-[44px] rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300 text-xs font-extrabold">▶ جرّب الحركة</button>
+      </div>
       <button type="button" onclick="closeModal('glassModal')" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold transition">→ رجوع</button>
     </div>
   </div>
@@ -693,7 +789,7 @@
   <!-- ==================== قائمة اختيار منسدلة مخصصة (Liquid Glass Select) ==================== -->
   <div id="iosSelectModal" onclick="if(event.target===this)closeIosSelectModal()" style="display:none; position:fixed; inset:0; z-index:10000; align-items:flex-end; justify-content:center; padding:12px; background:rgba(2,6,23,0.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);">
     <div id="iosSelectSheet" class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:76vh; max-height:76dvh; display:flex; flex-direction:column; overflow:hidden;">
-      <div class="flex items-center justify-between gap-2">
+      <div id="iosSelectHeader" class="flex items-center justify-between gap-2">
         <h3 id="iosSelectTitle" class="text-base sm:text-lg font-black truncate">اختر من القائمة</h3>
         <button type="button" onclick="closeIosSelectModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold shrink-0">✕ إغلاق</button>
       </div>
@@ -3164,6 +3260,7 @@ service cloud.firestore {
       const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
       applyTheme(savedTheme);
       initGlass();
+      initMotionSpeed();
       initDropdownSections();
       initKpiSummaryDropdown();
       pinFixedToVisualViewport();
@@ -3176,6 +3273,9 @@ service cloud.firestore {
             grid.style.display = 'none';
             const title = container.querySelector('h2');
             if (title) title.classList.remove('dropdown-section-open');
+            // لازم الحالة المحفوظة تتحدث، وإلا القايمة تتفتح تاني مع أول تحديث للشاشة
+            openDropdownGrids.delete(grid.id);
+            saveDropdownState();
           }
         });
       });
@@ -3226,6 +3326,46 @@ service cloud.firestore {
     }
 
     /* نوع الزجاج زي iOS 27: شفاف (Clear) / افتراضي / ملوّن (Tinted) */
+    /* ==================== سرعة الحركات (بتتحفظ على الجهاز) ==================== */
+    const MOTION_KEY = 'daftar_cash_motion_v1';
+    function motionMultiplier(pct) {
+      const n = Number(pct);
+      return n > 0 ? Math.round((100 / n) * 1000) / 1000 : 0.001;   // 100% = عادي، 200% = ضعف السرعة، 0 = متوقفة
+    }
+    function applyMotionSpeed(pct) {
+      document.documentElement.style.setProperty('--m', String(motionMultiplier(pct)));
+      const lbl = document.getElementById('motionSpeedValue');
+      if (lbl) lbl.textContent = Number(pct) > 0 ? pct + '%' : 'متوقفة';
+      const sl = document.getElementById('motionSpeedSlider');
+      if (sl && sl.value !== String(pct)) sl.value = pct;
+    }
+    function setMotionSpeed(pct) {
+      const v = Math.max(0, Math.min(250, Number(pct) || 0));
+      try { localStorage.setItem(MOTION_KEY, String(v)); } catch (e) {}
+      applyMotionSpeed(v);
+    }
+    function initMotionSpeed() {
+      let v = 100;
+      try { const saved = localStorage.getItem(MOTION_KEY); if (saved !== null && saved !== '' && isFinite(Number(saved))) v = Number(saved); } catch (e) {}
+      applyMotionSpeed(v);
+    }
+    function triggerNavSweep() {
+      const nav = document.getElementById('mobileBottomNav');
+      if (!nav) return;
+      nav.classList.remove('nav-sweep');
+      void nav.offsetWidth;
+      nav.classList.add('nav-sweep');
+      clearTimeout(nav.__sweepTimer);
+      nav.__sweepTimer = setTimeout(() => nav.classList.remove('nav-sweep'), 2500);
+    }
+    function playMotionPreview() {
+      showToast('كده سرعة الحركات دلوقتي ✨', 'success');
+      triggerNavSweep();
+      document.querySelectorAll('.app-view:not(.hidden) .rounded-3xl').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+      const dlg = document.querySelector('#glassModal > div');
+      if (dlg) { dlg.style.animation = 'none'; void dlg.offsetWidth; dlg.style.animation = ''; }
+    }
+
     function setGlassMode(mode) {
       const presets = { clear: 85, default: 50, tinted: 22 };
       if (!(mode in presets)) return;
@@ -9960,6 +10100,7 @@ service cloud.firestore {
 
     function switchView(viewName) {
       currentViewName = viewName;
+      triggerNavSweep();
       restoreDropdownSections();
       document.querySelectorAll('.app-view').forEach(sec => {
         if (sec.id === `view-${viewName}`) {
@@ -10205,10 +10346,20 @@ service cloud.firestore {
         }
       }
 
+      clearTimeout(modal.__closeTimer);
+      modal.classList.remove('closing');
+      const listElOpen = document.getElementById('iosSelectList');
+      if (listElOpen) {
+        listElOpen.classList.add('stagger');
+        clearTimeout(listElOpen.__staggerTimer);
+        listElOpen.__staggerTimer = setTimeout(() => listElOpen.classList.remove('stagger'), 800);
+      }
+      if (selectEl.__iosTrigger) selectEl.__iosTrigger.classList.add('is-open');
       renderIosSelectOptions('');
       modal.style.display = 'flex';
       if (typeof pinFixedToVisualViewport === 'function') pinFixedToVisualViewport();
       if (typeof updateAppBackBtnVisibility === 'function') updateAppBackBtnVisibility();
+      positionIosSelectPopover(selectEl, modal);
 
       requestAnimationFrame(() => {
         const selectedBtn = document.querySelector('#iosSelectList .ios-select-option.is-selected');
@@ -10216,9 +10367,68 @@ service cloud.firestore {
       });
     }
 
+    /* تحديد مكان القايمة: تحت الكارت (أو فوقه لو مفيش مكان)، وبنفس عرضه */
+    let iosSelectScrollHandler = null;
+    function positionIosSelectPopover(selectEl, modal) {
+      const sheet = document.getElementById('iosSelectSheet');
+      if (!sheet) return;
+      if (sheet.__origStyle === undefined) sheet.__origStyle = sheet.getAttribute('style') || '';
+      const trg = selectEl && selectEl.__iosTrigger;
+      const visible = trg && trg.getClientRects().length > 0;
+      modal.classList.toggle('ios-pop', Boolean(visible));
+      sheet.setAttribute('style', sheet.__origStyle);
+      if (!visible) return;
+
+      const r = trg.getBoundingClientRect();
+      const o = modal.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const width = Math.min(vw - 16, Math.max(r.width, 260));
+      let left = r.right - width;                       // محاذاة يمين الكارت (عربي)
+      left = Math.max(8, Math.min(left, vw - width - 8));
+      sheet.style.width = width + 'px';
+      sheet.style.left = (left - o.left) + 'px';
+      sheet.style.maxHeight = '2000px';
+      const need = Math.min(sheet.scrollHeight + 2, 380);
+      const gap = 6;
+      const spaceBelow = vh - r.bottom - gap - 10;
+      const spaceAbove = r.top - gap - 10;
+      const below = spaceBelow >= Math.min(need, 240) || spaceBelow >= spaceAbove;
+      const avail = Math.max(150, below ? spaceBelow : spaceAbove);
+      const h = Math.min(need, avail);
+      sheet.style.maxHeight = h + 'px';
+      sheet.style.top = (below ? (r.bottom + gap - o.top) : (r.top - gap - h - o.top)) + 'px';
+      // الحركة بتخرج من مكان الكارت: نقطة الأصل عند منتصفه، وعلى حافته القريبة
+      const originX = Math.max(0, Math.min(width, (r.left + r.width / 2) - left));
+      sheet.style.transformOrigin = originX + 'px ' + (below ? '0%' : '100%');
+      sheet.style.setProperty('--pop-dy', below ? '-10px' : '10px');
+
+      // اقفل القايمة لو الصفحة اتحركت (إلا لو بتكتب في البحث)
+      const openedAt = Date.now();
+      if (iosSelectScrollHandler) window.removeEventListener('scroll', iosSelectScrollHandler);
+      iosSelectScrollHandler = () => {
+        if (Date.now() - openedAt < 500) return;
+        if (document.activeElement && document.activeElement.id === 'iosSelectSearch') return;
+        closeIosSelectModal();
+      };
+      window.addEventListener('scroll', iosSelectScrollHandler, { passive: true });
+    }
+
     function closeIosSelectModal() {
       const modal = document.getElementById('iosSelectModal');
-      if (modal) modal.style.display = 'none';
+      if (iosSelectScrollHandler) { window.removeEventListener('scroll', iosSelectScrollHandler); iosSelectScrollHandler = null; }
+      if (activeIosSelectEl && activeIosSelectEl.__iosTrigger) activeIosSelectEl.__iosTrigger.classList.remove('is-open');
+      if (modal) {
+        const finish = () => { modal.style.display = 'none'; modal.classList.remove('closing'); };
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (modal.style.display !== 'none' && modal.classList.contains('ios-pop') && !reduce) {
+          modal.classList.add('closing');
+          clearTimeout(modal.__closeTimer);
+          const mult = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 1;
+          modal.__closeTimer = setTimeout(finish, Math.max(0, 150 * mult));
+        } else {
+          finish();
+        }
+      }
       activeIosSelectEl = null;
       if (typeof updateAppBackBtnVisibility === 'function') updateAppBackBtnVisibility();
     }
@@ -10260,6 +10470,7 @@ service cloud.firestore {
         btn.type = 'button';
         btn.disabled = Boolean(opt.disabled);
         btn.className = 'ios-select-option' + (isSelected ? ' is-selected' : '') + (rich ? ' is-rich' : '');
+        btn.style.setProperty('--i', Math.min(listEl.querySelectorAll('.ios-select-option').length, 10));
         const subLine = rich ? vis.subBase : (vis.sub || '');
         btn.innerHTML = `
           <span class="io-main">${vis.logo || ''}<span class="io-text"><span class="io-title">${escapeHtml(vis.title || label || '—')}</span>${subLine ? `<span class="io-sub">${escapeHtml(subLine)}</span>` : ''}</span></span>
