@@ -559,6 +559,26 @@
     @media (prefers-reduced-motion: reduce) { html.glass button { transition: none; } }
     /* شيتات القوائم: حواف أكبر ومادة أقوى */
     #glassModal > div, #accountPickerSheet, #iosSelectSheet { border-radius: 34px; }
+    /* أداء: البلور جوه بلور مفيهوش فايدة بصرية وتقيل على الموبايل، فالعناصر المتداخلة بتبقى بدون backdrop-filter */
+    html.glass main :is(.bg-white, .bg-slate-50, .bg-slate-100, .rounded-2xl, .rounded-3xl) :is(.bg-white, .bg-slate-50, .bg-slate-100, .rounded-2xl, .rounded-3xl, [class*="dark:bg-["]) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    /* ===== السجل مقسّم لأيام ===== */
+    .day-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+      padding: 11px 14px; border-radius: 18px; text-align: right; cursor: pointer; user-select: none;
+      background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(14, 165, 233, 0.42); color: #075985;
+    }
+    html.dark .day-head { background: rgba(14, 165, 233, 0.16); color: #bae6fd; }
+    .day-head .dh-title { display: block; font-weight: 900; font-size: 13px; line-height: 1.35; }
+    .day-head .dh-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; font-size: 11px; font-weight: 800; }
+    .day-head .dh-chip { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); }
+    html.dark .day-head .dh-chip { background: rgba(255, 255, 255, 0.10); }
+    .day-head .dh-profit { color: #b45309; }
+    html.dark .day-head .dh-profit { color: #fcd34d; }
+    .day-head .dh-chev { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(14, 165, 233, 0.22); font-size: 15px; transition: transform 0.2s ease; }
+    .day-head.open .dh-chev { transform: rotate(180deg); }
     /* اختيار نوع الزجاج: Clear / افتراضي / Tinted */
     .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: rgba(120, 130, 150, 0.18); }
     .seg button { min-height: 42px; border-radius: 14px; font-size: 12px; font-weight: 800; color: inherit; opacity: 0.72; }
@@ -618,6 +638,8 @@
       </div>
 
       <p class="mt-4 text-[11px] text-slate-400">يدعم الإدخال باللمس أو لوحة المفاتيح (<span class="num-inline">0-9 / Backspace / Esc</span>)</p>
+
+      <button type="button" id="pinBioBtn" onclick="unlockWithBiometric()" class="hidden mt-4 mx-auto min-h-[52px] px-6 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold items-center gap-2 shadow-lg">🔓 فتح بـ Face ID / البصمة</button>
 
       <button type="button" id="pinForgotLink" onclick="showPinForgot()" class="mt-3 text-xs font-bold text-rose-400 hover:text-rose-300 hover:underline">نسيت الرقم السري؟</button>
 
@@ -2108,6 +2130,20 @@ service cloud.firestore {
           <button type="button" onclick="toggleTheme(); updateSettingsModalLabels();" class="min-h-[42px] py-2 px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">🌓 تبديل المظهر (<span id="settingsThemeLabel">ليلي</span>)</button>
           <button type="button" onclick="closeModal('settingsModal'); openGlassModal();" class="min-h-[42px] py-2 px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">🫧 شفافية الزجاج</button>
         </div>
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold">🔓 فتح ببصمة الوجه (Face ID)</div>
+            <div id="bioStatusText" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"></div>
+          </div>
+          <button type="button" id="bioToggleBtn" onclick="toggleBiometricUnlock()" class="shrink-0 min-h-[40px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تفعيل</button>
+        </div>
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold">🗓️ الرصيد المرحّل يتحسب من الليمت الشهري</div>
+            <div id="limitCarryStatusText" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"></div>
+          </div>
+          <button type="button" id="limitCarryToggleBtn" onclick="toggleLimitCarryover()" class="shrink-0 min-h-[40px] px-4 rounded-xl text-white text-xs font-extrabold bg-emerald-600">مفعّل</button>
+        </div>
       </div>
 
       <!-- 4. تصدير واستيراد البيانات -->
@@ -2788,10 +2824,11 @@ service cloud.firestore {
           </div>
           <div>
             <label for="merchSourceSelect" class="block text-xs font-bold mb-1">تم الإرسال من</label>
-            <select id="merchSourceSelect" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
-              <option value="none">تسجيل كدين مستحق فقط (بدون خصم)</option>
+            <select id="merchSourceSelect" onchange="updateMerchSourceHint()" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold">
               <option value="drawer">خصم من الفلوس النقدى اللي في إيدي (الدرج)</option>
+              <option value="none">تسجيل كدين مستحق فقط (بدون خصم)</option>
             </select>
+            <p id="merchSourceHint" class="hidden mt-1.5 text-[11px] leading-relaxed font-bold text-amber-600 dark:text-amber-300">⚠️ المبلغ هيتسجل كدين على التاجر ويدخل في «صافي ما أملك» من غير ما يتخصم من أي حساب. استخدمه بس لو الفلوس خرجت قبل كده ومتسجلتش في أي مكان، وإلا هتتعد مرتين.</p>
           </div>
         </div>
 
@@ -3660,6 +3697,7 @@ service cloud.firestore {
         updatedAt: raw.updatedAt || Date.now(),
         cashDrawer,
         monthCarryover,
+        limitIncludesCarryover: raw.limitIncludesCarryover !== false,
         externalLoans,
         homeExpenses,
         internalTransfers,
@@ -3789,6 +3827,12 @@ service cloud.firestore {
       if (forgotBox) forgotBox.classList.add('hidden');
       const forgotLink = document.getElementById('pinForgotLink');
       if (forgotLink) forgotLink.classList.toggle('hidden', !saved);
+      const bioBtn = document.getElementById('pinBioBtn');
+      if (bioBtn) {
+        const showBio = Boolean(saved && getBioRecord() && bioSupported());
+        bioBtn.classList.toggle('hidden', !showBio);
+        bioBtn.classList.toggle('flex', showBio);
+      }
       document.getElementById('pinOverlay').classList.remove('hidden');
     }
 
@@ -3949,13 +3993,13 @@ service cloud.firestore {
         let lastMonthOut = 0;
         for (const tx of appData.transactions) {
           if (!isSameMonth(tx.date || tx.createdAt, lastMonth)) continue;
-          const notWallet = tx.paySource === 'drawer' || tx.paySource === 'none' || tx.sourceId === 'drawer' || tx.feeMode === 'merchant_receivable';
+          const notWallet = tx.paySource === 'drawer' || tx.paySource === 'none' || tx.sourceId === 'drawer' || (tx.feeMode === 'merchant_receivable' && tx.paySource !== 'wallet');
           if (tx.type === 'out' && !notWallet) lastMonthOut += Number(tx.amount) || 0;
           else if (tx.type === 'internal_transfer' && tx.fromChannel && tx.fromChannel !== 'drawer') lastMonthOut += Number(tx.myPaid) || 0;
         }
         const carried = [];
         for (const c of appData.channels) {
-          const co = getMonthCarryoverFor(c.id, now);
+          const co = appData.limitIncludesCarryover === false ? 0 : getMonthCarryoverFor(c.id, now);
           if (co > 0) carried.push({ name: c.name, co, avail: Math.max(0, (Number(c.monthlyLimit) || 0) - co) });
         }
         if (lastMonthOut <= 0 && carried.length === 0) return; // مفيش استخدام الشهر اللي فات ولا رصيد مرحّل — مفيش حاجة اتغيّرت
@@ -4026,6 +4070,132 @@ service cloud.firestore {
         keysToRemove.forEach(k => localStorage.removeItem(k));
       } catch (e) {}
       location.reload();
+    }
+
+    /* ==================== فتح الدفتر ببصمة الوجه / الإصبع (WebAuthn + PRF) ==================== */
+    /* الفكرة: الـPasskey بتاع الجهاز بيطلّع مفتاح سري (PRF) بعد Face ID، والمفتاح ده بيفك تشفير الرقم السري المحفوظ.   */
+    /* من غير Face ID الرقم المحفوظ مش بيتقري. محتاج رابط HTTPS وجهاز بيدعم PRF (iPhone بـ iOS 18 أو أحدث).            */
+    const BIO_KEY = 'daftar_cash_bio_v1';
+
+    function bioSupported() {
+      return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && location.protocol !== 'file:');
+    }
+    function getBioRecord() {
+      try { return JSON.parse(localStorage.getItem(BIO_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function b64ToBytes(b64) { return new Uint8Array(base64ToBuf(b64)); }
+
+    async function bioGetPrf(credIdBytes, saltBytes) {
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rpId: location.hostname,
+          allowCredentials: [{ id: credIdBytes, type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000,
+          extensions: { prf: { eval: { first: saltBytes } } }
+        }
+      });
+      const ext = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
+      const first = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+      if (!first) throw new Error('PRF_UNSUPPORTED');
+      return crypto.subtle.importKey('raw', new Uint8Array(first), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }
+
+    function bioErrorMessage(e) {
+      const name = e && e.name;
+      if (name === 'NotAllowedError' || name === 'AbortError') return 'العملية اتلغت. جرّب تاني.';
+      if (e && e.message === 'PRF_UNSUPPORTED') return 'جهازك أو المتصفح مش بيدعم الميزة دي (محتاج iPhone بـ iOS 18 أو أحدث).';
+      if (name === 'SecurityError') return 'لازم الدفتر يتفتح من رابط HTTPS عشان البصمة تشتغل.';
+      return 'تعذر استخدام البصمة على الجهاز ده.';
+    }
+
+    async function enableBiometricUnlock() {
+      if (!sessionPin) { showToast('افتح الدفتر بالرقم السري الأول.', 'error'); return false; }
+      if (!bioSupported()) { showToast('الفتح بالبصمة محتاج رابط HTTPS ومتصفح بيدعم Passkeys.', 'error'); return false; }
+      try {
+        if (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+          const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          if (!ok) { showToast('الجهاز مفيهوش Face ID أو بصمة متفعّلة.', 'error'); return false; }
+        }
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            rp: { name: 'دفتر الكاش', id: location.hostname },
+            user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'daftar-cash', displayName: 'دفتر الكاش' },
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+            timeout: 60000,
+            extensions: { prf: {} }
+          }
+        });
+        const credId = new Uint8Array(cred.rawId);
+        const salt = crypto.getRandomValues(new Uint8Array(32));
+        const key = await bioGetPrf(credId, salt);   // مسحة تانية: Safari بيطلّع مفتاح PRF وقت الاستخدام
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(sessionPin));
+        localStorage.setItem(BIO_KEY, JSON.stringify({
+          v: 1, id: bufToBase64(credId.buffer), salt: bufToBase64(salt.buffer), iv: bufToBase64(iv.buffer), ct: bufToBase64(ct)
+        }));
+        showToast('تم تفعيل الفتح ببصمة الوجه ✅', 'success');
+        refreshBioUi();
+        return true;
+      } catch (e) {
+        showToast(bioErrorMessage(e), 'error');
+        return false;
+      }
+    }
+
+    function disableBiometricUnlock(silent) {
+      try { localStorage.removeItem(BIO_KEY); } catch (e) {}
+      refreshBioUi();
+      if (!silent) showToast('تم إيقاف الفتح ببصمة الوجه.', 'info');
+    }
+
+    async function toggleBiometricUnlock() {
+      if (getBioRecord()) disableBiometricUnlock(); else await enableBiometricUnlock();
+    }
+
+    async function unlockWithBiometric() {
+      const rec = getBioRecord();
+      if (!rec) return;
+      try {
+        const key = await bioGetPrf(b64ToBytes(rec.id), b64ToBytes(rec.salt));
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(rec.iv) }, key, b64ToBytes(rec.ct));
+        const pin = new TextDecoder().decode(plain);
+        const saved = JSON.parse(localStorage.getItem(PIN_KEY) || '{}');
+        if ((await hashPinWithSalt(pin, saved.salt || '')) !== saved.hash) {
+          disableBiometricUnlock(true);
+          initPinScreen();
+          setPinError('الرقم السري اتغير — اكتبه يدوي وفعّل البصمة تاني من الإعدادات.');
+          return;
+        }
+        pinAttempts = 0;
+        sessionPin = pin;
+        unlockSuccess();
+      } catch (e) {
+        setPinError(e && (e.name === 'NotAllowedError' || e.name === 'AbortError') ? 'اتلغى — جرّب تاني أو اكتب الرقم السري.' : 'تعذر الفتح بالبصمة — اكتب الرقم السري.');
+      }
+    }
+
+    function refreshBioUi() {
+      const status = document.getElementById('bioStatusText');
+      const btn = document.getElementById('bioToggleBtn');
+      if (!status || !btn) return;
+      const enabled = Boolean(getBioRecord());
+      if (!bioSupported()) {
+        status.textContent = 'محتاج الدفتر يتفتح من رابط HTTPS وجهاز بيدعم Passkeys (iPhone بـ iOS 18 أو أحدث).';
+        btn.disabled = true; btn.classList.add('opacity-50');
+        btn.textContent = 'غير متاح';
+        return;
+      }
+      btn.disabled = false; btn.classList.remove('opacity-50');
+      status.textContent = enabled ? 'مفعّل ✅ — هتلاقي زر Face ID في شاشة القفل بدل كتابة الرقم.' : 'افتح الدفتر بنظرة بدل ما تكتب الرقم كل مرة.';
+      btn.textContent = enabled ? 'إيقاف' : 'تفعيل';
+      btn.classList.toggle('bg-rose-600', enabled);
+      btn.classList.toggle('hover:bg-rose-500', enabled);
+      btn.classList.toggle('bg-emerald-600', !enabled);
+      btn.classList.toggle('hover:bg-emerald-500', !enabled);
     }
 
     function lockApp(reason) {
@@ -4113,7 +4283,9 @@ service cloud.firestore {
       localStorage.setItem(PIN_KEY, JSON.stringify({ salt: newSalt, hash: newHash }));
       sessionPin = newPin;
       closeModal('changePinModal');
-      showToast('تم تحديث الرقم السري بنجاح!', 'success');
+      const hadBio = Boolean(getBioRecord());
+      if (hadBio) disableBiometricUnlock(true);
+      showToast(hadBio ? 'تم تحديث الرقم السري. فعّل الفتح ببصمة الوجه تاني من الإعدادات.' : 'تم تحديث الرقم السري بنجاح!', 'success');
       scheduleAutoCloudBackup();
     }
 
@@ -4267,8 +4439,30 @@ service cloud.firestore {
       }
     }
 
+    function refreshLimitCarryUi() {
+      const on = appData.limitIncludesCarryover !== false;
+      const st = document.getElementById('limitCarryStatusText');
+      const btn = document.getElementById('limitCarryToggleBtn');
+      if (!st || !btn) return;
+      st.textContent = on
+        ? 'شغّال: رصيد المحفظة أول الشهر بيتخصم من الليمت (مناسب لو حد المحفظة على الرصيد + الاستلام).'
+        : 'متوقف: الليمت بيتحسب من التحويلات الصادرة في الشهر بس.';
+      btn.textContent = on ? 'مفعّل' : 'متوقف';
+      btn.classList.toggle('bg-emerald-600', on);
+      btn.classList.toggle('bg-slate-500', !on);
+    }
+    function toggleLimitCarryover() {
+      appData.limitIncludesCarryover = appData.limitIncludesCarryover === false;
+      persistDataAndSync();
+      refreshLimitCarryUi();
+      renderAll();
+      showToast(appData.limitIncludesCarryover ? 'الرصيد المرحّل بقى بيتحسب من الليمت الشهري.' : 'الليمت الشهري بقى بيتحسب من التحويلات الصادرة بس.', 'info');
+    }
+
     function openSettingsModal() {
       updateSettingsModalLabels();
+      refreshBioUi();
+      refreshLimitCarryUi();
       const modal = document.getElementById('settingsModal');
       if (modal) modal.classList.remove('hidden');
     }
@@ -4357,7 +4551,24 @@ service cloud.firestore {
       cloudSyncDebounceTimer = setTimeout(() => cloudBackupNow(true), 2000);
     }
 
-    async function cloudBackupNow(silent = false) {
+    let lastCloudConflictPromptAt = 0;
+    function handleCloudConflict(remoteAt) {
+      updateCloudStatusBadge('error', 'تعارض نسخ');
+      const nowTs = Date.now();
+      if (nowTs - lastCloudConflictPromptAt < 30000) return;
+      lastCloudConflictPromptAt = nowTs;
+      showConfirmModal({
+        title: '⚠️ فيه نسخة أحدث على السحابة',
+        message: `النسخة اللي على السحابة اتعدلت من جهاز تاني بتاريخ (${new Date(remoteAt).toLocaleString('ar-EG')}). لو رفعت نسختك دلوقتي هتمسح اللي اتعمل هناك. اختار «استعادة نسخة السحابة» (وتتلغي تعديلات الجهاز ده اللي ما اترفعتش)، أو «رفع نسختي» ويتمسح اللي على السحابة.`,
+        confirmText: 'استعادة نسخة السحابة',
+        confirmClass: 'bg-emerald-600 hover:bg-emerald-500',
+        onConfirm: () => cloudRestoreNow(false),
+        altText: '⬆️ رفع نسختي ومسح اللي على السحابة',
+        onAlt: () => cloudBackupNow(false, true)
+      });
+    }
+
+    async function cloudBackupNow(silent = false, force = false) {
       try {
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
         if (!meta.config) { if (!silent) showToast('أدخل إعدادات Firebase أولاً.', 'error'); return; }
@@ -4365,13 +4576,24 @@ service cloud.firestore {
 
         updateCloudStatusBadge('syncing', 'جاري الرفع...');
         const db = initFirebaseFromConfig(meta.config);
+        const backupRef = db.collection('daftar_cash').doc('backup_v1');
+        if (!force) {
+          // لو جهاز تاني رفع نسخة بعد آخر مزامنة ليا، ما نكتبش فوقها من غير تأكيد
+          const cur = await backupRef.get();
+          if (cur.exists) {
+            const remoteAt = Number((cur.data() || {}).updatedAt) || 0;
+            const base = Math.max(Number(meta.lastRemoteUpdatedAt) || 0, Number(meta.lastSyncAt) || 0);
+            if (remoteAt > base + 3000) { handleCloudConflict(remoteAt); return; }
+          }
+        }
         const encrypted = await encryptPayloadWithPin(appData, sessionPin);
-        await db.collection('daftar_cash').doc('backup_v1').set({
+        const writtenAt = appData.updatedAt || Date.now();
+        await backupRef.set({
           encrypted,
-          updatedAt: appData.updatedAt || Date.now(),
+          updatedAt: writtenAt,
           txCount: appData.transactions.length
         });
-        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now() }));
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: writtenAt }));
         updateCloudStatusBadge('ok', 'متزامن');
         if (!silent) showToast('تم تشفير ورفع النسخة السحابية بنجاح!', 'success');
       } catch (e) {
@@ -4400,7 +4622,7 @@ service cloud.firestore {
         appData = normalizeAppData(restored);
         saveLocalDataOnly();
         renderAll();
-        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now() }));
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: Number(remote.updatedAt) || Date.now() }));
         updateCloudStatusBadge('ok', 'متزامن');
         showToast('تمت استعادة وفك تشفير بياناتك بنجاح!', 'success');
       } catch (e) {
@@ -4418,6 +4640,10 @@ service cloud.firestore {
         if (!snap.exists) { updateCloudStatusBadge('ok', 'متصل'); return; }
         const remote = snap.data();
         updateCloudStatusBadge('ok', 'متزامن');
+        if (remote.updatedAt && !(remote.updatedAt > (appData.updatedAt || 0) + 3000)) {
+          // النسخة السحابية مش أحدث من اللي معايا: اتأكد إني شفتها
+          localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, lastRemoteUpdatedAt: Math.max(Number(meta.lastRemoteUpdatedAt) || 0, Number(remote.updatedAt) || 0) }));
+        }
         if (remote.updatedAt && remote.updatedAt > (appData.updatedAt || 0) + 3000) {
           showConfirmModal({
             title: 'توجد نسخة سحابية أحدث!',
@@ -4769,7 +4995,7 @@ service cloud.firestore {
 
         // فلوس الدرج (أو تسجيل دين بدون خصم) مش فلوس محفظة، فلا تدخل في
         // داخل/خارج المحفظة ولا تستهلك ليمتها اليومي أو الشهري.
-        const notWalletMoney = tx.paySource === 'drawer' || tx.paySource === 'none' || tx.sourceId === 'drawer' || tx.feeMode === 'merchant_receivable';
+        const notWalletMoney = tx.paySource === 'drawer' || tx.paySource === 'none' || tx.sourceId === 'drawer' || (tx.feeMode === 'merchant_receivable' && tx.paySource !== 'wallet');
         if (tx.type === 'in' || tx.type === 'topup' || tx.type === 'fawry_feed') {
           if (tx.type === 'fawry_feed' || !notWalletMoney) {
             const inAmt = tx.type === 'fawry_feed' && tx.commissionDestination === 'machine' ? amt + (Number(tx.fee) || 0) : amt;
@@ -4790,7 +5016,7 @@ service cloud.firestore {
       const ch = getChannelById(channelId);
       const dailyLimit = Number(ch?.dailyLimit) || 60000;
       const monthlyLimit = Number(ch?.monthlyLimit) || 200000;
-      const monthCarryover = getMonthCarryoverFor(channelId, refDate);
+      const monthCarryover = appData.limitIncludesCarryover === false ? 0 : getMonthCarryoverFor(channelId, refDate);
       const monthUsed = monthOut + monthCarryover;
 
       return {
@@ -6501,11 +6727,22 @@ service cloud.firestore {
       showToast(mode === 'add' ? `تمت إضافة ${formatMoney(amount)} ج.م للفلوس اللي في إيدك.` : `تم خصم ${formatMoney(amount)} ج.م من الفلوس اللي في إيدك.`, 'success');
     }
 
+    function updateMerchSourceHint() {
+      const sel = document.getElementById('merchSourceSelect');
+      const hint = document.getElementById('merchSourceHint');
+      if (sel && hint) hint.classList.toggle('hidden', sel.value !== 'none');
+    }
+
     function openMerchantReceivableModal() {
       document.getElementById('merchNameInput').value = '';
       document.getElementById('merchPhoneInput').value = '';
       document.getElementById('merchAmountInput').value = '';
-      document.getElementById('merchSourceSelect').value = 'none';
+      const merchSel = document.getElementById('merchSourceSelect');
+      merchSel.innerHTML = '<option value="drawer">خصم من الفلوس النقدى اللي في إيدي (الدرج)</option>'
+        + appData.channels.map(c => `<option value="${escapeHtml(c.id)}">خصم من ${escapeHtml(c.name)}</option>`).join('')
+        + '<option value="none">تسجيل كدين مستحق فقط (بدون خصم)</option>';
+      merchSel.value = 'drawer';
+      updateMerchSourceHint();
       document.getElementById('merchNoteInput').value = '';
       document.getElementById('merchantReceivableModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('merchNameInput').focus(), 100);
@@ -6527,15 +6764,18 @@ service cloud.firestore {
         return;
       }
 
+      const srcChannel = (source !== 'drawer' && source !== 'none') ? appData.channels.find(c => c.id === source) : null;
       if (source === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      } else if (srcChannel) {
+        srcChannel.balance = Math.round(((Number(srcChannel.balance) || 0) - amount) * 100) / 100;
       }
 
       appData.transactions.unshift({
         id: 'tx_merch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        channel: appData.channels[0]?.id || 'vodafone',
+        channel: srcChannel ? srcChannel.id : (appData.channels[0]?.id || 'vodafone'),
         type: 'out',
-        paySource: source === 'drawer' ? 'drawer' : 'none',
+        paySource: source === 'drawer' ? 'drawer' : (srcChannel ? 'wallet' : 'none'),
         sourceId: source,
         amount,
         customerPaid: amount,
@@ -7765,7 +8005,59 @@ service cloud.firestore {
         container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">لا توجد عمليات مطابقة للبحث أو التصفية.</div>`;
         return;
       }
-      container.innerHTML = filtered.map(tx => renderTransactionRowHtml(tx, true)).join('');
+      // تقسيم السجل لأيام: كل يوم عنوانه فيه عدد العمليات والربح، وبيفتح ويقفل
+      const dayMap = new Map();
+      filtered.forEach(tx => {
+        const k = toDateKey(tx.date || tx.createdAt);
+        if (!dayMap.has(k)) dayMap.set(k, []);
+        dayMap.get(k).push(tx);
+      });
+      const dayKeys = [...dayMap.keys()].sort().reverse();
+      window.__historyDayKeys = dayKeys;
+      const todayKey = toDateKey(now);
+      const yesterdayKey = toDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+      const searching = Boolean(q);
+      const noProfitModes = (tx) => tx.feeMode === 'balance_adjust' || tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid';
+
+      const daysHtml = dayKeys.map((k, idx) => {
+        const txs = dayMap.get(k).sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
+        if (historyDayState[k] === undefined) historyDayState[k] = idx === 0;
+        const open = searching || historyDayState[k];
+        const profit = txs.reduce((a, tx) => noProfitModes(tx) ? a : a + (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0), 0);
+        const dObj = new Date(k + 'T12:00:00');
+        const longDate = dObj.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const label = k === todayKey ? `اليوم — ${longDate}` : (k === yesterdayKey ? `أمس — ${longDate}` : longDate);
+        const profitChip = Math.abs(profit) > 0.005 ? `<span class="dh-chip dh-profit">ربح ${profit > 0 ? '+' : '-'}${formatMoney(Math.abs(profit))} ج.م</span>` : '';
+        return `
+          <section class="space-y-2.5">
+            <div role="button" tabindex="0" onclick="toggleHistoryDay('${k}')" class="day-head ${open ? 'open' : ''}">
+              <div class="min-w-0">
+                <span class="dh-title">📅 ${escapeHtml(label)}</span>
+                <div class="dh-sub"><span class="dh-chip">${txs.length} عملية</span>${profitChip}</div>
+              </div>
+              <span class="dh-chev">⌄</span>
+            </div>
+            ${open ? `<div class="space-y-2.5">${txs.map(tx => renderTransactionRowHtml(tx, true)).join('')}</div>` : ''}
+          </section>`;
+      }).join('');
+
+      const allOpen = dayKeys.every(k => searching || historyDayState[k]);
+      container.innerHTML = `
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${dayKeys.length} يوم • ${filtered.length} عملية</span>
+          ${searching ? '' : `<button type="button" onclick="setAllHistoryDays(${allOpen ? 'false' : 'true'})" class="min-h-[34px] px-3 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300 text-[11px] font-extrabold">${allOpen ? 'قفل كل الأيام' : 'فتح كل الأيام'}</button>`}
+        </div>
+        ${daysHtml}`;
+    }
+
+    let historyDayState = {};
+    function toggleHistoryDay(key) {
+      historyDayState[key] = !historyDayState[key];
+      renderHistory();
+    }
+    function setAllHistoryDays(open) {
+      (window.__historyDayKeys || []).forEach(k => { historyDayState[k] = open; });
+      renderHistory();
     }
 
     function renderTransactionRowHtml(tx, allowDelete = true) {
@@ -8938,8 +9230,14 @@ service cloud.firestore {
       const finish = (reverse) => {
         if (reverse) reverseTransactionBalanceEffect(tx);
         appData.transactions = appData.transactions.filter(t => t.id !== txId);
+        // مصروف البيت: لازم يتمسح من قايمة مصاريف البيت كمان، وإلا الفلوس ترجع مرتين لو اتحذف من هناك بعدين
+        if (tx.feeMode === 'home_expense' && Array.isArray(appData.homeExpenses)) {
+          const expId = String(tx.id).replace(/^tx_/, '');
+          appData.homeExpenses = appData.homeExpenses.filter(e => e.id !== expId);
+        }
         persistDataAndSync();
         renderAll();
+        if (!document.getElementById('homeExpenseModal').classList.contains('hidden')) renderHomeExpenseModalList();
         if (!document.getElementById('salaryModal').classList.contains('hidden')) renderSalaryList();
         if (!document.getElementById('manualProfitModal').classList.contains('hidden')) renderManualProfitList();
         if (!document.getElementById('externalLoansModal').classList.contains('hidden')) renderExternalLoansModalList();
@@ -9010,6 +9308,7 @@ service cloud.firestore {
 
       if (tx.feeMode === 'merchant_receivable') {
         if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        else if (tx.paySource === 'wallet' && ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_in') {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
@@ -9074,6 +9373,7 @@ service cloud.firestore {
 
       if (tx.feeMode === 'merchant_receivable') {
         if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        else if (tx.paySource === 'wallet' && ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_in') {
         if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
