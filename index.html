@@ -2657,9 +2657,13 @@ service cloud.firestore {
       <input type="hidden" id="editMerchantDueName" />
       <p id="editMerchantDueText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
       <div>
+        <label for="merchantDueAccountSelect" class="block text-xs font-bold mb-1">الحساب (هيتضاف فيه / هيتخصم منه)</label>
+        <select id="merchantDueAccountSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+      </div>
+      <div>
         <label for="editMerchantDueAmountInput" class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
         <input type="number" id="editMerchantDueAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-rose-600 dark:text-rose-400" />
-        <p class="text-[11px] text-slate-400 mt-1">اكتب المبلغ ودوس أخذت أو أعطيت، والتطبيق هيحسب ويخصم لوحده — أخذت: المبلغ هيتضاف للدرج والمستحق هينقص. أعطيت: المبلغ هيتخصم من الدرج والمستحق هيزيد.</p>
+        <p class="text-[11px] text-slate-400 mt-1">اكتب المبلغ ودوس أخذت أو أعطيت، والتطبيق هيحسب ويخصم لوحده — أخذت: المبلغ هيتضاف للحساب اللي اخترته والمستحق هينقص. أعطيت: المبلغ هيتخصم من الحساب اللي اخترته والمستحق هيزيد.</p>
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="submitMerchantTook()" class="flex-1 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✅ أخذت</button>
@@ -2683,6 +2687,10 @@ service cloud.firestore {
           <label for="partialCollectAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي اتحصّل فعلاً (ج.م)</label>
           <input type="number" id="partialCollectAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
           <p class="text-[11px] text-slate-400 mt-1">سيب المبلغ زي ما هو لو التاجر دفع كل اللي عليه، أو نزّله لو دفع جزء بس — والباقي هيفضل عليه.</p>
+        </div>
+        <div>
+          <label for="partialCollectAccountSelect" class="block text-xs font-bold mb-1">التحصيل نزل في حساب ايه؟</label>
+          <select id="partialCollectAccountSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
         </div>
         <div>
           <label for="partialCollectNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
@@ -3160,6 +3168,7 @@ service cloud.firestore {
       initKpiSummaryDropdown();
       pinFixedToVisualViewport();
       document.addEventListener('click', (event) => {
+        if (event.target.closest('.fixed, [id$="Sheet"], #pinOverlay, #toastContainer, #mobileBottomNav, header')) return; // ضغطة جوه نافذة/شيت/شريط مش ضغطة بره القايمة
         document.querySelectorAll('.dropdown-list').forEach(grid => {
           if (grid.style.display === 'none') return;
           const container = grid.closest('section, div.space-y-3') || grid.parentElement;
@@ -3290,6 +3299,26 @@ service cloud.firestore {
       });
     }
 
+    /* القوائم المفتوحة في حساباتي والعملاء بتتفتكر: بعد أي خطوة/رجوع للتبويب ترجع زي ما كانت */
+    const DROPDOWN_STATE_KEY = 'daftar_cash_dropdowns_v1';
+    let openDropdownGrids = new Set(['customersGrid']);
+    let hadSavedDropdownState = false;
+    try {
+      const savedOpen = JSON.parse(localStorage.getItem(DROPDOWN_STATE_KEY) || 'null');
+      if (Array.isArray(savedOpen)) { openDropdownGrids = new Set(savedOpen); hadSavedDropdownState = true; }
+    } catch (e) {}
+    function saveDropdownState() {
+      try { localStorage.setItem(DROPDOWN_STATE_KEY, JSON.stringify([...openDropdownGrids])); } catch (e) {}
+    }
+    function restoreDropdownSections() {
+      document.querySelectorAll('.dropdown-list').forEach(grid => {
+        const open = openDropdownGrids.has(grid.id);
+        grid.style.display = open ? '' : 'none';
+        const container = grid.closest('section, div.space-y-3') || grid.parentElement;
+        const title = container ? container.querySelector('h2') : null;
+        if (title) title.classList.toggle('dropdown-section-open', open);
+      });
+    }
     function initDropdownSections() {
       initCollapsibleLists();
       const sections = [
@@ -3316,12 +3345,15 @@ service cloud.firestore {
         const applyState = (open) => {
           grid.style.display = open ? '' : 'none';
           title.classList.toggle('dropdown-section-open', open);
+          if (open) openDropdownGrids.add(gridId); else openDropdownGrids.delete(gridId);
+          saveDropdownState();
         };
-        applyState(startOpen);
+        applyState(hadSavedDropdownState ? openDropdownGrids.has(gridId) : (openDropdownGrids.has(gridId) || startOpen));
         title.addEventListener('click', () => {
           applyState(grid.style.display === 'none');
         });
       });
+      restoreDropdownSections();
     }
 
     /* تثبيت العناصر الثابتة على الجزء الباين فعلياً من الشاشة في سفاري */
@@ -5108,6 +5140,7 @@ service cloud.firestore {
       renderHistory();
       renderCustomers();
       renderRazan();
+      restoreDropdownSections();
     }
 
     function getExternalLoansTotals() {
@@ -6265,6 +6298,27 @@ service cloud.firestore {
       }).join('');
     }
 
+    /* تأكيد إن رصيد الشخص اتحفظ فعلاً بعد أي حركة فلوس ناس:
+       لو نسخة قديمة مفتوحة كتبت فوق البيانات، نرجّع الرقم الصح ونحفظ تاني.
+       expectedAmount = null معناها الشخص اتشال من القائمة (سداد كامل). */
+    function verifyPersonBalanceSaved(loanId, expectedAmount) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const savedLoan = (saved.externalLoans || []).find(l => l.id === loanId);
+        const mismatch = expectedAmount === null
+          ? !!savedLoan
+          : (!savedLoan || Math.abs((Number(savedLoan.amount) || 0) - expectedAmount) > 0.005);
+        if (!mismatch) return;
+        if (expectedAmount === null) {
+          appData.externalLoans = (appData.externalLoans || []).filter(l => l.id !== loanId);
+        } else {
+          const current = (appData.externalLoans || []).find(l => l.id === loanId);
+          if (current) current.amount = expectedAmount;
+        }
+        persistDataAndSync();
+      } catch (e) { /* الحفظ الأساسي تم */ }
+    }
+
     function addExternalLoan() {
       const personName = document.getElementById('loanPersonNameInput').value.trim();
       const amountRaw = document.getElementById('loanAmountInput').value.trim();
@@ -6360,6 +6414,7 @@ service cloud.firestore {
       }
 
       persistDataAndSync();
+      verifyPersonBalanceSaved(loan.id, loan.amount);
       resetLoanForm();
       renderExternalLoansModalList();
       renderAll();
@@ -6446,6 +6501,7 @@ service cloud.firestore {
         loan.amount = newRemaining;
       }
       persistDataAndSync();
+      verifyPersonBalanceSaved(loanId, newRemaining <= 0.005 ? null : newRemaining);
       closeModal('loanRepayModal');
       renderExternalLoansModalList();
       renderAll();
@@ -6733,6 +6789,17 @@ service cloud.firestore {
       if (sel && hint) hint.classList.toggle('hidden', sel.value !== 'none');
     }
 
+    function reopenMerchantReceivables() {
+      const grid = document.getElementById('merchantReceivablesGrid');
+      if (!grid) return;
+      grid.style.display = '';
+      const container = grid.closest('section, div.space-y-3') || grid.parentElement;
+      const title = container ? container.querySelector('h2') : null;
+      if (title) title.classList.add('dropdown-section-open');
+      const section = document.getElementById('merchantReceivablesSection');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function openMerchantReceivableModal() {
       document.getElementById('merchNameInput').value = '';
       document.getElementById('merchPhoneInput').value = '';
@@ -6794,6 +6861,7 @@ service cloud.firestore {
       persistDataAndSync();
       closeModal('merchantReceivableModal');
       renderAll();
+      reopenMerchantReceivables();
       showToast(`تم تسجيل ${formatMoney(amount)} ج.م واجبة التحصيل عند (${name})`, 'success');
     }
 
@@ -7688,6 +7756,8 @@ service cloud.firestore {
       document.getElementById('editMerchantDueName').value = encodedName;
       document.getElementById('editMerchantDueText').textContent = `المستحق حالياً على (${cust.name}): ${formatMoney(cust.dueFromCustomer)} ج.م — اكتب المبلغ ودوس أخذت أو أعطيت، والتطبيق هيحسب ويخصم لوحده.`;
       document.getElementById('editMerchantDueAmountInput').value = '';
+      const dueSel = document.getElementById('merchantDueAccountSelect');
+      if (dueSel) { dueSel.innerHTML = buildRepaySourceOptions(); dueSel.value = 'drawer'; }
       document.getElementById('editMerchantDueModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('editMerchantDueAmountInput').focus(), 100);
     }
@@ -7700,10 +7770,13 @@ service cloud.firestore {
       const amount = parseFloat(document.getElementById('editMerchantDueAmountInput').value) || 0;
       if (amount <= 0) { showToast('أدخل المبلغ اللي أخذته أولاً.', 'error'); return; }
       if (amount > due) { showToast(`المبلغ أكبر من المتبقي عليه (${formatMoney(due)} ج.م).`, 'error'); return; }
-      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      const tookSource = document.getElementById('merchantDueAccountSelect')?.value || 'drawer';
+      const tookLabel = getRepaySourceLabel(tookSource);
+      if (tookSource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      else { const ch = getChannelById(tookSource); if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amount) * 100) / 100; }
       appData.transactions.unshift({
         id: 'tx_settle_' + Date.now(),
-        channel: appData.channels[0]?.id || 'vodafone',
+        channel: tookSource === 'drawer' ? (appData.channels[0]?.id || 'vodafone') : tookSource,
         type: 'in',
         amount,
         customerPaid: amount,
@@ -7711,17 +7784,19 @@ service cloud.firestore {
         fee: 0,
         networkFee: 0,
         feeMode: 'settle',
-        paySource: 'drawer',
+        paySource: tookSource === 'drawer' ? 'drawer' : 'wallet',
+        sourceId: tookSource,
         settlement: 'debt_settled_in',
         customerName: cust.name,
         customerPhone: cust.phone || '',
-        note: 'أخذت من التاجر',
+        note: `أخذت من التاجر — نزل في (${tookLabel})`,
         date: new Date().toISOString(),
         createdAt: Date.now()
       });
       persistDataAndSync();
       closeModal('editMerchantDueModal');
       renderAll();
+      reopenMerchantReceivables();
       const newDue = buildCustomersSummary().find(c => c.name === name)?.dueFromCustomer || 0;
       showToast(`أخذت ${formatMoney(amount)} ج.م من (${cust.name}) — المستحق بقى ${formatMoney(newDue)} ج.م`, 'success');
     }
@@ -7732,13 +7807,16 @@ service cloud.firestore {
       if (!cust) { showToast('التاجر مش موجود.', 'error'); return; }
       const amount = parseFloat(document.getElementById('editMerchantDueAmountInput').value) || 0;
       if (amount <= 0) { showToast('أدخل المبلغ اللي أعطيته أولاً.', 'error'); return; }
-      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
+      const gaveSource = document.getElementById('merchantDueAccountSelect')?.value || 'drawer';
+      const gaveLabel = getRepaySourceLabel(gaveSource);
+      if (!checkRepaySourceBalance(gaveSource, amount)) return;
+      deductFromRepaySource(gaveSource, amount);
       appData.transactions.unshift({
         id: 'tx_merch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        channel: appData.channels[0]?.id || 'vodafone',
+        channel: gaveSource === 'drawer' ? (appData.channels[0]?.id || 'vodafone') : gaveSource,
         type: 'out',
-        paySource: 'drawer',
-        sourceId: 'drawer',
+        paySource: gaveSource === 'drawer' ? 'drawer' : 'wallet',
+        sourceId: gaveSource,
         amount,
         customerPaid: amount,
         myPaid: amount,
@@ -7748,13 +7826,14 @@ service cloud.firestore {
         settlement: 'due_from_customer',
         customerName: cust.name,
         customerPhone: cust.phone || '',
-        note: 'أعطيت للتاجر',
+        note: `أعطيت للتاجر — اتخصم من (${gaveLabel})`,
         date: new Date().toISOString(),
         createdAt: Date.now()
       });
       persistDataAndSync();
       closeModal('editMerchantDueModal');
       renderAll();
+      reopenMerchantReceivables();
       const newDue = buildCustomersSummary().find(c => c.name === name)?.dueFromCustomer || 0;
       showToast(`أعطيت ${formatMoney(amount)} ج.م لـ (${cust.name}) — المستحق بقى ${formatMoney(newDue)} ج.م`, 'success');
     }
@@ -7766,6 +7845,8 @@ service cloud.firestore {
       document.getElementById('partialCollectName').value = encodedName;
       document.getElementById('partialCollectDueText').textContent = `المتبقي على (${cust.name}): ${formatMoney(cust.dueFromCustomer)} ج.م — المبلغ متعبّي بالكامل، نزّله لو التاجر دفع جزء بس.`;
       document.getElementById('partialCollectAmountInput').value = cust.dueFromCustomer;
+      const pcSel = document.getElementById('partialCollectAccountSelect');
+      if (pcSel) { pcSel.innerHTML = buildRepaySourceOptions(); pcSel.value = 'drawer'; }
       document.getElementById('partialCollectNoteInput').value = '';
       document.getElementById('partialCollectModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('partialCollectAmountInput').focus(), 100);
@@ -7781,11 +7862,13 @@ service cloud.firestore {
       if (amount <= 0) { showToast('أدخل مبلغ التحصيل.', 'error'); return; }
       if (amount > due) { showToast(`المبلغ أكبر من المتبقي عليه (${formatMoney(due)} ج.م).`, 'error'); return; }
       const note = document.getElementById('partialCollectNoteInput').value.trim();
-
-      appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      const collectSource = document.getElementById('partialCollectAccountSelect')?.value || 'drawer';
+      const collectLabel = getRepaySourceLabel(collectSource);
+      if (collectSource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
+      else { const ch = getChannelById(collectSource); if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amount) * 100) / 100; }
       appData.transactions.unshift({
         id: 'tx_settle_' + Date.now(),
-        channel: appData.channels[0]?.id || 'vodafone',
+        channel: collectSource === 'drawer' ? (appData.channels[0]?.id || 'vodafone') : collectSource,
         type: 'in',
         amount,
         customerPaid: amount,
@@ -7793,11 +7876,12 @@ service cloud.firestore {
         fee: 0,
         networkFee: 0,
         feeMode: 'settle',
-        paySource: 'drawer',
+        paySource: collectSource === 'drawer' ? 'drawer' : 'wallet',
+        sourceId: collectSource,
         settlement: 'debt_settled_in',
         customerName: cust.name,
         customerPhone: cust.phone || '',
-        note: note || (amount === due ? 'تسوية وتحصيل آجل نقداً بالدرج' : 'تحصيل جزئي من التاجر نقداً بالدرج'),
+        note: note || (amount === due ? `تسوية وتحصيل آجل — نزل في (${collectLabel})` : `تحصيل جزئي من التاجر — نزل في (${collectLabel})`),
         date: new Date().toISOString(),
         createdAt: Date.now()
       });
@@ -7806,8 +7890,9 @@ service cloud.firestore {
       closeModal('partialCollectModal');
       closeModal('customerDetailModal');
       renderAll();
+      reopenMerchantReceivables();
       if (amount === due) {
-        showToast(`تم تحصيل كامل المبلغ (${formatMoney(amount)} ج.م) من (${cust.name}) وإضافته للدرج.`, 'success');
+        showToast(`تم تحصيل كامل المبلغ (${formatMoney(amount)} ج.م) من (${cust.name}) وإضافته لـ (${collectLabel}).`, 'success');
       } else {
         showToast(`تم تحصيل (${formatMoney(amount)} ج.م) من (${cust.name})، ومتبقي عليه (${formatMoney(Math.round((due - amount) * 100) / 100)} ج.م).`, 'success');
       }
@@ -9123,6 +9208,7 @@ service cloud.firestore {
         createdAt: Date.now()
       });
       persistDataAndSync();
+      verifyPersonBalanceSaved(loan.id, loan.amount);
       closeModal('payForLoanModal');
       renderAll();
       renderExternalLoansModalList();
@@ -9874,6 +9960,7 @@ service cloud.firestore {
 
     function switchView(viewName) {
       currentViewName = viewName;
+      restoreDropdownSections();
       document.querySelectorAll('.app-view').forEach(sec => {
         if (sec.id === `view-${viewName}`) {
           sec.classList.remove('hidden');
