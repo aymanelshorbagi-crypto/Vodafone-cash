@@ -904,7 +904,7 @@
     </div>
   </div>
 
-  <!-- مطابقة حساب / محفظة v61 -->
+  <!-- مطابقة حساب / محفظة v62 -->
   <div id="channelReconModal" onclick="if(event.target===this)closeModal('channelReconModal')" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column; overflow:hidden;">
       <div class="flex items-center justify-between gap-2 p-4 pb-2">
@@ -941,7 +941,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v61</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v63</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -983,7 +983,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v61</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v63</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -3382,6 +3382,9 @@ service cloud.firestore {
       if (channelObj?.id === 'drawer') {
         return `<span class="${sizeClass} shrink-0 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg font-black">💵</span>`;
       }
+      if (channelObj?.id === 'none' || channelObj?.id === 'deleted') {
+        return `<span class="${sizeClass} shrink-0 rounded-2xl bg-slate-500/15 text-slate-500 dark:text-slate-400 flex items-center justify-center text-lg font-black">${channelObj.id === 'none' ? '🧾' : '❔'}</span>`;
+      }
       if (channelObj && channelObj.customLogo) {
         return `<img src="${channelObj.customLogo}" alt="${escapeHtml(channelObj.name)}" class="${sizeClass} shrink-0 rounded-2xl object-cover border border-slate-200 dark:border-slate-700" />`;
       }
@@ -5165,7 +5168,7 @@ service cloud.firestore {
       }
     }
 
-    /* ==================== نسخ سحابية يومية v61 (آخر 7 أيام) ==================== */
+    /* ==================== نسخ سحابية يومية v62 (آخر 7 أيام) ==================== */
     // مستند حتمي بالتاريخ المحلي backup_YYYY-MM-DD، بنفس تشفير PIN، بيتكتب
     // مرة في اليوم بعد نجاح المزامنة الرئيسية (لقطة أول مزامنة في اليوم).
     // فشله — قواعد قديمة مثلًا — ما يعطلش الرئيسية أبدًا، وبيظهر في نافذة السحابة.
@@ -5175,7 +5178,7 @@ service cloud.firestore {
     }
     function dailyBackupDocId(day) { return 'backup_' + day; }
     function dailyBackupKeptDays(base) { return [0,1,2,3,4,5,6].map(n => dailyBackupDayKey(n, base)); }
-    function dailyBackupExpiredDays(base) { return [7,8,9,10,11,12,13,14].map(n => dailyBackupDayKey(n, base)); }
+    function dailyBackupExpiredDays(base) { return Array.from({ length: 54 }, (_, i) => dailyBackupDayKey(i + 7, base)); }
 
     async function v61MaybeDailyBackup(db, payload, meta, forceAttempt) {
       const today = dailyBackupDayKey(0);
@@ -5184,7 +5187,16 @@ service cloud.firestore {
         return { meta, status: 'throttled' };
       }
       try {
-        await db.collection('daftar_cash').doc(dailyBackupDocId(today)).set({ ...payload, day: today });
+        const todayRef = db.collection('daftar_cash').doc(dailyBackupDocId(today));
+        const existingToday = await todayRef.get();
+        if (existingToday.exists) {
+          // نسخة النهاردة موجودة أصلًا (من جهاز تاني أو اعتماد يدوي): ما نكتبش فوقها
+          const freshMeta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+          const next = { ...meta, ...freshMeta, enabled: meta.enabled, lastSyncAt: meta.lastSyncAt, lastRemoteUpdatedAt: meta.lastRemoteUpdatedAt, lastDailyBackupDate: today };
+          delete next.dailyBackupFailedAt; delete next.dailyBackupError;
+          return { meta: next, status: 'already' };
+        }
+        await todayRef.set({ ...payload, day: today });
         // احتفاظ 7 أيام من غير list: امسح التواريخ الحتمية الأقدم، وفشل مسح ما يبوّظش النسخة
         await Promise.allSettled(dailyBackupExpiredDays().map(day =>
           db.collection('daftar_cash').doc(dailyBackupDocId(day)).delete()));
@@ -5265,7 +5277,8 @@ service cloud.firestore {
         // إيقاف صريح للمزامنة التلقائية: updatedAt يفضل بتاع النسخة القديمة،
         // وlastRemoteUpdatedAt يفضل زي ما هو، فمفيش كتابة صامتة فوق الرئيسية
         // ولا سؤال «فيه نسخة أحدث» يلخبطك. «رفع نسخة الآن» اليدوي بس هو الاعتماد.
-        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, dailyRestoreHold: true, restoredDailyDate: day }));
+        const freshMeta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...freshMeta, enabled: true, dailyRestoreHold: true, restoredDailyDate: day }));
         renderAll();
         renderDailyBackupStatus();
         updateCloudStatusBadge('error', 'مزامنة واقفة');
@@ -5331,6 +5344,8 @@ service cloud.firestore {
         if (!meta.config) { if (!silent) showToast('أدخل إعدادات Firebase أولاً.', 'error'); return; }
         if (!sessionPin) { if (!silent) showToast('افتح قفل التطبيق أولاً.', 'error'); return; }
         if (silent && meta.dailyRestoreHold) return;
+        const hadHoldAtStart = !!meta.dailyRestoreHold;
+        let backupStartedUpdatedAt = appData.updatedAt;
 
         updateCloudStatusBadge('syncing', 'جاري الرفع...');
         const db = initFirebaseFromConfig(meta.config);
@@ -5344,18 +5359,35 @@ service cloud.firestore {
             if (remoteAt > base + 3000) { handleCloudConflict(remoteAt); return; }
           }
         }
-        if (meta.dailyRestoreHold) { appData.updatedAt = Date.now(); saveLocalDataOnly(); }
+        if (meta.dailyRestoreHold) { appData.updatedAt = Date.now(); saveLocalDataOnly(); backupStartedUpdatedAt = appData.updatedAt; }
         const encrypted = await encryptPayloadWithPin(appData, sessionPin);
         const writtenAt = appData.updatedAt || Date.now();
+        // حارس سباق: لو أثناء الرفع حصلت استعادة يومية (ظهر hold) أو البيانات
+        // اتغيرت، ما نكتبش فوق السحابة ولا نلمس الـmeta — المزامنة الجاية هترفع الصح
+        const freshMeta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        if ((!hadHoldAtStart && freshMeta.dailyRestoreHold) || appData.updatedAt !== backupStartedUpdatedAt) {
+          if (freshMeta.dailyRestoreHold) { updateCloudStatusBadge('error', 'مزامنة واقفة'); }
+          else { updateCloudStatusBadge('ok', 'متزامن'); scheduleAutoCloudBackup(); }
+          if (!silent) showToast('البيانات اتغيرت أثناء الرفع — ما اترفعش حاجة، دوس «رفع نسخة الآن» تاني.', 'info');
+          return;
+        }
         await backupRef.set({
           encrypted,
           updatedAt: writtenAt,
           txCount: appData.transactions.length
         });
-        let nextMeta = { ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: writtenAt };
+        let nextMeta = { ...freshMeta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: writtenAt };
         delete nextMeta.dailyRestoreHold; delete nextMeta.restoredDailyDate;
         const daily = await v61MaybeDailyBackup(db, { encrypted, updatedAt: writtenAt, txCount: appData.transactions.length }, nextMeta, !silent);
-        nextMeta = daily.meta;
+        // الدمج في أحدث meta: ما نرجّعش قيم اتكتبت أثناء الرفع، وما نمسحش hold ظهر بعده
+        const freshestMeta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        nextMeta = { ...freshestMeta, enabled: true, lastSyncAt: nextMeta.lastSyncAt, lastRemoteUpdatedAt: writtenAt };
+        if (daily.meta.lastDailyBackupDate) nextMeta.lastDailyBackupDate = daily.meta.lastDailyBackupDate;
+        if (daily.status === 'failed') {
+          nextMeta.dailyBackupFailedAt = daily.meta.dailyBackupFailedAt;
+          nextMeta.dailyBackupError = daily.meta.dailyBackupError;
+        } else { delete nextMeta.dailyBackupFailedAt; delete nextMeta.dailyBackupError; }
+        if (appData.updatedAt === writtenAt) { delete nextMeta.dailyRestoreHold; delete nextMeta.restoredDailyDate; }
         localStorage.setItem(CLOUD_KEY, JSON.stringify(nextMeta));
         renderDailyBackupStatus();
         updateCloudStatusBadge('ok', 'متزامن');
@@ -5387,7 +5419,10 @@ service cloud.firestore {
         clearUndoOffer();
         saveLocalDataOnly();
         renderAll();
-        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: Number(remote.updatedAt) || Date.now() }));
+        const nextMeta = { ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: Number(remote.updatedAt) || Date.now() };
+        delete nextMeta.dailyRestoreHold; delete nextMeta.restoredDailyDate;
+        localStorage.setItem(CLOUD_KEY, JSON.stringify(nextMeta));
+        if (typeof renderDailyBackupStatus === 'function') renderDailyBackupStatus();
         updateCloudStatusBadge('ok', 'متزامن');
         showToast('تمت استعادة وفك تشفير بياناتك بنجاح!', 'success');
       } catch (e) {
@@ -5673,6 +5708,53 @@ service cloud.firestore {
 
     function getChannelById(id) {
       return appData.channels.find(c => c.id === id) || appData.channels[0];
+    }
+
+    /* ---- v63: حساب العرض بس (من غير أي تغيير في البيانات أو الفلوس) ----
+       عمليات خاصة زي مصاريف البيت من الدرج كانت بتتسجل channel بأول حساب
+       كحساب شكلي، فالسجل كان بيوري شعار فودافون رغم إن الفلوس اتخصمت من
+       الدرج بس. هنا بنقرأ المصدر الحقيقي من العلامات المحفوظة أصلاً
+       (sourceId / paySource / feeMode). عملية الويزارد العادية المدفوعة من
+       الدرج قناتها خدمة حقيقية، فبتفضل زي ما هي مع شارة «من الدرج». */
+    function isSpecialDisplayTx(tx) {
+      return ['home_expense', 'cash_adjust', 'merchant_receivable', 'settle', 'external_loan',
+        'razan_expense', 'razan_shipping', 'razan_sale', 'razan_capital',
+        'salary', 'manual_profit', 'balance_adjust', 'loan_pay', 'loan_receive'].includes(tx.feeMode)
+        || ['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement);
+    }
+
+    function getTxDisplayChannel(tx) {
+      const drawer = { id: 'drawer', name: '💵 الدرج النقدي', brand: 'drawer' };
+      const resolve = (id) => {
+        if (id === 'drawer') return drawer;
+        if (id === 'none') return { id: 'none', name: 'بدون خصم من حساب', brand: 'none' };
+        return (appData.channels || []).find(c => c.id === id)
+          || { id: 'deleted', name: 'حساب محذوف', brand: 'deleted' };
+      };
+      if (tx.feeMode === 'cash_adjust') return drawer; // إضافة/سحب درج دايماً
+      const placeholder = ['home_expense', 'merchant_receivable', 'settle', 'external_loan',
+        'razan_expense', 'razan_shipping', 'razan_sale', 'razan_capital'].includes(tx.feeMode)
+        || ['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement);
+      if (!placeholder) return resolve(tx.channel); // ويزارد/فوري/راتب/ناس/تعديل رصيد: قناة حقيقية
+      if (tx.sourceId) return resolve(tx.sourceId);
+      if (tx.paySource === 'drawer' || tx.paySource === 'none') return resolve(tx.paySource);
+      if (tx.paySource === 'wallet') return resolve(tx.channel);
+      // صفوف قديمة من غير علامات: مصروف البيت بيكتب اسم المصدر في ملاحظته،
+      // وعكس التسوية/سداد القرض بيعتبر غياب paySource درج أصلاً.
+      if (tx.feeMode === 'home_expense' && String(tx.note || '').includes('الدرج النقدي')) return drawer;
+      if (['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement)) return drawer;
+      return resolve(tx.channel);
+    }
+
+    function getTxDisplayTypeLabel(tx) {
+      const labels = {
+        home_expense: 'مصروف بيت', cash_adjust: 'تعديل الدرج', merchant_receivable: 'واجب تحصيل',
+        settle: 'تسوية آجل', external_loan: 'سداد قرض', razan_expense: 'مصروف رزان',
+        razan_shipping: 'شحن رزان', razan_sale: 'بيع رزان', razan_capital: 'رأس مال رزان',
+        salary: 'راتب', manual_profit: 'ربح يدوي', balance_adjust: 'تعديل رصيد يدوي',
+        loan_pay: 'دفع بالنيابة', loan_receive: 'استلمت منه'
+      };
+      return labels[tx.feeMode] || '';
     }
 
     // تحديث رصيد كل سجل قناة بنفس الـ id (مش أول واحد بس) — عشان التغذية تبان على كل كارت
@@ -6693,6 +6775,8 @@ service cloud.firestore {
       const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
       if (mainAmt <= 0 && airAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time.', 'error'); return; }
       if (mainFee < 0 || airFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
+      if (mainAmt <= 0 && mainFee > 0) { showToast('عمولة الأساسي موجودة بس مبلغ تغذية الأساسي صفر — ادخل مبلغ الأساسي أو امسح عمولته.', 'error'); return; }
+      if (airAmt <= 0 && airFee > 0) { showToast('عمولة الـ Air Time موجودة بس مبلغ تغذية الـ Air Time صفر — ادخل مبلغ الـ Air Time أو امسح عمولته.', 'error'); return; }
       const payFrom = document.getElementById('feedPayFromSelect').value;
       const commissionDestination = document.getElementById('feedCommissionDestinationSelect')?.value || 'drawer';
       const repName = document.getElementById('feedRepNameInput').value.trim();
@@ -7375,6 +7459,7 @@ service cloud.firestore {
       const describe = (tx) => {
         if (tx.type === 'internal_transfer') return { title: `${getTransferEndpointLabel(tx.fromChannel)} ← ${getTransferEndpointLabel(tx.toChannel)}`, tag: 'تحويل داخلي' };
         if (tx.feeMode === 'cash_adjust') return { title: tx.customerName || 'تعديل الدرج', tag: 'تعديل الدرج' };
+        if (tx.feeMode === 'home_expense') return { title: tx.customerName || 'مصاريف البيت', tag: '🏠 مصروف بيت' };
         if (tx.settlement === 'debt_settled_in') return { title: tx.customerName || 'تحصيل', tag: 'تحصيل آجل' };
         if (tx.settlement === 'debt_settled_out') return { title: tx.customerName || 'سداد', tag: 'سداد آجل' };
         if (tx.settlement === 'loan_repaid') return { title: tx.customerName || 'سداد قرض', tag: 'سداد قرض' };
@@ -8280,7 +8365,9 @@ service cloud.firestore {
       });
       appData.drawerReconciliation.checkpoints = appData.drawerReconciliation.checkpoints.slice(0, 30);
       // IDs الحالية بس (نسخة واحدة، مش مع كل نقطة): أي عملية جديدة بعد كده تبان حتى لو بتاريخ قديم
-      appData.drawerReconciliation.baselineTxIds = (appData.transactions || []).map(t => t.id);
+      appData.drawerReconciliation.baselineTxIds = (appData.transactions || [])
+        .filter(t => { const [inAmt, outAmt] = drawerEffectForTx(t); return inAmt || outAmt; })
+        .map(t => t.id);
       persistDataAndSync();
       closeModal('drawerReconModal');
       renderAll();
@@ -8308,7 +8395,7 @@ service cloud.firestore {
         <span>🧮 آخر مطابقة ${when}: ${drawerDiffText(last.diff)}</span><span class="num-inline">${ops.length} عملية درج بعدها</span></div>`;
     }
 
-    /* ==================== مطابقة حساب / محفظة v61 ==================== */
+    /* ==================== مطابقة حساب / محفظة v62 ==================== */
     // أثر العملية على حساب بعينه: [داخل, خارج]. مرآة لآليات الإنشاء في الكود:
     // الويزارد وpaySource، التحويل الداخلي، تغذية فوري (الماكينة ومصدر الدفع)،
     // التجار والآجل والقروض والناس، مصاريف البيت، رزان (بـsourceId، لأن عملية
@@ -8450,7 +8537,9 @@ service cloud.firestore {
         programBalance: r.program, diff, adopted: adopted === true && Math.abs(diff) >= 0.005
       });
       rec.checkpoints = rec.checkpoints.slice(0, 30);
-      rec.baselineTxIds = (appData.transactions || []).map(t => t.id);
+      rec.baselineTxIds = (appData.transactions || [])
+        .filter(t => { const [inAmt, outAmt] = channelEffectForTx(t, r.channelId); return inAmt || outAmt; })
+        .map(t => t.id);
       appData.channelReconciliation.byChannel[r.channelId] = rec;
       persistDataAndSync();
       closeModal('channelReconModal');
@@ -9116,7 +9205,7 @@ service cloud.firestore {
         if (chFilter !== 'all') {
           if (tx.type === 'internal_transfer') {
             if (tx.fromChannel !== chFilter && tx.toChannel !== chFilter) return false;
-          } else if (tx.channel !== chFilter) {
+          } else if (getTxDisplayChannel(tx).id !== chFilter) {
             return false;
           }
         }
@@ -9228,12 +9317,12 @@ service cloud.firestore {
       }
 
       if (tx.type === 'fawry_feed') {
-        const chF = getChannelById(tx.channel);
+        const chF = getTxDisplayChannel(tx);
         const dObjF = new Date(tx.date || tx.createdAt || Date.now());
         const dtStrF = dObjF.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dObjF.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         const feedAmt = Number(tx.amount) || 0;
         const feedFee = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
-        const feedSrcCh = tx.feedSource && tx.feedSource !== 'drawer' ? getChannelById(tx.feedSource) : null;
+        const feedSrcCh = tx.feedSource && tx.feedSource !== 'drawer' ? (appData.channels.find(c => c.id === tx.feedSource) || null) : null;
         const feedSrcLabel = tx.feedSource === 'drawer' ? 'من الدرج' : feedSrcCh ? `من: ${escapeHtml(feedSrcCh.name)}` : 'من خارج الدرج';
         const commissionDestLabel = tx.commissionDestination === 'machine' ? 'العمولة رصيد ماكينة' : tx.commissionDestination === 'net_payment' ? 'العمولة مخصومة من المندوب' : tx.commissionDestination === 'drawer' ? 'العمولة كاش بالدرج' : '';
         return `
@@ -9266,7 +9355,8 @@ service cloud.firestore {
         `;
       }
 
-      const ch = tx.channel === 'drawer' ? { id: 'drawer', name: '💵 الدرج النقدي', brand: 'drawer' } : getChannelById(tx.channel);
+      const ch = getTxDisplayChannel(tx);
+      const specialTx = isSpecialDisplayTx(tx);
       const netProfit = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
       const dObj = new Date(tx.date || tx.createdAt || Date.now());
       const dtStr = dObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
@@ -9278,7 +9368,10 @@ service cloud.firestore {
       };
 
       let settleTag = '';
-      if (tx.settlement === 'due_from_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">آجل عليه</span>`;
+      if (tx.feeMode === 'home_expense') settleTag = `<span class="px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-700 dark:text-orange-300 text-[10px] font-extrabold">🏠 مصروف بيت</span>`;
+      else if (tx.feeMode === 'cash_adjust') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 تعديل الدرج</span>`;
+      else if (tx.feeMode === 'merchant_receivable') settleTag = `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">🧾 واجب تحصيل</span>`;
+      else if (tx.settlement === 'due_from_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">آجل عليه</span>`;
       else if (tx.settlement === 'due_to_customer') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">آجل له</span>`;
       else if (tx.settlement === 'debt_settled_in' || tx.settlement === 'debt_settled_out') settleTag = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-extrabold">تسوية آجل</span>`;
       else if (tx.settlement === 'loan_repaid') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">سداد قرض</span>`;
@@ -9292,7 +9385,7 @@ service cloud.firestore {
       else if (tx.settlement === 'razan_capital') settleTag = `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">🏬 رأس مال رزان</span>`;
       else if (tx.settlement === 'balance_adjust') settleTag = `<span class="px-2 py-0.5 rounded-md bg-slate-500/20 text-slate-700 dark:text-slate-300 text-[10px] font-extrabold">✏️ تعديل رصيد يدوي</span>`;
 
-      const paySourceTag = (((tx.type === 'out' || tx.type === 'topup') && tx.paySource === 'drawer') || ((tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') && (tx.paySource || 'drawer') === 'drawer'))
+      const paySourceTag = (!specialTx && (tx.type === 'out' || tx.type === 'topup') && tx.paySource === 'drawer')
         ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">💵 من الدرج</span>` : '';
 
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
@@ -9305,7 +9398,7 @@ service cloud.firestore {
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(tx.customerName || 'عميل نقدي')}</span>
-                ${badges[tx.type] || ''}
+                ${specialTx ? '' : (badges[tx.type] || '')}
                 ${settleTag}
                 ${paySourceTag}
               </div>
@@ -9314,9 +9407,9 @@ service cloud.firestore {
                 ${tx.customerPhone ? ` • <span class="num-inline">${escapeHtml(tx.customerPhone)}</span>` : ''}
                 ${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}
               </div>
-              <div class="text-[10px] text-slate-400 num-inline mt-0.5">
+              ${specialTx ? '' : `<div class="text-[10px] text-slate-400 num-inline mt-0.5">
                 عميل: ${formatMoney(custPaid)} ج.م | خدمة: ${formatMoney(myPaid)} ج.م
-              </div>
+              </div>`}
             </div>
           </div>
 
@@ -10695,7 +10788,7 @@ service cloud.firestore {
       const q = normalizeArabicDigits(rawQuery).trim().toLowerCase();
       if (!q) return true;
 
-      const ch = getChannelById(tx.channel);
+      const ch = getTxDisplayChannel(tx);
       const dObj = new Date(tx.date || tx.createdAt || Date.now());
       const isoDate = toDateKey(dObj);
       const d = dObj.getDate();
@@ -10779,7 +10872,7 @@ service cloud.firestore {
         if (chFilter !== 'all') {
           if (tx.type === 'internal_transfer') {
             if (tx.fromChannel !== chFilter && tx.toChannel !== chFilter) return false;
-          } else if (tx.channel !== chFilter) {
+          } else if (getTxDisplayChannel(tx).id !== chFilter) {
             return false;
           }
         }
@@ -11139,18 +11232,18 @@ service cloud.firestore {
     function exportToCSV() {
       const headers = ['التاريخ', 'الحساب/الماكينة', 'النوع', 'المأخوذ من العميل', 'المدفوع للخدمة', 'صافي الربح', 'العميل', 'الهاتف', 'حالة السداد', 'ملاحظات'];
       const rows = appData.transactions.map(tx => {
-        const ch = getChannelById(tx.channel);
+        const ch = getTxDisplayChannel(tx);
         const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
         const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
         const net = (Number(tx.fee) || 0) - (Number(tx.networkFee) || 0);
         const chLabel = tx.type === 'internal_transfer'
           ? `${getTransferEndpointLabel(tx.fromChannel)} ← ${getTransferEndpointLabel(tx.toChannel)}`
-          : (tx.channel === 'drawer' ? 'الدرج النقدي' : ch.name);
-        const typeLabel = tx.type === 'out' ? 'دفع خدمة'
+          : (ch.id === 'drawer' ? 'الدرج النقدي' : ch.name);
+        const typeLabel = getTxDisplayTypeLabel(tx) || (tx.type === 'out' ? 'دفع خدمة'
           : tx.type === 'in' ? 'استلام'
           : tx.type === 'internal_transfer' ? 'تحويل داخلي'
           : tx.type === 'fawry_feed' ? 'تغذية مكن فوري'
-          : 'تغذية';
+          : 'تغذية');
         return [
           new Date(tx.date || tx.createdAt).toLocaleString('ar-EG'),
           chLabel,
@@ -12010,7 +12103,7 @@ service cloud.firestore {
         const p=v59ProfitOf(tx); if(p===null) continue;
         const at=new Date(tx.date||tx.createdAt||0).getTime(); if(at<fromMs) continue;
         const day=toDateKey(tx.date||tx.createdAt);
-        const ch=tx.type==='internal_transfer'?(tx.fromChannel||tx.channel||'drawer'):(tx.channel||'drawer');
+        const ch=tx.type==='internal_transfer'?(tx.fromChannel||tx.channel||'drawer'):getTxDisplayChannel(tx).id;
         byDay[day]=v59Round((byDay[day]||0)+p); byChannel[ch]=v59Round((byChannel[ch]||0)+p); total=v59Round(total+p); count++;
       }
       return {byDay,byChannel,total,count};
@@ -12073,11 +12166,11 @@ service cloud.firestore {
         const negatives=[...(Number(appData.cashDrawer)<0?['الدرج']:[]),...appData.channels.filter(c=>Number(c.balance)<0).map(c=>c.name)];
         const days=Number(document.getElementById('reportDays')?.value||30);
         const rep=v59ProfitReport(appData.transactions, days?Date.now()-days*86400000:0);
-        const chName=id=>id==='drawer'?'الدرج النقدي':((appData.channels.find(c=>c.id===id)||{}).name||id);
+        const chName=id=>id==='drawer'?'الدرج النقدي':id==='none'?'بدون خصم من حساب':id==='deleted'?'حساب محذوف':((appData.channels.find(c=>c.id===id)||{}).name||id);
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v61</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v63</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
