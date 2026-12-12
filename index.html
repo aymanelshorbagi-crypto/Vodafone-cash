@@ -82,6 +82,8 @@
     .num-inline {
       font-variant-numeric: tabular-nums;
     }
+    html.hide-balances .num-inline:not(input):not(.pin-key) { filter: blur(7px); }
+    html.hide-balances #pinOverlay .num-inline { filter: none; }
 
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -777,7 +779,7 @@
           <span id="motionSpeedValue" class="text-sm font-black num-inline">100%</span>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">يمين = أسرع، شمال = أبطأ، وعلى 0 الحركات بتتقفل خالص. بتتطبق على كل البرنامج.</p>
-        <input type="range" id="motionSpeedSlider" min="0" max="250" step="5" value="100" oninput="setMotionSpeed(this.value)" class="w-full min-h-[44px]" />
+        <input dir="ltr" type="range" id="motionSpeedSlider" min="0" max="250" step="5" value="100" oninput="setMotionSpeed(this.value)" class="w-full min-h-[44px]" />
         <div class="grid grid-cols-4 gap-2">
           <button type="button" onclick="setMotionSpeed(0)" class="min-h-[40px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-extrabold">بدون</button>
           <button type="button" onclick="setMotionSpeed(60)" class="min-h-[40px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-[11px] font-extrabold">بطيء</button>
@@ -792,7 +794,7 @@
 
   <!-- ==================== اختيار جهة اتصال ==================== -->
   <div id="contactPickerModal" onclick="if(event.target===this)closeContactPicker()" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:10001;">
-    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:88vh; display:flex; flex-direction:column;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-black">👤 اختيار جهة اتصال</h3>
@@ -846,8 +848,103 @@
   <!-- زر رجوع عائم -->
 
 
+  <!-- مطابقة الدرج v58 -->
+  <div id="drawerReconModal" onclick="if(event.target===this)closeModal('drawerReconModal')" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column; overflow:hidden;">
+      <div class="flex items-center justify-between gap-2 p-4 pb-2">
+        <div><h3 class="text-base font-black">🧮 مطابقة الدرج</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">عدّ كل فئة، والحفظ لوحده مش هيغيّر رصيد البرنامج.</p></div>
+        <button type="button" onclick="closeModal('drawerReconModal')" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 dark:bg-[#1e293b] font-bold">✕</button>
+      </div>
+      <div class="px-4 pb-4 space-y-3" style="flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">200 ج.م</span>
+            <input id="reconCount200" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub200" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">100 ج.م</span>
+            <input id="reconCount100" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub100" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">50 ج.م</span>
+            <input id="reconCount50" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub50" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">20 ج.م</span>
+            <input id="reconCount20" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub20" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">10 ج.م</span>
+            <input id="reconCount10" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub10" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">5 ج.م</span>
+            <input id="reconCount5" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub5" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+            <span class="w-20 shrink-0 text-sm font-black num-inline">1 ج.م</span>
+            <input id="reconCount1" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+            <span id="reconSub1" class="w-24 shrink-0 text-left text-xs font-extrabold num-inline text-slate-500 dark:text-slate-400">0</span>
+          </label>
+        <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+          <span class="w-20 shrink-0 text-sm font-black">فكة / أخرى</span>
+          <input id="reconOtherAmount" type="number" inputmode="decimal" min="0" step="0.25" value="" placeholder="0" oninput="updateDrawerReconCalc()" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center" />
+          <span class="w-24 shrink-0 text-left text-xs font-extrabold text-slate-500 dark:text-slate-400">ج.م</span>
+        </label>
+        <div id="drawerReconCalc" class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-1.5 text-sm"></div>
+        <button type="button" onclick="saveDrawerCheckpoint(false)" class="w-full min-h-[50px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-black">حفظ نقطة المطابقة بس</button>
+        <button type="button" id="drawerReconAdoptBtn" onclick="confirmAdoptDrawerCount()" class="w-full min-h-[50px] rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-black">اعتماد العدد كرصيد للدرج…</button>
+        <div id="drawerReconSince" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="undoBar" class="hidden fixed left-1/2 -translate-x-1/2 w-[92%] max-w-md items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 text-slate-100 shadow-2xl" style="z-index:10004; bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);">
+    <span class="text-xs font-extrabold">اتحفظ التغيير</span>
+    <span class="flex items-center gap-2">
+      <button type="button" onclick="undoLastDataChange()" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-xs font-black">↩ تراجع</button>
+      <button type="button" onclick="clearUndoOffer()" class="w-11 h-11 rounded-xl bg-slate-800 font-bold">✕</button>
+    </span>
+  </div>
+
+
+  <!-- أدوات v59: تنبيهات وسلة وصحة وتقارير وخصوصية -->
+  <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v59</span></h3>
+        <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="flex gap-1.5">
+        <button type="button" data-tools-tab="alerts" onclick="v59SetToolsTab('alerts')">🔔 تنبيهات</button>
+        <button type="button" data-tools-tab="trash" onclick="v59SetToolsTab('trash')">🗑 السلة</button>
+        <button type="button" data-tools-tab="reports" onclick="v59SetToolsTab('reports')">📈 صحة وتقارير</button>
+        <button type="button" data-tools-tab="privacy" onclick="v59SetToolsTab('privacy')">🔒 خصوصية</button>
+      </div>
+      <div id="toolsBody" class="space-y-2.5" style="flex:1; min-height:120px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;"></div>
+    </div>
+  </div>
+
+  <div id="pasteMessageModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; overflow-y:auto;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-black">📩 لصق رسالة محفظة / إنستاباي</h3>
+        <button type="button" onclick="closeModal('pasteMessageModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400">الصق الرسالة زي ما وصلت. هنعرض اللي فهمناه الأول، والعملية هتتملا للمراجعة بس ومش هتتحفظ لوحدها.</p>
+      <textarea id="pasteMessageText" rows="5" placeholder="الصق رسالة التحويل هنا..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+      <button type="button" onclick="v59PreviewPastedMessage()" class="w-full min-h-[50px] rounded-2xl bg-sky-600 text-white font-black text-sm">اقرأ الرسالة</button>
+      <div id="pasteMessageResult"></div>
+    </div>
+  </div>
+
   <!-- ==================== شريط التنبيهات العائم (Toast) ==================== -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none" style="z-index:10001;"></div>
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none" style="z-index:10003;"></div>
 
   <!-- ==================== 2. الهيدر العلوي ==================== -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80">
@@ -862,7 +959,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش</h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v59</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -885,6 +982,8 @@
           <span>تقفيل اليومية</span>
         </button>
 
+        <button type="button" onclick="v59OpenTools('alerts')" title="التنبيهات والسلة والصحة والتقارير والخصوصية" class="relative shrink-0 w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-base">🔔<span id="alertsBadge" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black items-center justify-center">0</span></button>
+        <button type="button" id="hideBalancesBtn" onclick="v59ToggleHideBalances()" title="إخفاء الأرصدة" class="shrink-0 w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-base">👁️</button>
         <button type="button" onclick="openGlassModal()" title="التحكم في شفافية الزجاج" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-base transition active:scale-95">🫧</button>
 
         <button type="button" onclick="toggleTheme()" id="themeToggleBtn" title="تبديل المظهر (ليلي / نهاري)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-[#111827] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-base transition active:scale-95">
@@ -1118,7 +1217,11 @@
           <button type="button" id="wizardChannelPickerBtn" onclick="openAccountPicker()" class="w-full min-h-[76px] p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35 text-right transition active:scale-[0.99]">
             <!-- يُملأ ديناميكياً بالحساب المختار -->
           </button>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-2">دوس على الحساب وهتنزلك قائمة بكل الحسابات تختار منها.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-2">دوس على الحساب وهتنزلك قائمة بكل الحسابات تختار منها — آخر حساب والأكثر استخدامًا في الأول.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="v59RepeatLastTransaction()" class="min-h-[48px] rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-black">↻ كرر آخر عملية</button>
+            <button type="button" onclick="v59OpenPasteMessage()" class="min-h-[48px] rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-black">📩 الصق رسالة محفظة</button>
+          </div>
           <div class="flex justify-end pt-1">
             <button type="button" onclick="goToWizardStep(2)" class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition active:scale-98">
               التالي: تحديد نوع العملية ←
@@ -1299,6 +1402,7 @@
             </div>
           </div>
 
+          <div id="commissionSuggestion" class="hidden p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold flex items-center justify-between gap-3"></div>
           <!-- تحذير الرصيد والليمت -->
           <div id="wizardLimitWarning" class="hidden p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-600 dark:text-rose-300 font-bold"></div>
 
@@ -1477,6 +1581,9 @@
             <button type="button" onclick="openDrawerEditModal()" class="min-h-[40px] px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
               تعديل الرصيد
             </button>
+            <button type="button" onclick="openDrawerReconModal()" class="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
+              🧮 مطابقة الدرج
+            </button>
           </div>
         </div>
 
@@ -1503,6 +1610,7 @@
             <span class="px-2.5 py-1 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-extrabold">صادر</span>
           </div>
         </div>
+        <div id="drawerReconSummary"></div>
         <div id="cashTodayOpsBox" class="space-y-2"></div>
       </div>
 
@@ -2428,12 +2536,13 @@ service cloud.firestore {
         <span id="custModalDebtText" class="text-xs font-extrabold text-amber-700 dark:text-amber-300"></span>
         <button type="button" id="custModalSettleBtn" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ تسوية الآجل نقداً بالدرج</button>
       </div>
+      <button type="button" onclick="v59ShareCurrentStatement()" class="w-full min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">💬 كشف واتساب / نسخ الكشف</button>
       <div id="custModalTxList" class="max-h-72 overflow-y-auto space-y-2"></div>
     </div>
   </div>
 
   <!-- ==================== 11. نافذة تأكيد مخصصة (#confirmModal) ==================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirmModal" style="z-index:10002;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
       <h3 id="confirmModalTitle" class="text-base font-black">تأكيد الإجراء</h3>
       <p id="confirmModalMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
@@ -3262,6 +3371,8 @@ service cloud.firestore {
         monthCarryover: null,
         externalLoans: [],
         homeExpenses: [],
+        drawerReconciliation: { checkpoints: [], baselineTxIds: [] },
+        trashBin: [],
         razan: { products: [], sales: [], expenses: [], capital: [] },
         channels: [
           { id: 'vodafone',   brand: 'vodafone',  name: 'فودافون كاش',   category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
@@ -3546,7 +3657,7 @@ service cloud.firestore {
       const vv = window.visualViewport;
       const top = vv ? vv.offsetTop : 0;
       const height = vv ? vv.height : window.innerHeight;
-      ['accountPickerModal', 'glassModal', 'iosSelectModal'].forEach(id => {
+      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'toolsModal', 'pasteMessageModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.top = '0px'; el.style.height = height + 'px'; el.style.bottom = 'auto'; }
       });
@@ -3555,7 +3666,8 @@ service cloud.firestore {
       const sheet = document.getElementById('accountPickerSheet');
       if (sheet) sheet.style.height = Math.min(720, Math.round(height * 0.86)) + 'px';
       const iosSheet = document.getElementById('iosSelectSheet');
-      if (iosSheet) iosSheet.style.maxHeight = Math.min(680, Math.round(height * 0.82)) + 'px';
+      const iosModal = document.getElementById('iosSelectModal');
+      if (iosSheet && !(iosModal && iosModal.classList.contains('ios-pop'))) iosSheet.style.maxHeight = Math.min(680, Math.round(height * 0.82)) + 'px';
       /* الشريط السفلي بقى ثابت بالـ CSS (bottom:0) من غير حسابات JS */
     }
 
@@ -3909,6 +4021,21 @@ service cloud.firestore {
         })) : []
       };
 
+      const reconRaw = (raw.drawerReconciliation && typeof raw.drawerReconciliation === 'object') ? raw.drawerReconciliation : {};
+      const drawerReconciliation = {
+        checkpoints: (Array.isArray(reconRaw.checkpoints) ? reconRaw.checkpoints : []).slice(0, 30).map(c => ({
+          id: c.id || ('recon_' + (Number(c.createdAt) || Date.now())),
+          createdAt: Number(c.createdAt) || Date.now(),
+          counted: Number(c.counted) || 0,
+          programBalance: Number(c.programBalance) || 0,
+          diff: Number(c.diff) || 0,
+          adopted: c.adopted === true,
+          counts: Object.fromEntries([200,100,50,20,10,5,1].map(d => [String(d), Math.max(0, Number(c.counts && c.counts[String(d)]) || 0)])),
+          other: Math.max(0, Number(c.other) || 0)
+        })),
+        baselineTxIds: Array.isArray(reconRaw.baselineTxIds) ? reconRaw.baselineTxIds.filter(x => typeof x === 'string') : []
+      };
+
       return {
         version: 8,
         updatedAt: raw.updatedAt || Date.now(),
@@ -3918,6 +4045,11 @@ service cloud.firestore {
         externalLoans,
         homeExpenses,
         internalTransfers,
+        drawerReconciliation,
+        trashBin: (Array.isArray(raw.trashBin) ? raw.trashBin : [])
+          .filter(x => x && typeof x.payload === 'string' && Number(x.at) >= Date.now() - 30*86400000)
+          .slice(0, 20)
+          .map(x => ({ id: String(x.id || ('trash_' + (Number(x.at)||Date.now()))), at: Number(x.at) || Date.now(), label: String(x.label || 'عنصر محذوف'), payload: x.payload })),
         razan,
         channels,
         transactions: txs
@@ -3941,11 +4073,55 @@ service cloud.firestore {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     }
 
-    function persistDataAndSync() {
+    /* تراجع فوري: الحالة المحفوظة قبل آخر تغيير فعلي، في الذاكرة بس */
+    let undoBeforeRaw = null;
+    let undoOfferedAt = 0;
+    let undoTimer = null;
+    function clearUndoOffer() {
+      undoBeforeRaw = null; undoOfferedAt = 0;
+      if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+      const bar = document.getElementById('undoBar');
+      if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+    }
+    function dataActuallyChanged(beforeRaw, current) {
+      try {
+        const before = JSON.parse(beforeRaw);
+        delete before.updatedAt;
+        const now = { ...current }; delete now.updatedAt;
+        return JSON.stringify(before) !== JSON.stringify(now);
+      } catch (e) { return false; }
+    }
+    function offerUndo(beforeRaw) {
+      // حفظات متتالية في نفس الخطوة (زي تحقق رصيد الشخص) ترجع لما قبل أولها
+      if (!(undoBeforeRaw && Date.now() - undoOfferedAt < 700)) undoBeforeRaw = beforeRaw;
+      undoOfferedAt = Date.now();
+      const bar = document.getElementById('undoBar');
+      if (!bar) return;
+      bar.classList.remove('hidden'); bar.classList.add('flex');
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(clearUndoOffer, 8000);
+    }
+    function undoLastDataChange() {
+      if (!undoBeforeRaw) return;
+      const raw = undoBeforeRaw;
+      clearUndoOffer();
+      try {
+        appData = normalizeAppData(JSON.parse(raw));
+        persistDataAndSync({ skipUndo: true });
+        renderAll();
+        showToast('تم التراجع عن آخر تغيير.', 'success');
+      } catch (e) { showToast('تعذر التراجع.', 'error'); }
+    }
+
+    function persistDataAndSync(options) {
+      const beforeRaw = localStorage.getItem(STORAGE_KEY);
+      if (beforeRaw && !(options && options.skipUndo)) v59CaptureTrash(beforeRaw);
       appData.updatedAt = Date.now();
       saveLocalDataOnly();
       scheduleAutoCloudBackup();
       maybeSendDailyEmailBackup();
+      if (options && options.skipUndo) { clearUndoOffer(); return; }
+      if (beforeRaw && dataActuallyChanged(beforeRaw, appData)) offerUndo(beforeRaw);
     }
 
     /* ==================== التشفير والأمان ==================== */
@@ -4279,6 +4455,7 @@ service cloud.firestore {
         localStorage.removeItem(PIN_KEY);
         localStorage.removeItem(CLOUD_KEY);
         localStorage.removeItem(PIN_LOCKOUT_KEY);
+        localStorage.removeItem('daftar_cash_contacts_v1');
         const keysToRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
@@ -4614,9 +4791,14 @@ service cloud.firestore {
     function resetAutoLockTimer() {
       if (autoLockTimer) clearTimeout(autoLockTimer);
       if (!sessionPin) return;
-      autoLockTimer = setTimeout(() => {
-        lockApp('تم قفل التطبيق تلقائياً بعد 5 دقائق من عدم النشاط');
-      }, AUTO_LOCK_MS);
+      const mins = v59Prefs().autoLockMin;
+      if (!mins) return;
+      const check = () => {
+        if (!sessionPin) return;
+        if (v59UserBusy()) { autoLockTimer = setTimeout(check, 30000); return; }
+        lockApp('تم قفل التطبيق تلقائياً بعد عدم النشاط');
+      };
+      autoLockTimer = setTimeout(check, mins * 60000);
     }
 
     document.addEventListener('keydown', (e) => {
@@ -5025,6 +5207,7 @@ service cloud.firestore {
         const decrypted = await decryptPayloadWithPin(remote.encrypted, sessionPin);
         const restored = await unpackBackupPayloadObject(decrypted);
         appData = normalizeAppData(restored);
+        clearUndoOffer();
         saveLocalDataOnly();
         renderAll();
         localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: Number(remote.updatedAt) || Date.now() }));
@@ -5280,6 +5463,7 @@ service cloud.firestore {
         confirmClass: 'bg-indigo-600 hover:bg-indigo-500',
         onConfirm: () => {
           appData = normalizeAppData(restored);
+          clearUndoOffer();
           saveLocalDataOnly();
           renderAll();
           document.getElementById('importEncryptedInput').value = '';
@@ -5351,7 +5535,7 @@ service cloud.firestore {
         const byChannel = {};
         for (const c of appData.channels) byChannel[c.id] = Math.max(0, Math.round((Number(c.balance) || 0) * 100) / 100);
         appData.monthCarryover = { monthKey: key, byChannel };
-        persistDataAndSync();
+        persistDataAndSync({ skipUndo: true });
         return true;
       } catch (e) { return false; }
     }
@@ -5514,6 +5698,7 @@ service cloud.firestore {
       renderCustomers();
       renderRazan();
       restoreDropdownSections();
+      updateAlertsBadge();
     }
 
     function getExternalLoansTotals() {
@@ -5648,7 +5833,7 @@ service cloud.firestore {
         listEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">مفيش حساب بالاسم ده.</div>';
         return;
       }
-      listEl.innerHTML = channels.map(ch => {
+      listEl.innerHTML = v59SortChannels(channels, appData.transactions).map(({ch, u, isLast}) => {
         const selected = ch.id === wizardState.channelId;
         const st = computeChannelStats(ch.id);
         return `
@@ -5662,7 +5847,7 @@ service cloud.firestore {
             </span>
             <span class="shrink-0 text-left">
               <span class="block font-black num-inline text-sm text-slate-900 dark:text-white">${formatMoney(st.balance)} ج.م</span>
-              ${selected ? '<span class="block text-[10px] font-black text-emerald-600 dark:text-emerald-400">✓ المختار</span>' : ''}
+              ${selected ? '<span class="block text-[10px] font-black text-emerald-600 dark:text-emerald-400">✓ المختار</span>' : isLast ? '<span class="block text-[10px] font-black text-sky-500">آخر حساب</span>' : u.count ? `<span class="block text-[10px] text-slate-400 num-inline">${u.count} عملية</span>` : ''}
             </span>
           </button>`;
       }).join('');
@@ -5969,6 +6154,7 @@ service cloud.firestore {
       } else {
         warnEl.classList.add('hidden');
       }
+      v59RenderCommissionSuggestion();
     }
 
     function renderWizardFinalSummary() {
@@ -5999,7 +6185,21 @@ service cloud.firestore {
       `;
     }
 
-    function submitTransaction() {
+    function wizardMistakeWarnings(txs, cand, nowMs) {
+      const warnings = [];
+      if (Number(cand.profit) < 0) warnings.push('negative_profit');
+      const dup = (txs || []).some(tx => tx.feeMode === 'auto_diff'
+        && tx.channel === cand.channel && tx.type === cand.type
+        && Math.abs((Number(tx.customerPaid) || 0) - cand.customerPaid) < 0.005
+        && Math.abs((Number(tx.myPaid) || 0) - cand.myPaid) < 0.005
+        && (!cand.rawCustomerName || (tx.customerName || '') === cand.rawCustomerName)
+        && Number(tx.createdAt) > 0 && nowMs - Number(tx.createdAt) >= 0 && nowMs - Number(tx.createdAt) <= 5 * 60 * 1000);
+      if (dup) warnings.push('recent_duplicate');
+      if (v59UnusualInfo(txs, cand)) warnings.push('unusual_amount');
+      return warnings;
+    }
+
+    function submitTransaction(warningsConfirmed) {
       const ch = getChannelById(wizardState.channelId);
       const { customerPaid, myPaid, profit } = getParsedWizardNumbers();
       if (customerPaid <= 0 && myPaid <= 0) {
@@ -6032,6 +6232,24 @@ service cloud.firestore {
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       const paySource = wizardState.type === 'out' ? (wizardState.paySource || 'wallet') : wizardState.type === 'topup' ? (wizardState.paySource || 'drawer') : 'wallet';
 
+      if (!warningsConfirmed) {
+        const warnings = wizardMistakeWarnings(appData.transactions, { channel: ch.id, type: wizardState.type, customerPaid, myPaid, profit, rawCustomerName }, Date.now());
+        if (warnings.length) {
+          const lines = [];
+          if (warnings.includes('negative_profit')) lines.push(`الربح سالب: ${formatMoney(profit)} ج.م.`);
+          if (warnings.includes('recent_duplicate')) lines.push('فيه عملية شبه دي بالظبط اتسجلت في آخر 5 دقائق (نفس الحساب والنوع والمبالغ' + (rawCustomerName ? ' والعميل' : '') + ').');
+          if (warnings.includes('unusual_amount')) { const u = v59UnusualInfo(appData.transactions, { channel: ch.id, type: wizardState.type, customerPaid }); if (u) lines.push(`المبلغ غير معتاد: ${formatMoney(customerPaid)} ج.م، حوالي ${u.multiple} أضعاف وسيط عمليات الحساب ده (${formatMoney(u.median)} ج.م من ${u.count} عملية). اتأكد إنه مش صفر زيادة.`); }
+          showConfirmModal({
+            title: 'راجع العملية قبل الحفظ',
+            message: lines.join(' ') + ' لو دي مقصودة كمّل، ولو غلطة اقفل من غير ما أي رصيد يتغير.',
+            confirmText: 'أيوه، احفظها',
+            confirmClass: 'bg-amber-600 hover:bg-amber-500',
+            onConfirm: () => submitTransaction(true)
+          });
+          return;
+        }
+      }
+
       let baseAmount = wizardState.type === 'out' ? myPaid : customerPaid;
 
       if (wizardState.type === 'out') {
@@ -6042,12 +6260,14 @@ service cloud.firestore {
           }
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         } else {
+          if (!checkRepaySourceBalance(ch.id, myPaid)) return;
           ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
         }
         if (settlement === 'cash') {
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + customerPaid) * 100) / 100;
         }
       } else if (wizardState.type === 'in') {
+        if (settlement === 'cash' && !checkRepaySourceBalance('drawer', myPaid)) return;
         ch.balance = Math.round(((Number(ch.balance) || 0) + customerPaid) * 100) / 100;
         if (settlement === 'cash') {
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
@@ -6163,6 +6383,7 @@ service cloud.firestore {
       const amount = parseFloat(document.getElementById('purchasesTopupAmountInput').value) || 0;
       if (fromId === toId) { showToast('لا يمكن التغذية من نفس الحساب!', 'error'); return; }
       if (amount <= 0) { showToast('أدخل مبلغ التغذية أولاً.', 'error'); return; }
+      if (!checkRepaySourceBalance(fromId, amount)) return;
 
       if (fromId === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
@@ -7038,6 +7259,7 @@ service cloud.firestore {
         }
       }
       renderCashTodayOps(cashOps);
+      renderDrawerReconSummary();
 
       const handTotalEl = document.getElementById('cashInHandSectionTotal');
       const handInEl = document.getElementById('cashInHandTodayIn');
@@ -7126,6 +7348,7 @@ service cloud.firestore {
         return;
       }
 
+      if (mode !== 'add' && !checkRepaySourceBalance('drawer', amount)) return;
       if (mode === 'add') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
       } else {
@@ -7165,6 +7388,7 @@ service cloud.firestore {
     function reopenMerchantReceivables() {
       const grid = document.getElementById('merchantReceivablesGrid');
       if (!grid) return;
+      openDropdownGrids.add('merchantReceivablesGrid'); saveDropdownState();
       grid.style.display = '';
       const container = grid.closest('section, div.space-y-3') || grid.parentElement;
       const title = container ? container.querySelector('h2') : null;
@@ -7204,6 +7428,7 @@ service cloud.firestore {
         return;
       }
 
+      if (source !== 'none' && !checkRepaySourceBalance(source, amount)) return;
       const srcChannel = (source !== 'drawer' && source !== 'none') ? appData.channels.find(c => c.id === source) : null;
       if (source === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
@@ -7461,6 +7686,7 @@ service cloud.firestore {
       }
 
       const srcInfo = getHomeExpenseSourceInfo(selectedHomeExpenseSourceId);
+      if (!checkRepaySourceBalance(srcInfo.id, amount)) return;
       if (!Array.isArray(appData.homeExpenses)) appData.homeExpenses = [];
       const expId = 'hexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const nowIso = new Date().toISOString();
@@ -7651,6 +7877,7 @@ service cloud.firestore {
       }
 
       const totalDeducted = Math.round((amount + fee) * 100) / 100;
+      if (!checkRepaySourceBalance(fromId, totalDeducted)) return;
 
       if (fromId === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - totalDeducted) * 100) / 100;
@@ -7794,6 +8021,114 @@ service cloud.firestore {
           showToast('تم حذف التحويل نهائياً من السجل من غير ما أي رصيد يتغير.', 'info');
         }
       });
+    }
+
+    /* ==================== مطابقة الدرج v58 ==================== */
+    const RECON_DENOMS = [200, 100, 50, 20, 10, 5, 1];
+    function drawerCountTotal(counts, other) {
+      const sum = RECON_DENOMS.reduce((a, d) => a + d * Math.max(0, Math.floor(Number(counts && counts[String(d)]) || 0)), 0);
+      return Math.round((sum + Math.max(0, Number(other) || 0)) * 100) / 100;
+    }
+    function drawerDiffText(diff) {
+      if (Math.abs(diff) < 0.005) return '✅ متطابق بالظبط';
+      return diff > 0 ? `الكاش زايد ${formatMoney(diff)} ج.م عن البرنامج` : `البرنامج زايد ${formatMoney(Math.abs(diff))} ج.م عن الكاش المعدود`;
+    }
+    function readDrawerReconInputs() {
+      const counts = {};
+      RECON_DENOMS.forEach(d => { counts[String(d)] = Math.max(0, Math.floor(Number(document.getElementById('reconCount' + d).value) || 0)); });
+      const other = Math.max(0, Number(document.getElementById('reconOtherAmount').value) || 0);
+      return { counts, other, counted: drawerCountTotal(counts, other) };
+    }
+    function drawerOpsSinceCheckpoint() {
+      const recon = appData.drawerReconciliation || { checkpoints: [], baselineTxIds: [] };
+      if (!recon.checkpoints.length) return null;
+      const seen = new Set(recon.baselineTxIds || []);
+      return (appData.transactions || [])
+        .filter(tx => !seen.has(tx.id))
+        .map(tx => { const [inAmt, outAmt] = drawerEffectForTx(tx); return { tx, inAmt, outAmt }; })
+        .filter(o => o.inAmt || o.outAmt);
+    }
+    function updateDrawerReconCalc() {
+      const { counts, counted } = readDrawerReconInputs();
+      RECON_DENOMS.forEach(d => { document.getElementById('reconSub' + d).textContent = formatMoney(d * counts[String(d)]); });
+      const program = Math.round((Number(appData.cashDrawer) || 0) * 100) / 100;
+      const diff = Math.round((counted - program) * 100) / 100;
+      document.getElementById('drawerReconCalc').innerHTML = `
+        <div class="flex justify-between"><span>المعدود في إيدك:</span><strong class="num-inline">${formatMoney(counted)} ج.م</strong></div>
+        <div class="flex justify-between"><span>رصيد البرنامج:</span><strong class="num-inline">${formatMoney(program)} ج.م</strong></div>
+        <div class="font-black ${Math.abs(diff) < 0.005 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${drawerDiffText(diff)}</div>`;
+      document.getElementById('drawerReconAdoptBtn').classList.toggle('hidden', Math.abs(diff) < 0.005);
+      return { counted, program, diff };
+    }
+    function renderDrawerReconSince() {
+      const box = document.getElementById('drawerReconSince');
+      const recon = appData.drawerReconciliation || { checkpoints: [] };
+      const last = recon.checkpoints[0];
+      if (!last) { box.innerHTML = '<p class="text-[11px] text-slate-500 dark:text-slate-400">لسه مفيش نقطة مطابقة. أول نقطة تحفظها هتبقى البداية، وبعدها هنعرض هنا عمليات الدرج الجديدة بس.</p>'; return; }
+      const ops = drawerOpsSinceCheckpoint() || [];
+      const net = Math.round(ops.reduce((a, o) => a + o.inAmt - o.outAmt, 0) * 100) / 100;
+      const when = new Date(last.createdAt).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const rows = ops.map(({ tx, inAmt, outAmt }) => {
+        const n = inAmt - outAmt;
+        const t = new Date(tx.date || tx.createdAt).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-xs font-extrabold truncate">${escapeHtml(tx.customerName || 'عملية')}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 num-inline">${t}${inAmt && outAmt ? ` • دخل ${formatMoney(inAmt)} / خرج ${formatMoney(outAmt)}` : ''}</div></div>
+          <strong class="num-inline text-xs font-black shrink-0 ${n >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${n >= 0 ? '+' : '-'}${formatMoney(Math.abs(n))}</strong></div>`;
+      }).join('');
+      box.innerHTML = `<div class="flex items-center justify-between gap-2"><h4 class="text-xs font-black">عمليات الدرج بعد آخر نقطة (${when})</h4><span class="text-[11px] font-extrabold num-inline">${ops.length} عملية • صافي ${net >= 0 ? '+' : '-'}${formatMoney(Math.abs(net))}</span></div>
+        <p class="text-[10px] text-slate-500 dark:text-slate-400">آخر نقطة: معدود ${formatMoney(last.counted)}، برنامج ${formatMoney(last.programBalance)} — ${drawerDiffText(last.diff)}${last.adopted ? ' (اعتمدت العدد)' : ''}. التعديل أو الحذف لعملية قديمة قبل النقطة مش بيظهر هنا.</p>
+        ${ops.length ? rows : '<p class="text-[11px] text-slate-500 dark:text-slate-400">مفيش عمليات درج جديدة بعد النقطة.</p>'}`;
+    }
+    function openDrawerReconModal() {
+      RECON_DENOMS.forEach(d => { document.getElementById('reconCount' + d).value = ''; });
+      document.getElementById('reconOtherAmount').value = '';
+      updateDrawerReconCalc();
+      renderDrawerReconSince();
+      document.getElementById('drawerReconModal').classList.remove('hidden');
+      pinFixedToVisualViewport();
+    }
+    function saveDrawerCheckpoint(adopted) {
+      const { counts, other, counted } = readDrawerReconInputs();
+      const program = Math.round((Number(appData.cashDrawer) || 0) * 100) / 100;
+      const diff = Math.round((counted - program) * 100) / 100;
+      if (adopted && Math.abs(diff) >= 0.005) {
+        appData.cashDrawer = counted;
+        recordBalanceAdjustTx('drawer', program, counted, 'اعتماد عدد مطابقة الدرج');
+      }
+      if (!appData.drawerReconciliation) appData.drawerReconciliation = { checkpoints: [], baselineTxIds: [] };
+      appData.drawerReconciliation.checkpoints.unshift({
+        id: 'recon_' + Date.now(), createdAt: Date.now(), counted, programBalance: program, diff,
+        adopted: adopted === true && Math.abs(diff) >= 0.005, counts, other
+      });
+      appData.drawerReconciliation.checkpoints = appData.drawerReconciliation.checkpoints.slice(0, 30);
+      // IDs الحالية بس (نسخة واحدة، مش مع كل نقطة): أي عملية جديدة بعد كده تبان حتى لو بتاريخ قديم
+      appData.drawerReconciliation.baselineTxIds = (appData.transactions || []).map(t => t.id);
+      persistDataAndSync();
+      closeModal('drawerReconModal');
+      renderAll();
+      showToast(adopted ? 'تم اعتماد العدد وحفظ نقطة المطابقة.' : 'تم حفظ نقطة المطابقة من غير ما رصيد الدرج يتغير.', 'success');
+    }
+    function confirmAdoptDrawerCount() {
+      const { counted, program, diff } = updateDrawerReconCalc();
+      if (Math.abs(diff) < 0.005) return;
+      showConfirmModal({
+        title: 'اعتماد العدد كرصيد للدرج؟',
+        message: `رصيد الدرج هيتغير من ${formatMoney(program)} إلى ${formatMoney(counted)} ج.م (${drawerDiffText(diff)}). هيتسجل تعديل رصيد تدقيقي بره الربح والليمت، ومش هيتخلق ربح.`,
+        confirmText: 'اعتمد العدد',
+        confirmClass: 'bg-amber-600 hover:bg-amber-500',
+        onConfirm: () => saveDrawerCheckpoint(true)
+      });
+    }
+    function renderDrawerReconSummary() {
+      const box = document.getElementById('drawerReconSummary');
+      if (!box) return;
+      const last = ((appData.drawerReconciliation || {}).checkpoints || [])[0];
+      if (!last) { box.innerHTML = ''; return; }
+      const ops = drawerOpsSinceCheckpoint() || [];
+      const when = new Date(last.createdAt).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      box.innerHTML = `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+        <span>🧮 آخر مطابقة ${when}: ${drawerDiffText(last.diff)}</span><span class="num-inline">${ops.length} عملية درج بعدها</span></div>`;
     }
 
     function openDrawerEditModal() {
@@ -9313,6 +9648,7 @@ service cloud.firestore {
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       if (amount <= 0) { showToast('أدخل مبلغ المصروف.', 'error'); return; }
       const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanExpSourceSelect').value || 'drawer');
+      if (!checkRepaySourceBalance(srcInfo.id, amount)) return;
       const expId = 'rze_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const txId = 'tx_' + expId;
       rz.expenses.unshift({
@@ -9389,6 +9725,7 @@ service cloud.firestore {
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       if (amount <= 0) { showToast('أدخل مبلغ رأس المال.', 'error'); return; }
       const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanCapSourceSelect').value || 'drawer');
+      if (!checkRepaySourceBalance(srcInfo.id, amount)) return;
       const capId = 'rzc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const txId = 'tx_' + capId;
       rz.capital.unshift({
@@ -9967,14 +10304,9 @@ service cloud.firestore {
       if (newType === 'in') newPaySource = 'wallet';
       if (newType === 'out' && newPaySource === 'external') newPaySource = 'wallet';
       if (newType === 'topup' && newPaySource === 'wallet') newPaySource = 'external';
-      if ((newType === 'out' || newType === 'topup') && newPaySource === 'drawer') {
-        const oldMyPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
-        const available = (Number(appData.cashDrawer) || 0) + (((tx.type === 'out' || tx.type === 'topup') && tx.paySource === 'drawer') ? oldMyPaid : 0);
-        if (myPaid > available) {
-          showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
-          return;
-        }
-      }
+      const oldTxCopy = { ...tx };
+      const oldDrawer = appData.cashDrawer;
+      const oldChannelBalances = appData.channels.map(c => c.balance);
 
       reverseTransactionBalanceEffect(tx);
 
@@ -9996,6 +10328,16 @@ service cloud.firestore {
       tx.customerPhone = document.getElementById('editTxCustomerPhone').value.trim();
       tx.note = document.getElementById('editTxNote').value.trim();
       if (dateRaw) tx.date = new Date(dateRaw).toISOString();
+
+      const deductSource = (newType === 'out' && newPaySource !== 'drawer') ? newChannel
+        : ((newType === 'out' || newType === 'topup') && newPaySource === 'drawer') ? 'drawer'
+        : (newType === 'in' && newSettlement === 'cash') ? 'drawer' : null;
+      if (deductSource && !checkRepaySourceBalance(deductSource, myPaid)) {
+        Object.assign(tx, oldTxCopy);
+        appData.cashDrawer = oldDrawer;
+        appData.channels.forEach((c, i) => { c.balance = oldChannelBalances[i]; });
+        return;
+      }
 
       applyTransactionBalanceEffect(tx);
 
@@ -10506,7 +10848,7 @@ service cloud.firestore {
               confirmClass: 'bg-indigo-600 hover:bg-indigo-500',
               onConfirm: () => {
                 appData = normalizeAppData(restored);
-                persistDataAndSync();
+                persistDataAndSync({ skipUndo: true });
                 renderAll();
                 showToast('تم استيراد النسخة المشفرة بنجاح!', 'success');
               }
@@ -10517,7 +10859,7 @@ service cloud.firestore {
           if (found.error === 'mixed' || found.error === 'mixed-bid') { showToast('الملف فيه أجزاء من نسخ مختلفة.', 'error'); return; }
           const parsed = JSON.parse(reader.result);
           appData = normalizeAppData(parsed);
-          persistDataAndSync();
+          persistDataAndSync({ skipUndo: true });
           renderAll();
           showToast('تم استيراد النسخة الاحتياطية بنجاح!', 'success');
         } catch (e) {
@@ -10532,6 +10874,7 @@ service cloud.firestore {
       initTheme();
       initPwaAssets();
       loadLocalData();
+      initV59();
       setDefaultTxDateInput();
       initPinScreen();
 
@@ -10614,17 +10957,19 @@ service cloud.firestore {
 
       const r = trg.getBoundingClientRect();
       const o = modal.getBoundingClientRect();
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const vv = window.visualViewport;
+      const vLeft = vv ? vv.offsetLeft : 0, vTop = vv ? vv.offsetTop : 0;
+      const vw = vLeft + (vv ? vv.width : window.innerWidth), vh = vTop + (vv ? vv.height : window.innerHeight);
       const width = Math.min(vw - 16, Math.max(r.width, 260));
       let left = r.right - width;                       // محاذاة يمين الكارت (عربي)
-      left = Math.max(8, Math.min(left, vw - width - 8));
+      left = Math.max(vLeft + 8, Math.min(left, vw - width - 8));
       sheet.style.width = width + 'px';
       sheet.style.left = (left - o.left) + 'px';
       sheet.style.maxHeight = '2000px';
       const need = Math.min(sheet.scrollHeight + 2, 380);
       const gap = 6;
       const spaceBelow = vh - r.bottom - gap - 10;
-      const spaceAbove = r.top - gap - 10;
+      const spaceAbove = r.top - vTop - gap - 10;
       const below = spaceBelow >= Math.min(need, 240) || spaceBelow >= spaceAbove;
       const avail = Math.max(150, below ? spaceBelow : spaceAbove);
       const h = Math.min(need, avail);
@@ -10637,18 +10982,19 @@ service cloud.firestore {
 
       // اقفل القايمة لو الصفحة اتحركت (إلا لو بتكتب في البحث)
       const openedAt = Date.now();
-      if (iosSelectScrollHandler) window.removeEventListener('scroll', iosSelectScrollHandler);
-      iosSelectScrollHandler = () => {
+      if (iosSelectScrollHandler) document.removeEventListener('scroll', iosSelectScrollHandler, true);
+      iosSelectScrollHandler = (e) => {
         if (Date.now() - openedAt < 500) return;
+        if (e.target && e.target.id === 'iosSelectList') return;
         if (document.activeElement && document.activeElement.id === 'iosSelectSearch') return;
         closeIosSelectModal();
       };
-      window.addEventListener('scroll', iosSelectScrollHandler, { passive: true });
+      document.addEventListener('scroll', iosSelectScrollHandler, true);
     }
 
     function closeIosSelectModal() {
       const modal = document.getElementById('iosSelectModal');
-      if (iosSelectScrollHandler) { window.removeEventListener('scroll', iosSelectScrollHandler); iosSelectScrollHandler = null; }
+      if (iosSelectScrollHandler) { document.removeEventListener('scroll', iosSelectScrollHandler, true); iosSelectScrollHandler = null; }
       if (activeIosSelectEl && activeIosSelectEl.__iosTrigger) activeIosSelectEl.__iosTrigger.classList.remove('is-open');
       if (modal) {
         const finish = () => { modal.style.display = 'none'; modal.classList.remove('closing'); };
@@ -10994,6 +11340,430 @@ service cloud.firestore {
       initIosSelectSkin();
       initContactButtons();
     });
+
+    /* ==================== v59: تنبيهات وسلة وسرعة وخصوصية وصحة وتقارير ==================== */
+    const V59_PREFS_KEY = 'daftar_cash_prefs_v1';
+    function v59Prefs() {
+      let p = {};
+      try { p = JSON.parse(localStorage.getItem(V59_PREFS_KEY) || '{}') || {}; } catch (e) {}
+      return {
+        lowBalance: Math.max(0, Number(p.lowBalance ?? 1000) || 0),
+        oldDebtDays: Math.max(1, Number(p.oldDebtDays ?? 14) || 14),
+        autoLockMin: [0,1,2,5,10,15].includes(Number(p.autoLockMin ?? 5)) ? Number(p.autoLockMin ?? 5) : 5,
+        hideBalances: p.hideBalances === true
+      };
+    }
+    function v59SavePrefs(patch) {
+      const p = { ...v59Prefs(), ...patch };
+      try { localStorage.setItem(V59_PREFS_KEY, JSON.stringify(p)); } catch (e) {}
+      return p;
+    }
+    function v59Median(values) {
+      const a = (values || []).map(Number).filter(v => isFinite(v)).sort((x,y) => x-y);
+      if (!a.length) return 0;
+      const m = Math.floor(a.length/2);
+      return a.length % 2 ? a[m] : (a[m-1]+a[m])/2;
+    }
+    function v59Round(n) { return Math.round((Number(n)||0)*100)/100; }
+
+    /* مبلغ غير معتاد: نفس الحساب+النوع، 8 عمليات auto_diff على الأقل،
+       والمبلغ الحالي 5 أضعاف وسيط المبالغ أو أكتر (غلطة الصفر الزيادة). */
+    function v59UnusualInfo(txs, cand) {
+      const amounts = (txs||[]).filter(tx => tx.feeMode==='auto_diff' && tx.channel===cand.channel && tx.type===cand.type && (Number(tx.customerPaid)||0)>0)
+        .map(tx => Number(tx.customerPaid));
+      if (amounts.length < 8) return null;
+      const median = v59Median(amounts);
+      if (!(median > 0) || Number(cand.customerPaid) < median*5) return null;
+      return { median, count: amounts.length, multiple: Math.round((Number(cand.customerPaid)/median)*10)/10 };
+    }
+    function v59LimitAlerts(channels, statsFn) {
+      const out = [];
+      for (const ch of channels||[]) {
+        const st = statsFn(ch.id);
+        [['daily','اليومي',st.dayOut,st.dailyLimit],['monthly','الشهري',st.monthUsed,st.monthlyLimit]].forEach(([kind,label,used,limit]) => {
+          if (!(limit>0)) return;
+          const pct = used/limit*100;
+          if (pct >= 80) out.push({ kind:'limit_'+kind, level: pct>=95?'high':'warn', channelId:ch.id, pct:Math.round(pct*10)/10,
+            text:`${ch.name}: الليمت ${label} وصل ${Math.round(pct)}% (${formatMoney(used)} من ${formatMoney(limit)} ج.م).` });
+        });
+      }
+      return out;
+    }
+    function v59OldDebts(customers, days, nowMs) {
+      const out=[];
+      for (const c of customers||[]) {
+        const due = (Number(c.dueFromCustomer)||0)+(Number(c.dueToCustomer)||0);
+        if (!(due>0)) continue;
+        const dueTxs=(c.txs||[]).filter(tx=>['due_from_customer','due_to_customer'].includes(tx.settlement));
+        if(!dueTxs.length) continue;
+        const oldest=Math.min(...dueTxs.map(tx=>new Date(tx.date||tx.createdAt||nowMs).getTime()));
+        const age=Math.floor((nowMs-oldest)/86400000);
+        if(age>=days) out.push({customer:c, ageDays:age, due:v59Round(due)});
+      }
+      return out.sort((a,b)=>b.ageDays-a.ageDays);
+    }
+    function v59BuildAlerts() {
+      const p=v59Prefs(), now=Date.now(), alerts=[];
+      alerts.push(...v59LimitAlerts(appData.channels, id=>computeChannelStats(id)).map(a=>({...a, view:'wallets'})));
+      if ((Number(appData.cashDrawer)||0)<0) alerts.push({kind:'negative',level:'high',view:'wallets',text:`الدرج بالسالب: ${formatMoney(appData.cashDrawer)} ج.م.`});
+      for (const ch of appData.channels) {
+        const b=Number(ch.balance)||0, used=appData.transactions.some(tx=>tx.channel===ch.id||tx.fromChannel===ch.id||tx.toChannel===ch.id);
+        if (b<0) alerts.push({kind:'negative',level:'high',view:'wallets',text:`${ch.name} بالسالب: ${formatMoney(b)} ج.م.`});
+        else if (used && p.lowBalance>0 && b<p.lowBalance) alerts.push({kind:'low',level:'warn',view:'wallets',text:`${ch.name}: الرصيد ${formatMoney(b)} ج.م، أقل من حدك ${formatMoney(p.lowBalance)} ج.م.`});
+      }
+      for (const d of v59OldDebts(buildCustomersSummary(), p.oldDebtDays, now))
+        alerts.push({kind:'old_debt',level:'warn',view:'customers',customerName:d.customer.name,text:`${d.customer.name}: آجل ${formatMoney(d.due)} ج.م من ${d.ageDays} يوم (حدك ${p.oldDebtDays} يوم).`});
+      let meta={}; try{meta=JSON.parse(localStorage.getItem(CLOUD_KEY)||'{}')}catch(e){}
+      if (meta.enabled && (!meta.lastSyncAt || now-Number(meta.lastSyncAt)>24*3600000))
+        alerts.push({kind:'cloud',level:'warn',view:'cloud',text:'المزامنة السحابية مفعلة وآخر مزامنة من أكتر من 24 ساعة أو لسه مفيش مزامنة.'});
+      const em=getEmailBackupMeta();
+      if (em.emailEnabled && (!em.lastEmailBackupAt || now-Number(em.lastEmailBackupAt)>48*3600000))
+        alerts.push({kind:'email',level:'warn',view:'cloud',text:'نسخة الجيميل مفعلة ومتأخرة عن 48 ساعة أو لسه ما اتبعتتش.'});
+      return alerts;
+    }
+    function updateAlertsBadge() {
+      const b=document.getElementById('alertsBadge'); if(!b) return;
+      let n=0; try{n=v59BuildAlerts().length}catch(e){}
+      b.textContent=n>99?'99+':String(n); b.classList.toggle('hidden', n===0);
+    }
+
+    /* ---- سلة المحذوفات من نقطة الحفظ المركزية ---- */
+    const V59_TRASH_COLLECTIONS = ['transactions','channels','externalLoans','homeExpenses','internalTransfers','razan.products','razan.sales','razan.expenses','razan.capital'];
+    function v59Coll(data,path){ return path.startsWith('razan.') ? ((data.razan||{})[path.slice(6)]||[]) : (data[path]||[]); }
+    function v59SetColl(data,path,arr){ if(path.startsWith('razan.')){data.razan=data.razan||{};data.razan[path.slice(6)]=arr;}else data[path]=arr; }
+    function v59TrashDiff(before, after) {
+      const removed={}, added={}; let removedCount=0;
+      for(const path of V59_TRASH_COLLECTIONS){
+        const b=v59Coll(before,path), a=v59Coll(after,path);
+        const aIds=new Set(a.map(x=>x.id)), bIds=new Set(b.map(x=>x.id));
+        const r=b.filter(x=>x.id && !aIds.has(x.id)), ad=a.filter(x=>x.id && !bIds.has(x.id));
+        if(r.length){removed[path]=r;removedCount+=r.length;}
+        if(ad.length) added[path]=ad;
+      }
+      if(!removedCount) return null;
+      const channelDeltas={};
+      for(const c of after.channels||[]){const b=(before.channels||[]).find(x=>x.id===c.id); if(b){const d=v59Round((Number(c.balance)||0)-(Number(b.balance)||0)); if(d)channelDeltas[c.id]=d;}}
+      const loanDeltas={};
+      for(const l of after.externalLoans||[]){const b=(before.externalLoans||[]).find(x=>x.id===l.id); if(b){const d=v59Round((Number(l.amount)||0)-(Number(b.amount)||0)); if(d)loanDeltas[l.id]=d;}}
+      return {removed, added, drawerDelta:v59Round((Number(after.cashDrawer)||0)-(Number(before.cashDrawer)||0)), channelDeltas, loanDeltas, removedCount};
+    }
+    function v59TrashLabel(diff){
+      const names={transactions:'عملية',channels:'حساب',externalLoans:'قرض/شخص',homeExpenses:'مصروف بيت',internalTransfers:'تحويل داخلي','razan.products':'منتج رزان','razan.sales':'بيع رزان','razan.expenses':'مصروف رزان','razan.capital':'رأس مال رزان'};
+      return Object.entries(diff.removed).map(([p,items])=>{
+        const first=items[0]||{}; const who=first.customerName||first.name||first.personName||first.title||first.productName||'';
+        return `${names[p]||p}${items.length>1?' ×'+items.length:''}${who?' — '+who:''}`;
+      }).join(' + ');
+    }
+    function v59CaptureTrash(beforeRaw) {
+      try{
+        const before=JSON.parse(beforeRaw); const diff=v59TrashDiff(before, appData); if(!diff) return;
+        appData.trashBin=Array.isArray(appData.trashBin)?appData.trashBin:[];
+        appData.trashBin.unshift({id:'trash_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), at:Date.now(), label:v59TrashLabel(diff), payload:JSON.stringify(diff)});
+        const cutoff=Date.now()-30*86400000;
+        appData.trashBin=appData.trashBin.filter(x=>Number(x.at)>=cutoff).slice(0,20);
+      }catch(e){}
+    }
+    function v59ApplyTrashRestore(data, entry) {
+      let diff; try{diff=JSON.parse(entry.payload)}catch(e){return {ok:false,reason:'بيانات السلة تالفة.'}}
+      for(const [path,items] of Object.entries(diff.removed||{})){
+        const ids=new Set(v59Coll(data,path).map(x=>x.id));
+        if(items.some(x=>ids.has(x.id))) return {ok:false,reason:'العنصر موجود أصلًا أو اترجع قبل كده.'};
+      }
+      for(const [path,items] of Object.entries(diff.added||{})){
+        for(const item of items){
+          const cur=v59Coll(data,path).find(x=>x.id===item.id);
+          if(!cur || JSON.stringify(cur)!==JSON.stringify(item)) return {ok:false,reason:'حصل تغيير لاحق على عنصر مربوط بالحذف، فالاسترجاع اتوقف حمايةً للفلوس.'};
+        }
+      }
+      for(const id of Object.keys(diff.channelDeltas||{})) if(!(data.channels||[]).some(c=>c.id===id)) return {ok:false,reason:'حساب مربوط بالحذف مش موجود دلوقتي.'};
+      for(const id of Object.keys(diff.loanDeltas||{})) if(!(data.externalLoans||[]).some(l=>l.id===id)) return {ok:false,reason:'قرض مربوط بالحذف مش موجود دلوقتي.'};
+      for(const [path,items] of Object.entries(diff.added||{})){
+        const ids=new Set(items.map(x=>x.id)); v59SetColl(data,path,v59Coll(data,path).filter(x=>!ids.has(x.id)));
+      }
+      for(const [path,items] of Object.entries(diff.removed||{})) v59SetColl(data,path,[...items,...v59Coll(data,path)]);
+      data.cashDrawer=v59Round((Number(data.cashDrawer)||0)-(Number(diff.drawerDelta)||0));
+      for(const [id,d] of Object.entries(diff.channelDeltas||{})){const c=data.channels.find(x=>x.id===id);c.balance=v59Round((Number(c.balance)||0)-d);}
+      for(const [id,d] of Object.entries(diff.loanDeltas||{})){const l=data.externalLoans.find(x=>x.id===id);l.amount=v59Round((Number(l.amount)||0)-d);}
+      return {ok:true};
+    }
+    function v59RestoreTrash(id){
+      const entry=(appData.trashBin||[]).find(x=>x.id===id); if(!entry)return;
+      const candidate=JSON.parse(JSON.stringify(appData));
+      const res=v59ApplyTrashRestore(candidate,entry);
+      if(!res.ok){showToast(res.reason,'error');return;}
+      candidate.trashBin=(candidate.trashBin||[]).filter(x=>x.id!==id);
+      appData=normalizeAppData(candidate);
+      persistDataAndSync({skipUndo:true}); renderAll(); v59RenderTools();
+      showToast('تم استرجاع العنصر وأرصدته من غير مسح الشغل اللي بعده.','success');
+    }
+    function v59DeleteTrashEntry(id){
+      appData.trashBin=(appData.trashBin||[]).filter(x=>x.id!==id);
+      persistDataAndSync({skipUndo:true}); v59RenderTools();
+    }
+
+    /* ---- السرعة ---- */
+    function v59SortChannels(channels, txs){
+      const use=new Map();
+      for(const tx of txs||[]){
+        [tx.channel,tx.fromChannel,tx.toChannel].filter(Boolean).forEach(id=>{
+          const u=use.get(id)||{count:0,last:0}; u.count++; u.last=Math.max(u.last,Number(tx.createdAt)||new Date(tx.date||0).getTime()||0); use.set(id,u);
+        });
+      }
+      let lastId='',lastAt=0; for(const [id,u] of use) if(u.last>lastAt){lastAt=u.last;lastId=id;}
+      return [...(channels||[])].map((ch,i)=>({ch,i,u:use.get(ch.id)||{count:0,last:0},isLast:ch.id===lastId}))
+        .sort((a,b)=>(b.isLast-a.isLast)||(b.u.count-a.u.count)||(b.u.last-a.u.last)||(a.i-b.i));
+    }
+    function v59CommissionSuggestion(txs, channel, type, customerPaid){
+      const rates=(txs||[]).filter(tx=>tx.feeMode==='auto_diff'&&tx.channel===channel&&tx.type===type&&(Number(tx.customerPaid)||0)>0)
+        .map(tx=>(Number(tx.fee)||0)/Number(tx.customerPaid));
+      if(rates.length<5 || !(Number(customerPaid)>0)) return null;
+      const rate=v59Median(rates); if(!rate) return null;
+      return {profit:v59Round(Number(customerPaid)*rate), count:rates.length, rate};
+    }
+    let v59SuggestedProfit=null;
+    function v59RenderCommissionSuggestion(){
+      const el=document.getElementById('commissionSuggestion'); if(!el)return;
+      const {customerPaid}=getParsedWizardNumbers();
+      const s=v59CommissionSuggestion(appData.transactions,wizardState.channelId,wizardState.type,customerPaid);
+      v59SuggestedProfit=s?s.profit:null;
+      if(!s){el.classList.add('hidden');el.innerHTML='';return;}
+      el.classList.remove('hidden');
+      el.innerHTML=`<span>💡 ربحك المعتاد هنا حوالي <strong class="num-inline">${formatMoney(s.profit)} ج.م</strong> (من ${s.count} عملية)</span>
+        <button type="button" onclick="v59ApplyCommissionSuggestion()" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-xs font-black shrink-0">طبّقه</button>`;
+    }
+    function v59ApplyCommissionSuggestion(){
+      if(v59SuggestedProfit===null)return;
+      const {customerPaid}=getParsedWizardNumbers();
+      document.getElementById('txMyPaidInput').value=Math.max(0,v59Round(customerPaid-v59SuggestedProfit));
+      myPaidManuallyEdited=true; updateWizardCalculation();
+    }
+    function v59FillWizard(f){
+      if(f.channelId && appData.channels.some(c=>c.id===f.channelId)) wizardState.channelId=f.channelId;
+      if(f.type) wizardState.type=f.type;
+      if(f.paySource) wizardState.paySource=f.paySource;
+      renderWizardChannelCards(); updateWizardStepUI(); updateStep3FieldLabels();
+      if(f.customerPaid!==undefined) document.getElementById('txCustomerPaidInput').value=f.customerPaid;
+      if(f.myPaid!==undefined){document.getElementById('txMyPaidInput').value=f.myPaid; myPaidManuallyEdited=true;}
+      if(f.customerName!==undefined) document.getElementById('txCustomerName').value=f.customerName;
+      if(f.customerPhone!==undefined) document.getElementById('txCustomerPhone').value=f.customerPhone;
+      if(f.note!==undefined) document.getElementById('txNoteInput').value=f.note;
+      if(f.settlement) document.getElementById('txSettlementSelect').value=f.settlement;
+      setDefaultTxDateInput(); updateWizardCalculation(); goToWizardStep(3);
+    }
+    function v59RepeatLastTransaction(){
+      const tx=[...(appData.transactions||[])].filter(t=>t.feeMode==='auto_diff').sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];
+      if(!tx){showToast('مفيش عملية عميل سابقة تتكرر.','info');return;}
+      v59FillWizard({channelId:tx.channel,type:tx.type,paySource:tx.paySource||'wallet',customerPaid:tx.customerPaid,myPaid:tx.myPaid,
+        customerName:tx.customerName==='عميل نقدي'?'':(tx.customerName||''),customerPhone:tx.customerPhone||'',note:tx.note||'',settlement:tx.settlement||'cash'});
+      showToast('اتملت آخر عملية للمراجعة — ما اتحفظتش.','info');
+    }
+    function v59ParseWalletMessage(text){
+      const raw=toLatinDigits(String(text||'')).replace(/٬/g,',').replace(/٫/g,'.');
+      const low=raw.toLowerCase();
+      const inWords=['تم استلام','استلمت','وصلك','وصل لحسابك','تم إضافة','تم ايداع','تم إيداع','received','credited','deposit'];
+      const outWords=['تم تحويل','حوّلت','حولت','تم خصم','تم سحب','دفعت','تم دفع','sent','debited','withdrawal','paid'];
+      const hasIn=inWords.some(w=>low.includes(w)), hasOut=outWords.some(w=>low.includes(w));
+      if(hasIn===hasOut) return null;
+      let amount=0;
+      const patterns=[
+        /([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:جنيه(?:ا|اً)?|ج\.م|EGP|LE\b)/gi,
+        /(?:EGP|LE|ج\.م)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/gi
+      ];
+      outer: for(const re of patterns){
+        let m; while((m=re.exec(raw))){
+          const before=raw.slice(Math.max(0,m.index-28),m.index);
+          if(/رصيد|balance/i.test(before)) continue;
+          amount=Number(m[1].replace(/,/g,'')); if(amount>0) break outer;
+        }
+      }
+      if(!(amount>0)) return null;
+      const phoneMatch=raw.match(/(?:\+?20|0020)?\s*(01[0125][0-9]{8})\b/) || raw.match(/\b(01[0125][0-9]{8})\b/);
+      const refMatch=raw.match(/(?:رقم العملية|رقم المرجع|مرجع العملية|المرجع|reference|ref\.?|txn|transaction(?:\s*(?:id|no\.?))?)\s*[:#-]?\s*([A-Za-z0-9][A-Za-z0-9-]{5,})/i);
+      const provider=/فودافون|vodafone/i.test(raw)?'vodafone':/انستاباي|إنستاباي|instapay/i.test(raw)?'instapay':/اورانج|أورانج|orange/i.test(raw)?'orange':/اتصالات|e&/i.test(raw)?'etisalat':/\bwe\b|وي باي/i.test(raw)?'wepay':'';
+      return {amount, direction:hasIn?'in':'out', phone:phoneMatch?phoneMatch[1]:'', reference:refMatch?refMatch[1]:'', provider};
+    }
+    let v59ParsedMessage=null;
+    function v59OpenPasteMessage(){
+      document.getElementById('pasteMessageModal').classList.remove('hidden');
+      document.getElementById('pasteMessageResult').innerHTML=''; v59ParsedMessage=null; pinFixedToVisualViewport();
+    }
+    function v59PreviewPastedMessage(){
+      const r=v59ParseWalletMessage(document.getElementById('pasteMessageText').value); v59ParsedMessage=r;
+      const el=document.getElementById('pasteMessageResult');
+      if(!r){el.innerHTML='<div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs font-bold">مش واضح المبلغ أو الاتجاه، فمش هخمّن. سجّلها يدوي أو ابعت صيغة الرسالة دي بعدين ونعلّمها.</div>';return;}
+      el.innerHTML=`<div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-1">
+        <div>فهمت: <strong>${r.direction==='in'?'استلام على الحساب':'دفع/تحويل من الحساب'}</strong> — <strong class="num-inline">${formatMoney(r.amount)} ج.م</strong></div>
+        ${r.phone?`<div>الرقم: <span class="num-inline">${escapeHtml(r.phone)}</span></div>`:''}
+        ${r.reference?`<div>المرجع: <span class="num-inline">${escapeHtml(r.reference)}</span></div>`:''}
+        <button type="button" onclick="v59ApplyPastedMessage()" class="w-full min-h-[48px] mt-2 rounded-xl bg-emerald-600 text-white font-black">املأ العملية للمراجعة</button></div>`;
+    }
+    function v59ApplyPastedMessage(){
+      const r=v59ParsedMessage; if(!r)return;
+      const ch=appData.channels.find(c=>r.provider && (c.brand===r.provider || c.id===r.provider || (r.provider==='instapay'&&c.category==='bank')));
+      closeModal('pasteMessageModal');
+      v59FillWizard({channelId:ch?ch.id:wizardState.channelId,type:r.direction,paySource:'wallet',customerPaid:r.amount,myPaid:r.amount,
+        customerPhone:r.phone||'',note:[r.provider?'رسالة '+r.provider:'رسالة محفظة',r.reference?'مرجع '+r.reference:''].filter(Boolean).join(' — '),settlement:'cash'});
+      showToast('اتملت من الرسالة للمراجعة — راجع الربح والحساب قبل الحفظ.','info');
+    }
+
+    /* ---- الخصوصية والكشف ---- */
+    function v59ApplyHideBalances(){
+      const p=v59Prefs(); document.documentElement.classList.toggle('hide-balances',p.hideBalances);
+      const b=document.getElementById('hideBalancesBtn'); if(b){b.textContent=p.hideBalances?'🙈':'👁️'; b.title=p.hideBalances?'إظهار الأرصدة':'إخفاء الأرصدة';}
+    }
+    function v59ToggleHideBalances(){v59SavePrefs({hideBalances:!v59Prefs().hideBalances});v59ApplyHideBalances();}
+    function v59UserBusy(){
+      const a=document.activeElement;
+      if(a && ['INPUT','TEXTAREA','SELECT'].includes(a.tagName)) return true;
+      return [...document.querySelectorAll('[id$="Modal"]')].some(el=>el.id!=='pinOverlay' && !el.classList.contains('hidden') && getComputedStyle(el).display!=='none');
+    }
+    function v59StatementText(c, nowMs){
+      const lines=[`كشف حساب — ${c.name}`,`التاريخ: ${new Date(nowMs).toLocaleDateString('ar-EG')}`];
+      if((Number(c.dueFromCustomer)||0)>0) lines.push(`المتبقي عليك: ${formatMoney(c.dueFromCustomer)} ج.م`);
+      if((Number(c.dueToCustomer)||0)>0) lines.push(`المستحق ليك عندنا: ${formatMoney(c.dueToCustomer)} ج.م`);
+      if(!((Number(c.dueFromCustomer)||0)+(Number(c.dueToCustomer)||0))) lines.push('مفيش آجل متبقي.');
+      lines.push('آخر العمليات:');
+      [...(c.txs||[])].sort((a,b)=>new Date(b.date||b.createdAt)-new Date(a.date||a.createdAt)).slice(0,10).forEach(tx=>{
+        lines.push(`• ${new Date(tx.date||tx.createdAt).toLocaleDateString('ar-EG')} — ${tx.type==='in'?'استلام':tx.type==='out'?'دفع':tx.type} ${formatMoney(tx.amount)} ج.م${tx.note?' — '+tx.note:''}`);
+      });
+      return lines.join('\n');
+    }
+    async function v59ShareStatement(name){
+      const c=buildCustomersSummary().find(x=>x.name===name); if(!c){showToast('العميل مش موجود.','error');return;}
+      const text=v59StatementText(c,Date.now());
+      const phone=String(c.phone||'').replace(/\D/g,'');
+      if(/^01[0125][0-9]{8}$/.test(phone)){ window.open('https://wa.me/20'+phone.slice(1)+'?text='+encodeURIComponent(text),'_blank'); return; }
+      try{await navigator.clipboard.writeText(text);showToast('مفيش رقم واتساب صالح، فالكشف اتنسخ.','success');}
+      catch(e){showToast('مفيش رقم صالح وتعذر النسخ التلقائي.','error');}
+    }
+    function v59ShareCurrentStatement(){
+      let name=''; try{name=decodeURIComponent(window.__openCustEncoded||'')}catch(e){}
+      if(name) v59ShareStatement(name);
+    }
+
+    /* ---- الصحة والتقارير: نفس تعريف ربح renderTopKpis ---- */
+    function v59ProfitOf(tx){
+      if(tx.feeMode==='balance_adjust'||['debt_settled_in','debt_settled_out','loan_repaid'].includes(tx.settlement)) return null;
+      return (Number(tx.fee)||0)-(Number(tx.networkFee)||0);
+    }
+    function v59ProfitReport(txs, fromMs){
+      const byDay={},byChannel={}; let total=0,count=0;
+      for(const tx of txs||[]){
+        const p=v59ProfitOf(tx); if(p===null) continue;
+        const at=new Date(tx.date||tx.createdAt||0).getTime(); if(at<fromMs) continue;
+        const day=toDateKey(tx.date||tx.createdAt);
+        const ch=tx.type==='internal_transfer'?(tx.fromChannel||tx.channel||'drawer'):(tx.channel||'drawer');
+        byDay[day]=v59Round((byDay[day]||0)+p); byChannel[ch]=v59Round((byChannel[ch]||0)+p); total=v59Round(total+p); count++;
+      }
+      return {byDay,byChannel,total,count};
+    }
+    function v59PossibleDuplicates(txs){
+      const a=[...(txs||[])].filter(t=>t.feeMode==='auto_diff'&&Number(t.createdAt)>0).sort((x,y)=>x.createdAt-y.createdAt); let n=0;
+      for(let i=0;i<a.length;i++) for(let j=i+1;j<a.length && a[j].createdAt-a[i].createdAt<=300000;j++)
+        if(a[i].channel===a[j].channel&&a[i].type===a[j].type&&Number(a[i].customerPaid)===Number(a[j].customerPaid)&&Number(a[i].myPaid)===Number(a[j].myPaid)) n++;
+      return n;
+    }
+
+    /* ---- نافذة الأدوات ---- */
+    let v59ToolsTab='alerts';
+    function v59OpenTools(tab){
+      v59ToolsTab=tab||'alerts';
+      document.getElementById('toolsModal').classList.remove('hidden');
+      pinFixedToVisualViewport(); v59RenderTools();
+    }
+    function v59SetToolsTab(tab){v59ToolsTab=tab;v59RenderTools();}
+    function v59GoAlert(view,customerName){
+      closeModal('toolsModal');
+      if(view==='cloud'){openCloudModal();return;}
+      switchView(view||'home');
+      if(customerName){let n=customerName; try{n=decodeURIComponent(customerName)}catch(e){} const s=document.getElementById('customerSearchInput'); if(s){s.value=n;renderCustomers();}}
+    }
+    function v59SaveToolPrefs(){
+      v59SavePrefs({
+        lowBalance:Math.max(0,Number(document.getElementById('prefLowBalance').value)||0),
+        oldDebtDays:Math.max(1,Number(document.getElementById('prefOldDebtDays').value)||14),
+        autoLockMin:Number(document.getElementById('prefAutoLock').value)
+      });
+      resetAutoLockTimer(); updateAlertsBadge(); v59RenderTools(); showToast('اتحفظت الإعدادات على الجهاز ده.','success');
+    }
+    function v59RenderTools(){
+      const body=document.getElementById('toolsBody'); if(!body)return;
+      document.querySelectorAll('[data-tools-tab]').forEach(b=>{
+        const on=b.dataset.toolsTab===v59ToolsTab;
+        b.className='flex-1 min-h-[44px] px-2 rounded-xl text-[11px] font-black '+(on?'bg-emerald-600 text-white':'bg-slate-100 dark:bg-[#1e293b]');
+      });
+      const p=v59Prefs();
+      if(v59ToolsTab==='alerts'){
+        const alerts=v59BuildAlerts();
+        body.innerHTML=`<p class="text-[11px] text-slate-500 dark:text-slate-400">الحدود الحالية: ليمت 80% و95%، رصيد منخفض أقل من ${formatMoney(p.lowBalance)} ج.م لحساب له عمليات، آجل من ${p.oldDebtDays} يوم، سحابة 24 ساعة، جيميل 48 ساعة. تتغير من الخصوصية.</p>`+
+          (alerts.length?alerts.map(a=>`<div class="p-3 rounded-2xl border ${a.level==='high'?'bg-rose-500/10 border-rose-500/40':'bg-amber-500/10 border-amber-500/30'} text-xs font-bold space-y-2">
+            <div>${a.level==='high'?'🔴':'🟠'} ${escapeHtml(a.text)}</div>
+            <div class="flex gap-2"><button type="button" onclick="v59GoAlert('${a.view}','${a.customerName?encodeURIComponent(a.customerName):''}')" class="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">افتح</button>
+            ${a.customerName?`<button type="button" onclick="v59ShareStatement(decodeURIComponent('${encodeURIComponent(a.customerName)}'))" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white font-black">كشف واتساب</button>`:''}</div></div>`).join('')
+          :'<div class="text-center py-8 text-xs text-slate-400">✅ مفيش تنبيهات دلوقتي.</div>');
+      } else if(v59ToolsTab==='trash'){
+        const items=appData.trashBin||[];
+        body.innerHTML=`<p class="text-[11px] text-slate-500 dark:text-slate-400">آخر 20 حذف خلال 30 يوم. الاسترجاع بيرجع العنصر وفرق أرصدته بس، من غير مسح الشغل اللي بعده؛ ولو عنصر مربوط اتغير بعد الحذف بيقف حمايةً للفلوس.</p>`+
+          (items.length?items.map(x=>`<div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+            <div class="font-extrabold">${escapeHtml(x.label)}</div><div class="text-[11px] text-slate-500">${new Date(x.at).toLocaleString('ar-EG')}</div>
+            <div class="flex gap-2"><button type="button" onclick="v59RestoreTrash('${x.id}')" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-black">استرجاع</button>
+            <button type="button" onclick="v59DeleteTrashEntry('${x.id}')" class="min-h-[44px] px-4 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-black">مسح نهائي</button></div></div>`).join('')
+          :'<div class="text-center py-8 text-xs text-slate-400">السلة فاضية.</div>');
+      } else if(v59ToolsTab==='reports'){
+        let meta={}; try{meta=JSON.parse(localStorage.getItem(CLOUD_KEY)||'{}')}catch(e){}
+        const em=getEmailBackupMeta(), lastRecon=((appData.drawerReconciliation||{}).checkpoints||[])[0];
+        const negatives=[...(Number(appData.cashDrawer)<0?['الدرج']:[]),...appData.channels.filter(c=>Number(c.balance)<0).map(c=>c.name)];
+        const days=Number(document.getElementById('reportDays')?.value||30);
+        const rep=v59ProfitReport(appData.transactions, days?Date.now()-days*86400000:0);
+        const chName=id=>id==='drawer'?'الدرج النقدي':((appData.channels.find(c=>c.id===id)||{}).name||id);
+        body.innerHTML=`
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
+            <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
+            <div>النسخة: <strong>v59</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
+            <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
+            <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
+          </div>
+          <label class="block text-xs font-extrabold">فترة تقرير الربح</label>
+          <select id="reportDays" onchange="v59RenderTools()" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
+            ${[[7,'آخر 7 أيام'],[30,'آخر 30 يوم'],[90,'آخر 90 يوم'],[0,'كل الوقت']].map(([v,l])=>`<option value="${v}" ${v===days?'selected':''}>${l}</option>`).join('')}
+          </select>
+          <div class="text-xs font-black">إجمالي الربح: <span class="num-inline">${formatMoney(rep.total)} ج.م</span> من ${rep.count} عملية داخلة في الربح</div>
+          <div class="text-xs font-black pt-1">حسب المحفظة</div>
+          ${Object.entries(rep.byChannel).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`<div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16]"><span>${escapeHtml(chName(id))}</span><strong class="num-inline">${formatMoney(v)} ج.م</strong></div>`).join('')||'<div class="text-xs text-slate-400">مفيش ربح في الفترة.</div>'}
+          <div class="text-xs font-black pt-1">حسب اليوم</div>
+          ${Object.entries(rep.byDay).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,31).map(([d,v])=>`<div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16]"><span class="num-inline">${d}</span><strong class="num-inline">${formatMoney(v)} ج.م</strong></div>`).join('')}`;
+      } else {
+        body.innerHTML=`
+          <div class="space-y-3 text-xs">
+            <button type="button" onclick="v59ToggleHideBalances();v59RenderTools()" class="w-full min-h-[50px] rounded-2xl bg-slate-100 dark:bg-[#1e293b] font-black">${p.hideBalances?'🙈 الأرصدة مخفية — دوس للإظهار':'👁️ إخفاء الأرصدة قدام العميل'}</button>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">الإخفاء بيطمس أرقام العرض، ومش بيطمس خانات الكتابة أو رسائل التأكيد.</p>
+            <label class="block font-extrabold">القفل التلقائي بعد عدم النشاط</label>
+            <select id="prefAutoLock" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 font-bold">
+              ${[[0,'إيقاف'],[1,'دقيقة'],[2,'دقيقتين'],[5,'5 دقائق'],[10,'10 دقائق'],[15,'15 دقيقة']].map(([v,l])=>`<option value="${v}" ${v===p.autoLockMin?'selected':''}>${l}</option>`).join('')}
+            </select>
+            <label class="block font-extrabold">تنبيه رصيد منخفض أقل من (ج.م)</label>
+            <input id="prefLowBalance" type="number" inputmode="decimal" min="0" value="${p.lowBalance}" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 font-bold num-inline" />
+            <label class="block font-extrabold">الآجل يبقى قديم بعد (يوم)</label>
+            <input id="prefOldDebtDays" type="number" inputmode="numeric" min="1" value="${p.oldDebtDays}" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 font-bold num-inline" />
+            <button type="button" onclick="v59SaveToolPrefs()" class="w-full min-h-[50px] rounded-2xl bg-emerald-600 text-white font-black">حفظ الإعدادات</button>
+          </div>`;
+      }
+    }
+    function initV59(){
+      v59ApplyHideBalances(); updateAlertsBadge();
+      let hiddenAt=0;
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){hiddenAt=Date.now();return;}
+        const mins=v59Prefs().autoLockMin;
+        if(sessionPin && mins && hiddenAt && Date.now()-hiddenAt>=mins*60000 && !v59UserBusy()) lockApp('تم قفل التطبيق تلقائياً بعد الرجوع من الخلفية');
+        hiddenAt=0;
+      });
+      if(location.protocol==='https:' && 'serviceWorker' in navigator){
+        navigator.serviceWorker.register('sw.js').catch(()=>{});
+      }
+    }
+
   </script>
 </body>
 </html>
