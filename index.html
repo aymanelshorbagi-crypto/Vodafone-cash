@@ -904,6 +904,30 @@
     </div>
   </div>
 
+  <!-- مطابقة حساب / محفظة v61 -->
+  <div id="channelReconModal" onclick="if(event.target===this)closeModal('channelReconModal')" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column; overflow:hidden;">
+      <div class="flex items-center justify-between gap-2 p-4 pb-2">
+        <div><h3 class="text-base font-black">🧮 مطابقة حساب</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">اكتب الرصيد الحقيقي من تطبيق المحفظة أو البنك. حفظ النقطة لوحده مش هيغيّر رصيد البرنامج.</p></div>
+        <button type="button" onclick="closeModal('channelReconModal')" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 dark:bg-[#1e293b] font-bold">✕</button>
+      </div>
+      <div class="px-4 pb-4 space-y-3" style="flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+        <div>
+          <label for="channelReconSelect" class="block text-xs font-extrabold mb-1.5">الحساب</label>
+          <select id="channelReconSelect" onchange="onChannelReconChanged()" class="w-full min-h-[50px] px-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+        </div>
+        <div>
+          <label for="channelReconActualInput" class="block text-xs font-extrabold mb-1.5">الرصيد الحقيقي دلوقتي (ج.م)</label>
+          <input id="channelReconActualInput" type="number" inputmode="decimal" min="0" step="0.01" value="" placeholder="مثال: 12500" oninput="updateChannelReconCalc()" class="w-full min-h-[52px] px-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-base font-extrabold text-center num-inline" />
+        </div>
+        <div id="channelReconCalc" class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 space-y-1.5 text-sm"></div>
+        <button type="button" onclick="saveChannelCheckpoint(false)" class="w-full min-h-[50px] rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-black">حفظ نقطة المطابقة بس</button>
+        <button type="button" id="channelReconAdoptBtn" onclick="confirmAdoptChannelBalance()" class="hidden w-full min-h-[50px] rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-black">اعتماد الرصيد الحقيقي…</button>
+        <div id="channelReconSince" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="undoBar" class="hidden fixed left-1/2 -translate-x-1/2 w-[92%] max-w-md items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 text-slate-100 shadow-2xl" style="z-index:10004; bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);">
     <span class="text-xs font-extrabold">اتحفظ التغيير</span>
     <span class="flex items-center gap-2">
@@ -917,7 +941,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v59</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v61</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -959,7 +983,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v59</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v61</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1583,6 +1607,9 @@
             </button>
             <button type="button" onclick="openDrawerReconModal()" class="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
               🧮 مطابقة الدرج
+            </button>
+            <button type="button" onclick="openChannelReconModal()" class="min-h-[44px] px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">
+              🧮 مطابقة حساب
             </button>
           </div>
         </div>
@@ -2276,6 +2303,14 @@
         <button type="button" onclick="cloudRestoreNow(false)" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">استعادة</button>
       </div>
 
+      <div class="rounded-2xl border border-sky-200 dark:border-sky-800 bg-sky-500/5 p-3 space-y-2.5">
+        <h4 class="text-xs font-extrabold">🗓 نسخ سحابية يومية (آخر 7 أيام)</h4>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">غير النسخة الرئيسية، الدفتر بيحفظ لقطة مشفرة بالرقم السري مرة في اليوم مع أول مزامنة ناجحة، ويمسح الأقدم من 7 أيام. لازم تلصق قواعد Firestore الجديدة تحت مرة واحدة في Firebase Console عشان تشتغل — والمزامنة الأساسية شغالة من غيرها عادي.</p>
+        <p id="dailyBackupStatus" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+        <button type="button" onclick="listDailyCloudBackups()" class="w-full min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">فحص نسخ آخر 7 أيام</button>
+        <div id="dailyBackupList" class="space-y-2"></div>
+      </div>
+
       <div id="emailBackupSection" class="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-500/5 p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h4 class="text-xs font-extrabold">📧 نسخة كل يومين على الجيميل (EmailJS)</h4>
@@ -2322,12 +2357,15 @@ service cloud.firestore {
     match /daftar_cash/backup_v1 {
       allow read, write: if true;
     }
+    match /daftar_cash/{docId} {
+      allow read, write: if docId.matches('^backup_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }</pre>
-        <p class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">القواعد بتسمح بالوصول لمستند النسخة بس، وبتقفل باقي قاعدة البيانات. الأمان الحقيقي هو التشفير بالرقم السري.</p>
+        <p class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">القواعد الجديدة بتسمح بالنسخة الرئيسية والنسخ اليومية بتاريخها بس، وبتقفل باقي قاعدة البيانات. الصقها مرة واحدة عشان النسخ اليومية تشتغل؛ المزامنة الأساسية شغالة من غيرها. الأمان الحقيقي هو التشفير بالرقم السري.</p>
       </div>
     </div>
   </div>
@@ -2570,7 +2608,7 @@ service cloud.firestore {
 
       <div class="space-y-2.5">
         <div class="relative">
-          <input type="text" id="globalSearchInput" oninput="runGlobalSearch()" placeholder="اكتب اسم العميل، 010...، مبلغ مثل 1500، تاريخ 2026-11-28 أو 28/11، أو الساعة..." class="w-full min-h-[50px] pr-4 pl-10 py-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border-2 border-emerald-500/50 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white" />
+          <input type="text" id="globalSearchInput" oninput="scheduleGlobalSearch()" placeholder="اكتب اسم العميل، 010...، مبلغ مثل 1500، تاريخ 2026-11-28 أو 28/11، أو الساعة..." class="w-full min-h-[50px] pr-4 pl-10 py-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border-2 border-emerald-500/50 focus:border-emerald-500 focus:outline-none text-sm font-bold text-slate-900 dark:text-white" />
           <button type="button" onclick="document.getElementById('globalSearchInput').value=''; runGlobalSearch(); document.getElementById('globalSearchInput').focus();" title="مسح البحث" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-rose-500 font-bold">مسح</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -3372,6 +3410,7 @@ service cloud.firestore {
         externalLoans: [],
         homeExpenses: [],
         drawerReconciliation: { checkpoints: [], baselineTxIds: [] },
+        channelReconciliation: { byChannel: {} },
         trashBin: [],
         razan: { products: [], sales: [], expenses: [], capital: [] },
         channels: [
@@ -3657,7 +3696,7 @@ service cloud.firestore {
       const vv = window.visualViewport;
       const top = vv ? vv.offsetTop : 0;
       const height = vv ? vv.height : window.innerHeight;
-      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'toolsModal', 'pasteMessageModal'].forEach(id => {
+      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'channelReconModal', 'toolsModal', 'pasteMessageModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.top = '0px'; el.style.height = height + 'px'; el.style.bottom = 'auto'; }
       });
@@ -4036,6 +4075,24 @@ service cloud.firestore {
         baselineTxIds: Array.isArray(reconRaw.baselineTxIds) ? reconRaw.baselineTxIds.filter(x => typeof x === 'string') : []
       };
 
+      const chReconRaw = (raw.channelReconciliation && typeof raw.channelReconciliation === 'object' && raw.channelReconciliation.byChannel && typeof raw.channelReconciliation.byChannel === 'object')
+        ? raw.channelReconciliation.byChannel : {};
+      const channelReconciliation = { byChannel: {} };
+      Object.entries(chReconRaw).slice(0, 100).forEach(([channelId, rec]) => {
+        if (!channelId || channelId === 'drawer' || !rec || typeof rec !== 'object') return;
+        channelReconciliation.byChannel[String(channelId)] = {
+          checkpoints: (Array.isArray(rec.checkpoints) ? rec.checkpoints : []).slice(0, 30).map(c => ({
+            id: c.id || ('chrecon_' + (Number(c.createdAt) || Date.now())),
+            createdAt: Number(c.createdAt) || Date.now(),
+            actual: Number(c.actual) || 0,
+            programBalance: Number(c.programBalance) || 0,
+            diff: Number(c.diff) || 0,
+            adopted: c.adopted === true
+          })),
+          baselineTxIds: Array.isArray(rec.baselineTxIds) ? rec.baselineTxIds.filter(x => typeof x === 'string') : []
+        };
+      });
+
       return {
         version: 8,
         updatedAt: raw.updatedAt || Date.now(),
@@ -4046,6 +4103,7 @@ service cloud.firestore {
         homeExpenses,
         internalTransfers,
         drawerReconciliation,
+        channelReconciliation,
         trashBin: (Array.isArray(raw.trashBin) ? raw.trashBin : [])
           .filter(x => x && typeof x.payload === 'string' && Number(x.at) >= Date.now() - 30*86400000)
           .slice(0, 20)
@@ -5064,6 +5122,7 @@ service cloud.firestore {
       document.getElementById('emailBackupServiceInput').value = em.emailjsService || '';
       document.getElementById('emailBackupTemplateInput').value = em.emailjsTemplate || '';
       updateEmailBackupLabels();
+      renderDailyBackupStatus();
       document.getElementById('cloudModal').classList.remove('hidden');
     }
 
@@ -5106,6 +5165,117 @@ service cloud.firestore {
       }
     }
 
+    /* ==================== نسخ سحابية يومية v61 (آخر 7 أيام) ==================== */
+    // مستند حتمي بالتاريخ المحلي backup_YYYY-MM-DD، بنفس تشفير PIN، بيتكتب
+    // مرة في اليوم بعد نجاح المزامنة الرئيسية (لقطة أول مزامنة في اليوم).
+    // فشله — قواعد قديمة مثلًا — ما يعطلش الرئيسية أبدًا، وبيظهر في نافذة السحابة.
+    function dailyBackupDayKey(daysAgo, base) {
+      const d = base ? new Date(base) : new Date();
+      return toDateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (Number(daysAgo) || 0)));
+    }
+    function dailyBackupDocId(day) { return 'backup_' + day; }
+    function dailyBackupKeptDays(base) { return [0,1,2,3,4,5,6].map(n => dailyBackupDayKey(n, base)); }
+    function dailyBackupExpiredDays(base) { return [7,8,9,10,11,12,13,14].map(n => dailyBackupDayKey(n, base)); }
+
+    async function v61MaybeDailyBackup(db, payload, meta, forceAttempt) {
+      const today = dailyBackupDayKey(0);
+      if (meta.lastDailyBackupDate === today) return { meta, status: 'already' };
+      if (!forceAttempt && meta.dailyBackupFailedAt && Date.now() - Number(meta.dailyBackupFailedAt) < 30 * 60000) {
+        return { meta, status: 'throttled' };
+      }
+      try {
+        await db.collection('daftar_cash').doc(dailyBackupDocId(today)).set({ ...payload, day: today });
+        // احتفاظ 7 أيام من غير list: امسح التواريخ الحتمية الأقدم، وفشل مسح ما يبوّظش النسخة
+        await Promise.allSettled(dailyBackupExpiredDays().map(day =>
+          db.collection('daftar_cash').doc(dailyBackupDocId(day)).delete()));
+        const next = { ...meta, lastDailyBackupDate: today };
+        delete next.dailyBackupFailedAt; delete next.dailyBackupError;
+        return { meta: next, status: 'written' };
+      } catch (e) {
+        return { meta: { ...meta, dailyBackupFailedAt: Date.now(), dailyBackupError: String((e && e.message) || e).slice(0, 160) }, status: 'failed' };
+      }
+    }
+
+    function renderDailyBackupStatus() {
+      const el = document.getElementById('dailyBackupStatus');
+      if (!el) return;
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      if (meta.dailyRestoreHold) {
+        el.innerHTML = `<span class="font-black text-amber-600 dark:text-amber-400">المزامنة التلقائية واقفة:</span> انت رجعت لنسخة يومية (${escapeHtml(meta.restoredDailyDate || '')}) على الجهاز ده بس، والسحابة الرئيسية لسه زي ما هي. لو عايز النسخة المستعادة تبقى هي الأساسية، دوس «رفع نسخة الآن» فوق.`;
+      } else if (meta.dailyBackupError) {
+        el.innerHTML = `<span class="font-black text-rose-600 dark:text-rose-400">النسخة اليومية ما اتكتبتش:</span> غالبًا قواعد Firestore لسه القديمة. الصق القواعد الجديدة تحت مرة واحدة، وبعدين دوس «رفع نسخة الآن». المزامنة الأساسية شغالة عادي.`;
+      } else if (meta.lastDailyBackupDate) {
+        el.textContent = `آخر نسخة يومية: ${meta.lastDailyBackupDate} — بنحتفظ بآخر 7 أيام.`;
+      } else {
+        el.textContent = 'لسه مفيش نسخة يومية من الجهاز ده. هتتكتب مع أول مزامنة ناجحة بعد لصق قواعد Firestore الجديدة تحت.';
+      }
+    }
+
+    async function listDailyCloudBackups() {
+      const box = document.getElementById('dailyBackupList');
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      if (!meta.config) { showToast('أدخل إعدادات Firebase أولاً.', 'error'); return; }
+      box.innerHTML = '<p class="text-[11px] text-slate-500 dark:text-slate-400">بفحص آخر 7 أيام…</p>';
+      const db = initFirebaseFromConfig(meta.config);
+      let errors = 0;
+      const rows = await Promise.all(dailyBackupKeptDays().map(async day => {
+        try {
+          const snap = await db.collection('daftar_cash').doc(dailyBackupDocId(day)).get();
+          return snap.exists ? { day, data: snap.data() || {} } : null;
+        } catch (e) { errors++; return null; }
+      }));
+      const found = rows.filter(Boolean);
+      if (!found.length) {
+        box.innerHTML = `<p class="text-[11px] font-bold ${errors ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}">${errors ? 'مش قادر أقرأ النسخ اليومية — غالبًا قواعد Firestore لسه القديمة. الصق القواعد الجديدة تحت مرة واحدة.' : 'مفيش نسخ يومية لسه.'}</p>`;
+        return;
+      }
+      box.innerHTML = found.map(({ day, data }) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-xs font-black num-inline">${escapeHtml(day)}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 num-inline">${Number(data.txCount) || 0} عملية${data.updatedAt ? ' • ' + new Date(Number(data.updatedAt)).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</div></div>
+          <button type="button" onclick="confirmRestoreDailyBackup('${day}')" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-black">استعادة…</button>
+        </div>`).join('');
+    }
+
+    function confirmRestoreDailyBackup(day) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return;
+      showConfirmModal({
+        title: 'استعادة نسخة يومية قديمة؟',
+        message: `نسخة ${day} هتكتب فوق البيانات الحالية على الجهاز ده، وأي شغل بعدها هيضيع من الجهاز. صدّر JSON الأول لو عايز ترجع. الاستعادة محلية بس: المزامنة التلقائية هتقف والسحابة الرئيسية مش هتتلمس لحد ما تدوس بنفسك «رفع نسخة الآن».`,
+        confirmText: 'استعيد النسخة دي',
+        confirmClass: 'bg-amber-600 hover:bg-amber-500',
+        onConfirm: () => restoreDailyCloudBackup(day)
+      });
+    }
+
+    async function restoreDailyCloudBackup(day) {
+      try {
+        const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        if (!meta.config || !sessionPin) { showToast('أدخل إعدادات Firebase وافتح القفل أولاً.', 'error'); return; }
+        updateCloudStatusBadge('syncing', 'جاري الاستعادة...');
+        const db = initFirebaseFromConfig(meta.config);
+        const snap = await db.collection('daftar_cash').doc(dailyBackupDocId(day)).get();
+        if (!snap.exists) { updateCloudStatusBadge('ok', 'متصل'); showToast('النسخة دي مش موجودة.', 'info'); return; }
+        const remote = snap.data() || {};
+        const decrypted = await decryptPayloadWithPin(remote.encrypted, sessionPin);
+        const restored = await unpackBackupPayloadObject(decrypted);
+        appData = normalizeAppData(restored);
+        clearUndoOffer();
+        saveLocalDataOnly();
+        // إيقاف صريح للمزامنة التلقائية: updatedAt يفضل بتاع النسخة القديمة،
+        // وlastRemoteUpdatedAt يفضل زي ما هو، فمفيش كتابة صامتة فوق الرئيسية
+        // ولا سؤال «فيه نسخة أحدث» يلخبطك. «رفع نسخة الآن» اليدوي بس هو الاعتماد.
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, dailyRestoreHold: true, restoredDailyDate: day }));
+        renderAll();
+        renderDailyBackupStatus();
+        updateCloudStatusBadge('error', 'مزامنة واقفة');
+        showToast(`تمت استعادة نسخة ${day} على الجهاز ده بس. المزامنة التلقائية واقفة لحد ما ترفع بنفسك.`, 'success');
+      } catch (e) {
+        updateCloudStatusBadge('error', 'خطأ فك التشفير');
+        showToast('فشل فك التشفير: تأكد من مطابقة الرقم السري.', 'error');
+      }
+    }
+
     async function cloudTestConnection() {
       try {
         const raw = document.getElementById('cloudConfigInput').value.trim();
@@ -5133,7 +5303,7 @@ service cloud.firestore {
 
     function scheduleAutoCloudBackup() {
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
-      if (!meta.enabled || !meta.config || !sessionPin) return;
+      if (!meta.enabled || !meta.config || !sessionPin || meta.dailyRestoreHold) return;
       if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
       cloudSyncDebounceTimer = setTimeout(() => cloudBackupNow(true), 2000);
     }
@@ -5160,6 +5330,7 @@ service cloud.firestore {
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
         if (!meta.config) { if (!silent) showToast('أدخل إعدادات Firebase أولاً.', 'error'); return; }
         if (!sessionPin) { if (!silent) showToast('افتح قفل التطبيق أولاً.', 'error'); return; }
+        if (silent && meta.dailyRestoreHold) return;
 
         updateCloudStatusBadge('syncing', 'جاري الرفع...');
         const db = initFirebaseFromConfig(meta.config);
@@ -5173,6 +5344,7 @@ service cloud.firestore {
             if (remoteAt > base + 3000) { handleCloudConflict(remoteAt); return; }
           }
         }
+        if (meta.dailyRestoreHold) { appData.updatedAt = Date.now(); saveLocalDataOnly(); }
         const encrypted = await encryptPayloadWithPin(appData, sessionPin);
         const writtenAt = appData.updatedAt || Date.now();
         await backupRef.set({
@@ -5180,9 +5352,14 @@ service cloud.firestore {
           updatedAt: writtenAt,
           txCount: appData.transactions.length
         });
-        localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: writtenAt }));
+        let nextMeta = { ...meta, enabled: true, lastSyncAt: Date.now(), lastRemoteUpdatedAt: writtenAt };
+        delete nextMeta.dailyRestoreHold; delete nextMeta.restoredDailyDate;
+        const daily = await v61MaybeDailyBackup(db, { encrypted, updatedAt: writtenAt, txCount: appData.transactions.length }, nextMeta, !silent);
+        nextMeta = daily.meta;
+        localStorage.setItem(CLOUD_KEY, JSON.stringify(nextMeta));
+        renderDailyBackupStatus();
         updateCloudStatusBadge('ok', 'متزامن');
-        if (!silent) showToast('تم تشفير ورفع النسخة السحابية بنجاح!', 'success');
+        if (!silent) showToast(daily.status === 'failed' ? 'النسخة الرئيسية اترفعت، بس اليومية محتاجة قواعد Firestore الجديدة.' : 'تم تشفير ورفع النسخة السحابية بنجاح!', daily.status === 'failed' ? 'info' : 'success');
       } catch (e) {
         updateCloudStatusBadge('error', 'خطأ مزامنة');
         if (!silent) showToast('تعذر الرفع: ' + e.message, 'error');
@@ -5222,7 +5399,7 @@ service cloud.firestore {
     async function checkCloudForNewerBackup() {
       try {
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
-        if (!meta.enabled || !meta.config || !sessionPin) return;
+        if (!meta.enabled || !meta.config || !sessionPin || meta.dailyRestoreHold) return;
         const db = initFirebaseFromConfig(meta.config);
         const snap = await db.collection('daftar_cash').doc('backup_v1').get();
         if (!snap.exists) { updateCloudStatusBadge('ok', 'متصل'); return; }
@@ -8131,6 +8308,167 @@ service cloud.firestore {
         <span>🧮 آخر مطابقة ${when}: ${drawerDiffText(last.diff)}</span><span class="num-inline">${ops.length} عملية درج بعدها</span></div>`;
     }
 
+    /* ==================== مطابقة حساب / محفظة v61 ==================== */
+    // أثر العملية على حساب بعينه: [داخل, خارج]. مرآة لآليات الإنشاء في الكود:
+    // الويزارد وpaySource، التحويل الداخلي، تغذية فوري (الماكينة ومصدر الدفع)،
+    // التجار والآجل والقروض والناس، مصاريف البيت، رزان (بـsourceId، لأن عملية
+    // الدرج بتتسجل channel بأول حساب)، الراتب والربح اليدوي وتعديل الرصيد.
+    function channelEffectForTx(tx, channelId) {
+      let cin = 0, cout = 0;
+      const amt = Number(tx.amount) || 0;
+      const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : amt;
+      const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : amt;
+      if (tx.type === 'internal_transfer') {
+        if (tx.toChannel === channelId) cin += amt;
+        if (tx.fromChannel === channelId) cout += Number(tx.myPaid) || (amt + Math.abs(Number(tx.fee) || 0));
+        return [cin, cout];
+      }
+      if (tx.type === 'fawry_feed') {
+        const feedFee = Number(tx.fee) || 0;
+        if (tx.channel === channelId) cin += custPaid + (tx.commissionDestination === 'machine' ? feedFee : 0);
+        if (tx.feedSource === channelId) cout += Math.max(0, custPaid - (tx.commissionDestination === 'net_payment' ? feedFee : 0));
+        return [cin, cout];
+      }
+      if (tx.feeMode === 'merchant_receivable') {
+        if (tx.paySource === 'wallet' && tx.channel === channelId) cout += amt;
+        return [cin, cout];
+      }
+      if (tx.settlement === 'debt_settled_in') {
+        if (tx.paySource === 'wallet' && tx.channel === channelId) cin += amt;
+        return [cin, cout];
+      }
+      if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
+        if (tx.paySource === 'wallet' && tx.channel === channelId) cout += amt;
+        return [cin, cout];
+      }
+      if (tx.feeMode === 'razan_sale') {
+        if ((tx.sourceId || tx.channel) === channelId) cin += amt;
+        return [cin, cout];
+      }
+      if (['razan_expense', 'razan_shipping', 'razan_capital'].includes(tx.feeMode)) {
+        if (tx.sourceId ? tx.sourceId === channelId : (tx.paySource === 'wallet' && tx.channel === channelId)) cout += amt;
+        return [cin, cout];
+      }
+      if (tx.channel !== channelId) return [0, 0];
+      if (tx.type === 'out') {
+        if (!['drawer', 'none', 'external'].includes(tx.paySource || '')) cout += myPaid;
+      } else if (tx.type === 'in' || tx.type === 'topup') {
+        cin += custPaid;
+      }
+      return [cin, cout];
+    }
+    function channelDiffText(diff) {
+      if (Math.abs(diff) < 0.005) return '✅ متطابق بالظبط';
+      return diff > 0 ? `الحساب الحقيقي زايد ${formatMoney(diff)} ج.م عن البرنامج` : `البرنامج زايد ${formatMoney(Math.abs(diff))} ج.م عن الحساب الحقيقي`;
+    }
+    function channelReconRecord(channelId) {
+      if (!appData.channelReconciliation || typeof appData.channelReconciliation !== 'object') appData.channelReconciliation = { byChannel: {} };
+      if (!appData.channelReconciliation.byChannel) appData.channelReconciliation.byChannel = {};
+      return appData.channelReconciliation.byChannel[channelId] || { checkpoints: [], baselineTxIds: [] };
+    }
+    function channelOpsSinceCheckpoint(channelId) {
+      const rec = channelReconRecord(channelId);
+      if (!rec.checkpoints.length) return null;
+      const seen = new Set(rec.baselineTxIds || []);
+      return (appData.transactions || [])
+        .filter(tx => !seen.has(tx.id))
+        .map(tx => { const [inAmt, outAmt] = channelEffectForTx(tx, channelId); return { tx, inAmt, outAmt }; })
+        .filter(o => o.inAmt || o.outAmt);
+    }
+    function readChannelRecon() {
+      const channelId = document.getElementById('channelReconSelect').value;
+      const ch = (appData.channels || []).find(c => c.id === channelId) || null;
+      const raw = document.getElementById('channelReconActualInput').value.trim();
+      const actual = raw === '' ? null : Number(raw);
+      const program = ch ? Math.round((Number(ch.balance) || 0) * 100) / 100 : 0;
+      const diff = actual === null || !Number.isFinite(actual) ? null : Math.round((actual - program) * 100) / 100;
+      return { channelId, ch, actual, program, diff };
+    }
+    function updateChannelReconCalc() {
+      const r = readChannelRecon();
+      const box = document.getElementById('channelReconCalc');
+      if (!r.ch) { box.innerHTML = '<p class="text-xs font-bold">مفيش حسابات.</p>'; return r; }
+      box.innerHTML = `
+        <div class="flex justify-between"><span>رصيد البرنامج:</span><strong class="num-inline">${formatMoney(r.program)} ج.م</strong></div>
+        ${r.diff === null
+          ? '<p class="text-[11px] text-slate-500 dark:text-slate-400">اكتب الرصيد الحقيقي عشان يظهر الفرق.</p>'
+          : `<div class="flex justify-between"><span>الرصيد الحقيقي:</span><strong class="num-inline">${formatMoney(r.actual)} ج.م</strong></div>
+             <div class="font-black ${Math.abs(r.diff) < 0.005 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${channelDiffText(r.diff)}</div>`}`;
+      document.getElementById('channelReconAdoptBtn').classList.toggle('hidden', r.diff === null || Math.abs(r.diff) < 0.005);
+      return r;
+    }
+    function renderChannelReconSince() {
+      const box = document.getElementById('channelReconSince');
+      const { channelId, ch } = readChannelRecon();
+      if (!ch) { box.innerHTML = ''; return; }
+      const last = channelReconRecord(channelId).checkpoints[0];
+      if (!last) { box.innerHTML = '<p class="text-[11px] text-slate-500 dark:text-slate-400">لسه مفيش نقطة مطابقة للحساب ده. أول نقطة تحفظها هتبقى البداية، وبعدها هنعرض هنا عمليات الحساب الجديدة بس.</p>'; return; }
+      const ops = channelOpsSinceCheckpoint(channelId) || [];
+      const net = Math.round(ops.reduce((a, o) => a + o.inAmt - o.outAmt, 0) * 100) / 100;
+      const when = new Date(last.createdAt).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const shown = ops.slice(0, 50);
+      const rows = shown.map(({ tx, inAmt, outAmt }) => {
+        const n = inAmt - outAmt;
+        const t = new Date(tx.date || tx.createdAt).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-xs font-extrabold truncate">${escapeHtml(tx.customerName || 'عملية')}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 num-inline">${t}${inAmt && outAmt ? ` • دخل ${formatMoney(inAmt)} / خرج ${formatMoney(outAmt)}` : ''}</div></div>
+          <strong class="num-inline text-xs font-black shrink-0 ${n >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${n >= 0 ? '+' : '-'}${formatMoney(Math.abs(n))}</strong></div>`;
+      }).join('');
+      box.innerHTML = `<div class="flex items-center justify-between gap-2"><h4 class="text-xs font-black">عمليات الحساب بعد آخر نقطة (${when})</h4><span class="text-[11px] font-extrabold num-inline">${ops.length} عملية • صافي ${net >= 0 ? '+' : '-'}${formatMoney(Math.abs(net))}</span></div>
+        <p class="text-[10px] text-slate-500 dark:text-slate-400">آخر نقطة: حقيقي ${formatMoney(last.actual)}، برنامج ${formatMoney(last.programBalance)} — ${channelDiffText(last.diff)}${last.adopted ? ' (اعتمدت الحقيقي)' : ''}. التعديل أو الحذف لعملية قديمة قبل النقطة مش بيظهر هنا، فالصافي ده صافي العمليات الجديدة المسجلة بس.</p>
+        ${ops.length ? rows : '<p class="text-[11px] text-slate-500 dark:text-slate-400">مفيش عمليات جديدة على الحساب بعد النقطة.</p>'}
+        ${ops.length > shown.length ? `<p class="text-center text-[11px] font-bold text-slate-500 dark:text-slate-400">معروض أول ${shown.length} من ${ops.length} عملية، والصافي محسوب من كلهم.</p>` : ''}`;
+    }
+    function onChannelReconChanged() {
+      document.getElementById('channelReconActualInput').value = '';
+      updateChannelReconCalc();
+      renderChannelReconSince();
+    }
+    function openChannelReconModal() {
+      const sel = document.getElementById('channelReconSelect');
+      sel.innerHTML = (appData.channels || []).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}${c.phone ? ' — ' + escapeHtml(c.phone) : ''}</option>`).join('');
+      document.getElementById('channelReconActualInput').value = '';
+      updateChannelReconCalc();
+      renderChannelReconSince();
+      document.getElementById('channelReconModal').classList.remove('hidden');
+      pinFixedToVisualViewport();
+    }
+    function saveChannelCheckpoint(adopted) {
+      const r = readChannelRecon();
+      if (!r.ch) { showToast('اختار الحساب الأول.', 'error'); return; }
+      if (r.diff === null || !Number.isFinite(r.actual) || r.actual < 0) { showToast('اكتب الرصيد الحقيقي الأول.', 'error'); return; }
+      const actual = Math.round(r.actual * 100) / 100;
+      const diff = Math.round((actual - r.program) * 100) / 100;
+      if (adopted && Math.abs(diff) >= 0.005) {
+        r.ch.balance = actual;
+        recordBalanceAdjustTx(r.channelId, r.program, actual, `اعتماد مطابقة ${r.ch.name}`);
+      }
+      const rec = channelReconRecord(r.channelId);
+      rec.checkpoints.unshift({
+        id: 'chrecon_' + Date.now(), createdAt: Date.now(), actual,
+        programBalance: r.program, diff, adopted: adopted === true && Math.abs(diff) >= 0.005
+      });
+      rec.checkpoints = rec.checkpoints.slice(0, 30);
+      rec.baselineTxIds = (appData.transactions || []).map(t => t.id);
+      appData.channelReconciliation.byChannel[r.channelId] = rec;
+      persistDataAndSync();
+      closeModal('channelReconModal');
+      renderAll();
+      showToast(adopted ? 'تم اعتماد الرصيد الحقيقي وحفظ نقطة المطابقة.' : 'تم حفظ نقطة المطابقة من غير ما رصيد الحساب يتغير.', 'success');
+    }
+    function confirmAdoptChannelBalance() {
+      const r = updateChannelReconCalc();
+      if (!r.ch || r.diff === null || Math.abs(r.diff) < 0.005) return;
+      showConfirmModal({
+        title: 'اعتماد الرصيد الحقيقي؟',
+        message: `رصيد (${r.ch.name}) هيتغير من ${formatMoney(r.program)} إلى ${formatMoney(r.actual)} ج.م (${channelDiffText(r.diff)}). هيتسجل تعديل رصيد تدقيقي بره الربح والليمت وكتاب العملاء، ومش هيتخلق ربح.`,
+        confirmText: 'اعتمد الرصيد',
+        confirmClass: 'bg-amber-600 hover:bg-amber-500',
+        onConfirm: () => saveChannelCheckpoint(true)
+      });
+    }
+
     function openDrawerEditModal() {
       document.getElementById('editDrawerBalanceInput').value = Number(appData.cashDrawer) || 0;
       document.getElementById('drawerEditModal').classList.remove('hidden');
@@ -10416,10 +10754,26 @@ service cloud.firestore {
       runGlobalSearch();
     }
 
+    let globalSearchTimer = null;
+    function scheduleGlobalSearch() {
+      clearTimeout(globalSearchTimer);
+      globalSearchTimer = setTimeout(runGlobalSearch, 180);
+    }
+
     function runGlobalSearch() {
       const q = document.getElementById('globalSearchInput')?.value || '';
       const dateFilter = document.getElementById('globalSearchDateFilter')?.value || '';
       const chFilter = document.getElementById('globalSearchChannelFilter')?.value || 'all';
+
+      // v60: فتح البحث كان بيرسم كل العمليات مرة واحدة، ومع بيانات كبيرة
+      // Safari على الآيفون كان بيقفل الصفحة ويعيد فتحها. من غير كلمة بحث
+      // أو فلتر ما نرسمش حاجة، وأي نتيجة تتعرض أول 50 بس.
+      if (!q.trim() && !dateFilter && chFilter === 'all') {
+        document.getElementById('globalSearchCountBadge').textContent = 'اكتب للبحث';
+        document.getElementById('globalSearchResultsList').innerHTML =
+          `<div class="text-center py-8 text-xs text-slate-400">اكتب اسم أو رقم أو مبلغ، أو اختار تاريخ أو حساب.</div>`;
+        return;
+      }
 
       const results = appData.transactions.filter(tx => {
         if (chFilter !== 'all') {
@@ -10442,7 +10796,11 @@ service cloud.firestore {
         return;
       }
 
-      container.innerHTML = results.map(tx => renderTransactionRowHtml(tx, true)).join('');
+      const shown = results.slice(0, 50);
+      container.innerHTML = shown.map(tx => renderTransactionRowHtml(tx, true)).join('') +
+        (results.length > shown.length
+          ? `<div class="text-center py-3 text-[11px] font-bold text-slate-500 dark:text-slate-400">معروض أول ${shown.length} من ${results.length} نتيجة — ضيّق البحث بالاسم أو التاريخ أو الحساب.</div>`
+          : '');
     }
 
     function refreshOpenSearchViews() {
@@ -11719,7 +12077,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v59</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v61</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
