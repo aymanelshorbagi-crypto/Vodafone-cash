@@ -644,6 +644,22 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
     }
+    /* ===== زر اختيار جهة اتصال جوه خانة الاسم ===== */
+    .contact-field { position: relative; }
+    .contact-field > input { padding-left: 3.4rem !important; }
+    .contact-pick-btn {
+      position: absolute; left: 6px; top: 50%; margin-top: -18px; width: 36px; height: 36px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1;
+      background: rgba(14, 165, 233, 0.14); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+    html.dark .contact-pick-btn { color: #7dd3fc; }
+    .contact-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; text-align: right; background: rgba(120, 130, 150, 0.10); border: 1px solid rgba(120, 130, 150, 0.22); }
+    .contact-row:active { transform: scale(0.985); }
+    .contact-avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; background: rgba(16, 185, 129, 0.18); color: #059669; }
+    html.dark .contact-avatar { color: #6ee7b7; }
+    .contact-row .cr-name { display: block; font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .contact-row .cr-phone { display: block; font-size: 11px; font-weight: 700; opacity: 0.7; direction: ltr; text-align: right; }
+    .contact-row .cr-badge { flex: none; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(14, 165, 233, 0.15); color: #0284c7; }
     /* ===== السجل مقسّم لأيام ===== */
     .day-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
@@ -771,6 +787,35 @@
         <button type="button" onclick="playMotionPreview()" class="w-full min-h-[44px] rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300 text-xs font-extrabold">▶ جرّب الحركة</button>
       </div>
       <button type="button" onclick="closeModal('glassModal')" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold transition">→ رجوع</button>
+    </div>
+  </div>
+
+  <!-- ==================== اختيار جهة اتصال ==================== -->
+  <div id="contactPickerModal" onclick="if(event.target===this)closeContactPicker()" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:10001;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:88vh; display:flex; flex-direction:column;">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-black">👤 اختيار جهة اتصال</h3>
+          <p id="contactPickerSub" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button type="button" onclick="closeContactPicker()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="search" id="contactPickerSearch" oninput="renderContactPickerList()" placeholder="ابحث بالاسم أو الرقم..." class="w-full min-h-[46px] px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold" />
+      <div id="contactPickerList" class="space-y-2" style="flex:1; min-height:120px; overflow-y:auto;"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="document.getElementById('contactVcfInput').click()" class="min-h-[44px] rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300 text-xs font-extrabold">📥 استيراد جهات (.vcf)</button>
+        <button type="button" onclick="clearImportedContacts()" class="min-h-[44px] rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 text-xs font-extrabold">🗑 مسح المستوردة</button>
+      </div>
+      <details class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+        <summary class="cursor-pointer font-extrabold">إزاي أجيب جهات الاتصال من الآيفون؟</summary>
+        <div class="mt-2 space-y-1.5">
+          <p>آبل مش بتسمح لأي موقع يقرا جهات الاتصال مباشرة، فبنستورد مرة واحدة وتفضل محفوظة في الدفتر على الجهاز ده:</p>
+          <p>١) من تطبيق «جهات الاتصال»: افتح الجهة ← مشاركة ← «حفظ في الملفات»، وبعدين اضغط «استيراد» هنا واختار الملف.</p>
+          <p>٢) لكل الجهات مرة واحدة: افتح iCloud.com/contacts ← حدد الكل ← ⚙️ ← «تصدير vCard» ← استورد الملف هنا.</p>
+          <p>على أندرويد (Chrome) بيفتح محدد جهات الاتصال الأصلي لوحده.</p>
+        </div>
+      </details>
+      <input type="file" id="contactVcfInput" accept=".vcf,.vcard,text/vcard,text/x-vcard,text/directory" multiple class="hidden" onchange="importVcfFiles(this)" />
     </div>
   </div>
 
@@ -4242,6 +4287,194 @@ service cloud.firestore {
         keysToRemove.forEach(k => localStorage.removeItem(k));
       } catch (e) {}
       location.reload();
+    }
+
+    /* ==================== اختيار العملاء من جهات الاتصال ==================== */
+    /* أندرويد (Chrome): المحدد الأصلي. الآيفون: Safari مش بيدعمه، فبنستخدم جهات بتتستورد من ملف vCard + عملاء الدفتر. */
+    const CONTACTS_KEY = 'daftar_cash_contacts_v1';
+    const CONTACT_FIELDS = [
+      ['txCustomerName', 'txCustomerPhone'], ['editTxCustomerName', 'editTxCustomerPhone'],
+      ['merchNameInput', 'merchPhoneInput'], ['loanPersonNameInput', null],
+      ['feedRepNameInput', null], ['razanSaleCustomerInput', null]
+    ];
+    let contactPickerTarget = null;
+    let contactPickerRows = [];
+
+    function toLatinDigits(str) {
+      return String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    }
+    function normalizePhoneNumber(raw) {
+      let p = toLatinDigits(raw).replace(/[^\d+]/g, '');
+      if (/^\+20\d{10}$/.test(p)) return '0' + p.slice(3);
+      if (/^0020\d{10}$/.test(p)) return '0' + p.slice(4);
+      if (/^20\d{10}$/.test(p)) return '0' + p.slice(2);
+      return p;
+    }
+    function normalizeSearchText(t) {
+      return toLatinDigits(t).toLowerCase().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+    }
+    function decodeQuotedPrintable(v) {
+      try {
+        const bytes = [];
+        v.replace(/=\r?\n/g, '').replace(/=([0-9A-Fa-f]{2})|([^=])/g, (m, h, c) => {
+          if (h) bytes.push(parseInt(h, 16)); else new TextEncoder().encode(c).forEach(b => bytes.push(b));
+          return '';
+        });
+        return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+      } catch (e) { return v; }
+    }
+    function unescapeVcf(v) { return String(v || '').replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim(); }
+
+    function parseVCards(text) {
+      const out = [];
+      const unfolded = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '');
+      unfolded.split(/BEGIN:VCARD/i).slice(1).forEach(block => {
+        let fn = '', nName = '', org = '';
+        const tels = [];
+        block.split('\n').forEach(line => {
+          const idx = line.indexOf(':');
+          if (idx < 0) return;
+          const keyFull = line.slice(0, idx).toUpperCase();
+          let val = line.slice(idx + 1).trim();
+          const key = keyFull.split(';')[0].replace(/^ITEM\d+\./, '');
+          if (/ENCODING=QUOTED-PRINTABLE/.test(keyFull)) val = decodeQuotedPrintable(val);
+          if (key === 'FN') fn = unescapeVcf(val);
+          else if (key === 'N') { const parts = val.split(';'); nName = [parts[1], parts[2], parts[0]].map(unescapeVcf).filter(Boolean).join(' ').trim(); }
+          else if (key === 'ORG') org = unescapeVcf(val.split(';')[0]);
+          else if (key === 'TEL') tels.push(val);
+        });
+        const name = fn || nName || org;
+        tels.forEach(t => {
+          const p = normalizePhoneNumber(t);
+          if (p.replace(/\D/g, '').length >= 5) out.push({ n: name || p, p });
+        });
+      });
+      return out;
+    }
+
+    function getSavedContacts() {
+      try { const a = JSON.parse(localStorage.getItem(CONTACTS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function saveContacts(arr) {
+      try { localStorage.setItem(CONTACTS_KEY, JSON.stringify(arr)); } catch (e) { showToast('مساحة التخزين على الجهاز مليانة.', 'error'); }
+    }
+    async function importVcfFiles(input) {
+      const files = [...(input.files || [])];
+      if (!files.length) return;
+      const cur = getSavedContacts();
+      const seen = new Set(cur.map(c => c.p + '|' + c.n));
+      let added = 0;
+      for (const f of files) {
+        try {
+          const text = await f.text();
+          parseVCards(text).forEach(c => { const k = c.p + '|' + c.n; if (!seen.has(k)) { seen.add(k); cur.push(c); added++; } });
+        } catch (e) {}
+      }
+      saveContacts(cur);
+      input.value = '';
+      renderContactPickerList();
+      showToast(added ? `تم استيراد ${added} جهة اتصال ✅` : 'مفيش جهات جديدة في الملف ده.', added ? 'success' : 'info');
+    }
+    function clearImportedContacts() {
+      if (!getSavedContacts().length) { showToast('مفيش جهات مستوردة.', 'info'); return; }
+      showConfirmModal({
+        title: 'مسح جهات الاتصال المستوردة',
+        message: 'هيتم مسح الجهات اللي استوردتها من الدفتر على الجهاز ده بس (جهات الاتصال الأصلية في موبايلك مش هتتأثر، وعملاء الدفتر مش هيتمسحوا).',
+        confirmText: 'مسح',
+        confirmClass: 'bg-rose-600 hover:bg-rose-500',
+        onConfirm: () => { localStorage.removeItem(CONTACTS_KEY); renderContactPickerList(); showToast('تم مسح الجهات المستوردة.', 'info'); }
+      });
+    }
+
+    function applyContactToFields(c) {
+      if (!contactPickerTarget) return;
+      const fire = (el) => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+      const nameEl = document.getElementById(contactPickerTarget.nameId);
+      const phoneEl = contactPickerTarget.phoneId ? document.getElementById(contactPickerTarget.phoneId) : null;
+      if (nameEl) { nameEl.value = c.n || c.p || ''; fire(nameEl); }
+      if (phoneEl && c.p) { phoneEl.value = c.p; fire(phoneEl); }
+      closeContactPicker();
+      showToast(`تم اختيار ${c.n || c.p}`, 'success');
+    }
+
+    async function openContactPicker(nameId, phoneId) {
+      contactPickerTarget = { nameId, phoneId };
+      if ('contacts' in navigator && 'ContactsManager' in window && navigator.contacts && navigator.contacts.select) {
+        try {
+          const res = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (res && res.length) {
+            applyContactToFields({ n: ((res[0].name || [])[0] || '').trim(), p: normalizePhoneNumber((res[0].tel || [])[0] || '') });
+          }
+          return;   // لو قفل المحدد من غير اختيار منفتحش البديل
+        } catch (e) { /* مش مدعوم فعلياً (زي الآيفون) → البديل جوه البرنامج */ }
+      }
+      openInAppContactPicker();
+    }
+
+    function openInAppContactPicker() {
+      const modal = document.getElementById('contactPickerModal');
+      if (!modal) return;
+      document.getElementById('contactPickerSearch').value = '';
+      renderContactPickerList();
+      modal.classList.remove('hidden');
+      if (typeof updateAppBackBtnVisibility === 'function') updateAppBackBtnVisibility();
+    }
+    function closeContactPicker() { closeModal('contactPickerModal'); }
+
+    function renderContactPickerList() {
+      const listEl = document.getElementById('contactPickerList');
+      if (!listEl) return;
+      const q = normalizeSearchText(document.getElementById('contactPickerSearch').value);
+      const qDigits = q.replace(/\D/g, '');
+      const imported = getSavedContacts();
+      let book = [];
+      try { book = buildCustomersSummary().filter(c => c.name && c.name !== 'عميل نقدي').map(c => ({ n: c.name, p: c.phone || '', src: 'book' })); } catch (e) {}
+      // عملاء الدفتر الأول، وبعدين الجهات المستوردة (من غير تكرار نفس الرقم)
+      const seenPhones = new Set();
+      const all = [];
+      [...book, ...imported.map(c => ({ ...c, src: 'contact' }))].forEach(c => {
+        const ph = String(c.p || '').replace(/\D/g, '');
+        if (ph && seenPhones.has(ph)) return;
+        if (ph) seenPhones.add(ph);
+        all.push(c);
+      });
+      let rows = all.filter(c => !q || normalizeSearchText(c.n).includes(q) || (qDigits && String(c.p || '').replace(/\D/g, '').includes(qDigits)));
+      rows.sort((a, b) => String(a.n).localeCompare(String(b.n), 'ar'));
+      const total = rows.length;
+      rows = rows.slice(0, 80);
+      contactPickerRows = rows;
+      document.getElementById('contactPickerSub').textContent = `${imported.length} جهة مستوردة • ${book.length} عميل في الدفتر`;
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="text-center py-6 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${imported.length || book.length ? 'مفيش نتيجة بالبحث ده.' : 'لسه مفيش جهات اتصال. اضغط «استيراد جهات (.vcf)» تحت، وشوف الخطوات في «إزاي أجيب جهات الاتصال من الآيفون؟».'}</div>`;
+        return;
+      }
+      listEl.innerHTML = rows.map((c, i) => `
+        <button type="button" onclick="pickContactRow(${i})" class="contact-row">
+          <span class="contact-avatar">${escapeHtml((String(c.n || '?').trim()[0] || '?'))}</span>
+          <span class="min-w-0 flex-1"><span class="cr-name">${escapeHtml(c.n || c.p)}</span>${c.p ? `<span class="cr-phone num-inline">${escapeHtml(c.p)}</span>` : ''}</span>
+          <span class="cr-badge">${c.src === 'book' ? '📒 الدفتر' : '📇 جهات'}</span>
+        </button>`).join('') + (total > rows.length ? `<div class="text-center text-[11px] text-slate-500 dark:text-slate-400 py-1">فيه ${total - rows.length} نتيجة كمان — اكتب في البحث لتضييقها.</div>` : '');
+    }
+    function pickContactRow(i) { const c = contactPickerRows[i]; if (c) applyContactToFields(c); }
+
+    function initContactButtons() {
+      CONTACT_FIELDS.forEach(([nameId, phoneId]) => {
+        const inp = document.getElementById(nameId);
+        if (!inp || inp.dataset.contactBtn) return;
+        inp.dataset.contactBtn = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'contact-field';
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'contact-pick-btn';
+        btn.title = 'اختيار من جهات الاتصال';
+        btn.setAttribute('aria-label', 'اختيار من جهات الاتصال');
+        btn.textContent = '👤';
+        btn.addEventListener('click', () => openContactPicker(nameId, phoneId));
+        wrap.appendChild(btn);
+      });
     }
 
     /* ==================== فتح الدفتر ببصمة الوجه / الإصبع (WebAuthn + PRF) ==================== */
@@ -10759,6 +10992,7 @@ service cloud.firestore {
     window.addEventListener('DOMContentLoaded', () => {
       initIosSelectInterceptor();
       initIosSelectSkin();
+      initContactButtons();
     });
   </script>
 </body>
