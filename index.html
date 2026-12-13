@@ -941,7 +941,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v63</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v67</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -983,7 +983,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v63</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v67</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1707,6 +1707,12 @@
             </div>
             <span class="px-3 py-1 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-black">الإجمالي</span>
           </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="homeExpMonthSelect" class="block text-xs font-extrabold text-orange-700 dark:text-orange-300">📅 مصاريف البيت بالشهر</label>
+          <select id="homeExpMonthSelect" data-picker-title="شهر مصاريف البيت" onchange="v67SetHomeExpMonth(this.value)" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+          <div id="homeExpMonthSummary" class="text-xs font-black"></div>
         </div>
 
         <div id="homeExpensesGrid" class="dropdown-list grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
@@ -2830,6 +2836,12 @@ service cloud.firestore {
         <strong id="salaryMonthTotal" class="text-base font-black num-inline">0.00 ج.م</strong>
       </div>
 
+      <div class="space-y-1.5">
+        <label for="salaryMonthSelect" class="block text-xs font-extrabold text-teal-700 dark:text-teal-300">📅 القبض (الراتب) بالشهر</label>
+        <select id="salaryMonthSelect" data-picker-title="شهر القبض (الراتب)" onchange="v67SetSalaryMonth(this.value)" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+        <div id="salaryMonthSummary" class="text-xs font-black"></div>
+      </div>
+
       <div id="salaryList" class="max-h-64 overflow-y-auto space-y-2"></div>
     </div>
   </div>
@@ -3222,6 +3234,12 @@ service cloud.firestore {
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">إجمالي مصاريف البيت</span>
           <strong id="homeExpModalTotal" class="text-base font-black num-inline">0.00 ج.م</strong>
         </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="homeExpModalMonthSelect" class="block text-xs font-extrabold text-orange-700 dark:text-orange-300">📅 مصاريف البيت بالشهر</label>
+        <select id="homeExpModalMonthSelect" data-picker-title="شهر مصاريف البيت" onchange="v67SetHomeExpMonth(this.value)" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold"></select>
+        <div id="homeExpModalMonthSummary" class="text-xs font-black"></div>
       </div>
 
       <div id="homeExpModalList" class="max-h-64 overflow-y-auto space-y-2"></div>
@@ -3935,6 +3953,18 @@ service cloud.firestore {
         }
         if (!sourceId && t.feeMode === 'razan_sale') {
           sourceId = noteText.includes('وصل على (💵 الدرج النقدي)') ? 'drawer' : normChannel;
+        }
+        if (t.feeMode === 'home_expense') {
+          // مصروف بيت قديم (قبل v30) من غير علامات مصدر: الملاحظة فيها اسم
+          // المصدر بين قوسين، والقناة المحفوظة هي المحفظة الحقيقية لو مش درج.
+          // من غير الاستكمال ده حذف المصروف من السجل كان بيرجّع المبلغ للدرج
+          // حتى لو اتخصم من محفظة، وكان بيتحسب خروج كاش من الدرج في المطابقة.
+          if (!paySource) {
+            const srcInNote = (noteText.match(/\(([^)]*)\)/) || [])[1] || noteText;
+            paySource = srcInNote.includes('الدرج النقدي') ? 'drawer' : 'wallet';
+          }
+          if (!sourceId && paySource === 'drawer') sourceId = 'drawer';
+          if (!sourceId && paySource === 'wallet') sourceId = normChannel;
         }
         if (!paySource && normChannel === 'drawer') paySource = 'drawer';
         if (paySource === 'drawer' && !sourceId) sourceId = 'drawer';
@@ -5706,6 +5736,67 @@ service cloud.firestore {
       return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth();
     }
 
+    /* ---- v67: اختيار شهر وإجمالي كل شهر (مصاريف البيت / الأرباح / القبض) ----
+       عرض بس: مفيش أي تغيير في البيانات أو الفلوس. الشهر هو الشهر المحلي
+       اللي العملية اتسجلت فيه، بنفس أساس isSameMonth. اللي من غير تاريخ
+       صالح ما بيتحسبش على أي شهر (وبيبان تنبيه بعدده) بدل ما يتلزق في
+       الشهر الحالي غلط. حالة الاختيار في الذاكرة بس، والافتراضي الشهر الحالي. */
+    const V67_MONTH_NAMES = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const V67_MONTH_LIST_CAP = 50;
+    let v67HomeExpMonth = '', v67SalaryMonth = '', v67ProfitMonth = '';
+    function v67MonthKeyOf(value) {
+      if (value === undefined || value === null || value === '') return '';
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return '';
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+    function v67CurrentMonthKey(now) { return v67MonthKeyOf(now || new Date()); }
+    function v67MonthLabel(key) {
+      const parts = String(key || '').split('-');
+      if (parts.length !== 2) return String(key || '');
+      return (V67_MONTH_NAMES[Number(parts[1]) - 1] || parts[1]) + ' ' + parts[0];
+    }
+    function v67DateWithYear(value) {
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return 'من غير تاريخ صالح';
+      return d.getDate() + ' ' + V67_MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear() + ' - ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    }
+    function v67GroupByMonth(items, dateOf, amountOf, now) {
+      const map = new Map(), invalid = [];
+      const currentKey = v67CurrentMonthKey(now);
+      map.set(currentKey, { key: currentKey, total: 0, count: 0, items: [] });
+      (items || []).forEach(item => {
+        const key = v67MonthKeyOf(dateOf(item));
+        if (!key) { invalid.push(item); return; }
+        if (!map.has(key)) map.set(key, { key, total: 0, count: 0, items: [] });
+        const g = map.get(key);
+        g.items.push(item); g.count++;
+        g.total = Math.round((g.total + (Number(amountOf(item)) || 0)) * 100) / 100;
+      });
+      const months = [...map.values()].sort((a, b) => b.key.localeCompare(a.key));
+      months.forEach(g => g.items.sort((a, b) => new Date(dateOf(b)) - new Date(dateOf(a))));
+      return { months, invalid, currentKey };
+    }
+    function v67ResolveMonth(grouped, selectedKey) {
+      return grouped.months.find(m => m.key === selectedKey)
+        || grouped.months.find(m => m.key === grouped.currentKey)
+        || grouped.months[0];
+    }
+    function v67MonthOptionsHtml(grouped, selectedKey) {
+      return grouped.months.map(m => `<option value="${m.key}" ${m.key === selectedKey ? 'selected' : ''}>${v67MonthLabel(m.key)} — ${formatMoney(m.total)} ج.م</option>`).join('');
+    }
+    function v67FillMonthSelect(sel, grouped, selectedKey) {
+      if (!sel) return;
+      sel.innerHTML = v67MonthOptionsHtml(grouped, selectedKey);
+      sel.value = selectedKey;
+    }
+    function v67InvalidNote(invalid, what) {
+      return invalid && invalid.length ? ` <span class="text-amber-600 dark:text-amber-400">(${invalid.length} ${what} من غير تاريخ صالح، مش داخل في الشهور)</span>` : '';
+    }
+    function v67CapNote(count) {
+      return count > V67_MONTH_LIST_CAP ? `<div class="col-span-full text-center py-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">معروض أول ${V67_MONTH_LIST_CAP} من ${count} — الإجمالي فوق شامل الكل.</div>` : '';
+    }
+
     function getChannelById(id) {
       return appData.channels.find(c => c.id === id) || appData.channels[0];
     }
@@ -5741,7 +5832,10 @@ service cloud.firestore {
       if (tx.paySource === 'wallet') return resolve(tx.channel);
       // صفوف قديمة من غير علامات: مصروف البيت بيكتب اسم المصدر في ملاحظته،
       // وعكس التسوية/سداد القرض بيعتبر غياب paySource درج أصلاً.
-      if (tx.feeMode === 'home_expense' && String(tx.note || '').includes('الدرج النقدي')) return drawer;
+      // مصروف بيت قديم (قبل v30) من غير علامات: الملاحظة فيها اسم المصدر،
+      // والقناة المحفوظة هي المحفظة الحقيقية لو مش درج — لازم يتحسم قبل
+      // fallback التسوية، وإلا مصروف المحفظة القديم يبان إنه من الدرج.
+      if (tx.feeMode === 'home_expense') return String(tx.note || '').includes('الدرج النقدي') ? drawer : resolve(tx.channel);
       if (['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement)) return drawer;
       return resolve(tx.channel);
     }
@@ -7849,6 +7943,21 @@ service cloud.firestore {
       return { today, month, total };
     }
 
+    function v67HomeExpMonths(now) {
+      return v67GroupByMonth(Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [], e => e.date || e.createdAt, e => e.amount, now);
+    }
+    function v67HomeExpSummaryHtml(grouped, sel) {
+      return `إجمالي ${v67MonthLabel(sel.key)}: <span class="num-inline text-orange-600 dark:text-orange-400">${formatMoney(sel.total)} ج.م</span> • ${sel.count} مصروف` + v67InvalidNote(grouped.invalid, 'مصروف');
+    }
+    function v67SetHomeExpMonth(key) {
+      v67HomeExpMonth = key || '';
+      try { openDropdownGrids.add('homeExpensesGrid'); saveDropdownState(); } catch (e) {}
+      renderHomeExpensesSection();
+      restoreDropdownSections();
+      const m = document.getElementById('homeExpenseModal');
+      if (m && !m.classList.contains('hidden')) renderHomeExpenseModalList();
+    }
+
     function renderHomeExpensesSection() {
       const stats = getHomeExpensesStats(new Date());
       const tEl = document.getElementById('homeExpSectionToday');
@@ -7862,14 +7971,23 @@ service cloud.firestore {
       if (!grid) return;
 
       const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
+      const grouped = v67HomeExpMonths(new Date());
+      const selMonth = v67ResolveMonth(grouped, v67HomeExpMonth);
+      v67HomeExpMonth = selMonth.key;
+      v67FillMonthSelect(document.getElementById('homeExpMonthSelect'), grouped, selMonth.key);
+      const sumEl = document.getElementById('homeExpMonthSummary');
+      if (sumEl) sumEl.innerHTML = v67HomeExpSummaryHtml(grouped, selMonth);
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-6 px-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-dashed border-slate-300 dark:border-slate-800 text-xs text-slate-500">لا توجد مصاريف بيت مسجلة حتى الآن. اضغط "+ تسجيل مصروف بيت جديد" واختر الحساب المخصوم منه.</div>`;
         return;
       }
+      if (!selMonth.items.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 px-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-dashed border-slate-300 dark:border-slate-800 text-xs text-slate-500">مفيش مصاريف بيت في ${v67MonthLabel(selMonth.key)}.</div>`;
+        return;
+      }
 
-      grid.innerHTML = list.slice(0, 12).map(exp => {
-        const dt = new Date(exp.date || exp.createdAt || Date.now());
-        const dateStr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' ' + dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      grid.innerHTML = selMonth.items.slice(0, V67_MONTH_LIST_CAP).map(exp => {
+        const dateStr = v67DateWithYear(exp.date || exp.createdAt);
         const srcLabel = exp.sourceName || getHomeExpenseSourceInfo(exp.sourceId).name;
         return `
           <div class="bg-white dark:bg-[#111827] border border-orange-500/30 rounded-2xl p-4 space-y-2 shadow-sm">
@@ -7889,7 +8007,7 @@ service cloud.firestore {
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') + v67CapNote(selMonth.count);
     }
 
     function openHomeExpenseModal() {
@@ -7914,14 +8032,23 @@ service cloud.firestore {
 
       const listEl = document.getElementById('homeExpModalList');
       const list = Array.isArray(appData.homeExpenses) ? appData.homeExpenses : [];
+      const grouped = v67HomeExpMonths(new Date());
+      const selMonth = v67ResolveMonth(grouped, v67HomeExpMonth);
+      v67HomeExpMonth = selMonth.key;
+      v67FillMonthSelect(document.getElementById('homeExpModalMonthSelect'), grouped, selMonth.key);
+      const sumEl = document.getElementById('homeExpModalMonthSummary');
+      if (sumEl) sumEl.innerHTML = v67HomeExpSummaryHtml(grouped, selMonth);
       if (!list.length) {
         listEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لا توجد مصاريف بيت مسجلة بعد.</div>';
         return;
       }
+      if (!selMonth.items.length) {
+        listEl.innerHTML = `<div class="text-center py-5 text-xs text-slate-400">مفيش مصاريف بيت في ${v67MonthLabel(selMonth.key)}.</div>`;
+        return;
+      }
 
-      listEl.innerHTML = list.map(exp => {
-        const dt = new Date(exp.date || exp.createdAt || Date.now());
-        const dateStr = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' - ' + dt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      listEl.innerHTML = selMonth.items.slice(0, V67_MONTH_LIST_CAP).map(exp => {
+        const dateStr = v67DateWithYear(exp.date || exp.createdAt);
         const srcLabel = exp.sourceName || getHomeExpenseSourceInfo(exp.sourceId).name;
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
@@ -7935,7 +8062,7 @@ service cloud.firestore {
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') + v67CapNote(selMonth.count);
     }
 
     function addHomeExpense() {
@@ -7990,6 +8117,7 @@ service cloud.firestore {
       });
 
       persistDataAndSync();
+      v67HomeExpMonth = v67CurrentMonthKey();
       document.getElementById('homeExpAmountInput').value = '';
       document.getElementById('homeExpTitleInput').value = '';
       renderHomeExpenseModalList();
@@ -9451,29 +9579,46 @@ service cloud.firestore {
       document.getElementById('salaryModal').classList.remove('hidden');
     }
 
+    function v67SalaryMonths(now) {
+      return v67GroupByMonth(appData.transactions.filter(t => t.feeMode === 'salary'), t => t.date || t.createdAt, t => t.amount, now);
+    }
+    function v67SetSalaryMonth(key) {
+      v67SalaryMonth = key || '';
+      renderSalaryList();
+    }
+
     function renderSalaryList() {
       const listEl = document.getElementById('salaryList');
       const items = appData.transactions.filter(t => t.feeMode === 'salary');
       const now = new Date();
       const monthTotal = items.filter(t => isSameMonth(new Date(t.date || t.createdAt || Date.now()), now)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
       document.getElementById('salaryMonthTotal').textContent = `${formatMoney(monthTotal)} ج.م`;
+      const grouped = v67SalaryMonths(now);
+      const selMonth = v67ResolveMonth(grouped, v67SalaryMonth);
+      v67SalaryMonth = selMonth.key;
+      v67FillMonthSelect(document.getElementById('salaryMonthSelect'), grouped, selMonth.key);
+      const sumEl = document.getElementById('salaryMonthSummary');
+      if (sumEl) sumEl.innerHTML = `إجمالي قبض ${v67MonthLabel(selMonth.key)}: <span class="num-inline text-teal-600 dark:text-teal-400">${formatMoney(selMonth.total)} ج.م</span> • ${selMonth.count} قبضة` + v67InvalidNote(grouped.invalid, 'قبضة');
       if (!items.length) {
         listEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لسه مفيش راتب متسجل.</div>';
         return;
       }
-      listEl.innerHTML = items.map(t => {
+      if (!selMonth.items.length) {
+        listEl.innerHTML = `<div class="text-center py-5 text-xs text-slate-400">مفيش قبض في ${v67MonthLabel(selMonth.key)}.</div>`;
+        return;
+      }
+      listEl.innerHTML = selMonth.items.slice(0, V67_MONTH_LIST_CAP).map(t => {
         const targetName = t.channel === 'drawer' ? '💵 الدرج النقدي' : ((appData.channels.find(c => c.id === t.channel) || {}).name || 'حساب محذوف');
-        const dObj = new Date(t.date || t.createdAt || Date.now());
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-xs sm:text-sm">💰 ${formatMoney(t.amount)} ج.م <span class="text-slate-400 font-bold">→</span> ${escapeHtml(targetName)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')}${t.note ? ` • ${escapeHtml(t.note)}` : ''}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${v67DateWithYear(t.date || t.createdAt)}${t.note ? ` • ${escapeHtml(t.note)}` : ''}</div>
             </div>
             <button type="button" onclick="deleteTransaction('${t.id}')" title="حذف وعكس الأثر" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
           </div>
         `;
-      }).join('');
+      }).join('') + v67CapNote(selMonth.count);
     }
 
     function submitSalary() {
@@ -9507,8 +9652,11 @@ service cloud.firestore {
         createdAt: Date.now()
       });
       persistDataAndSync();
-      closeModal('salaryModal');
+      v67SalaryMonth = v67MonthKeyOf(isoDate) || v67CurrentMonthKey();
+      document.getElementById('salaryAmountInput').value = '';
+      document.getElementById('salaryNoteInput').value = '';
       renderAll();
+      renderSalaryList();
       showToast(`تم تسجيل راتب ${formatMoney(amount)} ج.م`, 'success');
     }
 
@@ -10534,14 +10682,16 @@ service cloud.firestore {
       }
 
       if (tx.feeMode === 'merchant_receivable') {
-        if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        // v66: لو المحفظة اللي دفعت اتحذفت بعد كده، الرجوع يروح للدرج زي حذف
+        // مصروف البيت من قايمته، بدل ما المبلغ يختفي من غير ما يرجع لأي حساب.
+        if (tx.paySource === 'drawer' || (tx.paySource === 'wallet' && !ch)) appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (tx.paySource === 'wallet' && ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_in') {
-        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        if ((tx.paySource || 'drawer') === 'drawer' || (tx.paySource === 'wallet' && !ch)) appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
         if (tx.settlement === 'loan_repaid') adjustLoanForRepayTx(tx, +1);
-        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        if ((tx.paySource || 'drawer') === 'drawer' || (tx.paySource === 'wallet' && !ch)) appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.channel === 'drawer') {
         // عملية على الدرج مباشرة (راتب نزل في الدرج / دفع بالنيابة من الدرج)
@@ -10599,14 +10749,15 @@ service cloud.firestore {
       }
 
       if (tx.feeMode === 'merchant_receivable') {
-        if (tx.paySource === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        // v66: مرآة العكس — محفظة محذوفة يعني الدرج، عشان الحذف والاسترجاع يلغوا بعض بالظبط.
+        if (tx.paySource === 'drawer' || (tx.paySource === 'wallet' && !ch)) appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (tx.paySource === 'wallet' && ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_in') {
-        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
+        if ((tx.paySource || 'drawer') === 'drawer' || (tx.paySource === 'wallet' && !ch)) appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) + amt) * 100) / 100;
       } else if (tx.settlement === 'debt_settled_out' || tx.settlement === 'loan_repaid') {
         if (tx.settlement === 'loan_repaid') adjustLoanForRepayTx(tx, -1);
-        if ((tx.paySource || 'drawer') === 'drawer') appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
+        if ((tx.paySource || 'drawer') === 'drawer' || (tx.paySource === 'wallet' && !ch)) appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amt) * 100) / 100;
         else if (ch) ch.balance = Math.round(((Number(ch.balance) || 0) - amt) * 100) / 100;
       } else if (tx.channel === 'drawer') {
         // عملية على الدرج مباشرة (راتب نزل في الدرج / دفع بالنيابة من الدرج)
@@ -12108,6 +12259,16 @@ service cloud.firestore {
       }
       return {byDay,byChannel,total,count};
     }
+    /* v67: الأرباح بالشهر — نفس v59ProfitOf بالظبط (fee ناقص networkFee،
+       ومن غير تعديل الرصيد وتسويات الآجل وسداد القرض). عمليات الربح الصفر
+       (راتب، رزان fee=0) مش بتعمل شهر لوحدها، فربح متجر رزان مش داخل هنا
+       أصلاً وهو لوحده في تبويب رزان. الربح اليدوي وعمولة تغذية فوري داخلين،
+       ورسوم التحويل الداخلي بالسالب زي ما هي في صافي ربح اليوم. */
+    function v67ProfitByMonth(txs, now){
+      const entries=(txs||[]).filter(tx=>{const p=v59ProfitOf(tx); return p!==null && p!==0;});
+      return v67GroupByMonth(entries, tx=>tx.date||tx.createdAt, tx=>v59ProfitOf(tx), now);
+    }
+    function v67SetProfitMonth(key){ v67ProfitMonth=key||''; v59RenderTools(); }
     function v59PossibleDuplicates(txs){
       const a=[...(txs||[])].filter(t=>t.feeMode==='auto_diff'&&Number(t.createdAt)>0).sort((x,y)=>x.createdAt-y.createdAt); let n=0;
       for(let i=0;i<a.length;i++) for(let j=i+1;j<a.length && a[j].createdAt-a[i].createdAt<=300000;j++)
@@ -12166,16 +12327,32 @@ service cloud.firestore {
         const negatives=[...(Number(appData.cashDrawer)<0?['الدرج']:[]),...appData.channels.filter(c=>Number(c.balance)<0).map(c=>c.name)];
         const days=Number(document.getElementById('reportDays')?.value||30);
         const rep=v59ProfitReport(appData.transactions, days?Date.now()-days*86400000:0);
+        const profitGrouped=v67ProfitByMonth(appData.transactions, new Date());
+        const profitSel=v67ResolveMonth(profitGrouped, v67ProfitMonth);
+        v67ProfitMonth=profitSel.key;
+        const profitRep=v59ProfitReport(profitSel.items, 0);
         const chName=id=>id==='drawer'?'الدرج النقدي':id==='none'?'بدون خصم من حساب':id==='deleted'?'حساب محذوف':((appData.channels.find(c=>c.id===id)||{}).name||id);
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v63</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v67</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
           </div>
-          <label class="block text-xs font-extrabold">فترة تقرير الربح</label>
+          <div class="text-xs font-black pt-1">📅 الأرباح بالشهر</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">نفس حساب «صافي ربح اليوم»: شغلك من المحافظ وفوري والربح اليدوي، ورسوم التحويل الداخلي بالسالب. ربح متجر رزان لوحده في تبويب رزان ومش داخل هنا.</p>
+          <select id="profitMonthSelect" data-picker-title="شهر الأرباح" onchange="v67SetProfitMonth(this.value)" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
+            ${v67MonthOptionsHtml(profitGrouped, profitSel.key)}
+          </select>
+          <div class="text-xs font-black">إجمالي ربح ${v67MonthLabel(profitSel.key)}: <span class="num-inline ${profitSel.total<0?'text-rose-500':'text-emerald-600 dark:text-emerald-400'}">${formatMoney(profitSel.total)} ج.م</span> من ${profitSel.count} عملية ربح${v67InvalidNote(profitGrouped.invalid,'عملية')}</div>
+          ${profitSel.count?`
+          <div class="text-xs font-black pt-1">حسب المحفظة في ${v67MonthLabel(profitSel.key)}</div>
+          ${Object.entries(profitRep.byChannel).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([id,v])=>`<div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16]"><span>${escapeHtml(chName(id))}</span><strong class="num-inline ${v<0?'text-rose-500':''}">${formatMoney(v)} ج.م</strong></div>`).join('')}
+          <div class="text-xs font-black pt-1">حسب اليوم في ${v67MonthLabel(profitSel.key)}</div>
+          ${Object.entries(profitRep.byDay).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,31).map(([d,v])=>`<div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16]"><span class="num-inline">${d}</span><strong class="num-inline ${v<0?'text-rose-500':''}">${formatMoney(v)} ج.م</strong></div>`).join('')}`
+          :`<div class="text-xs text-slate-400">مفيش ربح في ${v67MonthLabel(profitSel.key)}.</div>`}
+          <label class="block text-xs font-extrabold pt-2">فترة تقرير الربح</label>
           <select id="reportDays" onchange="v59RenderTools()" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
             ${[[7,'آخر 7 أيام'],[30,'آخر 30 يوم'],[90,'آخر 90 يوم'],[0,'كل الوقت']].map(([v,l])=>`<option value="${v}" ${v===days?'selected':''}>${l}</option>`).join('')}
           </select>
