@@ -941,7 +941,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v67</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v68</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -983,7 +983,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v67</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v68</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1136,7 +1136,8 @@
         <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">اليوم: <span id="kpiTodayProfitDate"></span></div>
         <div class="mt-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-relaxed">ربح أمس: <strong id="kpiYesterdayProfit" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</div>
         <div class="mt-0.5 text-[10px] text-slate-600 dark:text-slate-400 leading-relaxed">إجمالي الأرباح: <strong id="kpiTotalProfit" class="num-inline">0</strong> ج.م</div>
-        <div class="mt-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">➕ اضغط لإضافة ربح يدوي</div>
+        <button type="button" onclick="event.stopPropagation(); v68OpenMonthlyProfit();" class="mt-1.5 w-full min-h-[40px] px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-black text-emerald-700 dark:text-emerald-300 leading-relaxed">📅 <span id="kpiMonthProfitLabel">ربح الشهر</span>: <strong id="kpiMonthProfit" class="num-inline">0</strong> ج.م ←</button>
+        <div class="mt-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">➕ اضغط على الكارت لإضافة ربح يدوي</div>
       </div>
 
       <!-- 9. الراتب (هذا الشهر) -->
@@ -1162,8 +1163,6 @@
           <span>الدرج: <strong id="kpiNetDrawer" class="num-inline text-slate-700 dark:text-slate-200">0</strong> ج.م</span>
           <span>•</span>
           <span>عند التجار: <strong id="kpiNetReceivables" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</span>
-          <span>•</span>
-          <span>رزان: <strong id="kpiNetRazan" class="num-inline text-pink-600 dark:text-pink-400">0</strong> ج.م</span>
           <span>•</span>
           <span>اللي عليا: <strong id="kpiNetLiabilities" class="num-inline text-rose-600 dark:text-rose-400">0</strong> ج.م</span>
         </div>
@@ -1811,7 +1810,7 @@
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 class="text-lg font-black text-slate-900 dark:text-white">🏬 حسابات متجر رزان</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">دفتر أرباح المتجر: مبيعات وتكلفة وشحن ومصاريف جانبية ورأس مال — المبلغ المستلم من كل بيع بيتزود على الحساب اللي تختاره، والشحن والمصاريف ورأس المال بتتخصم من الحساب اللي تختاره.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">حساب رزان المنفصل — مش بيتحرك من حسابات الكاش: أي عملية جديدة هنا (بيع أو دفعة أو شحن أو مصروف أو رأس مال) بتتحسب في رزان بس، ومش بتلمس الدرج ولا المحافظ ولا سجل الكاش. العمليات القديمة قبل الفصل زي ما هي في حساباتها.</p>
         </div>
         <select id="razanPeriodSelect" onchange="renderRazan()" class="min-h-[42px] px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 text-xs font-bold">
           <option value="all">كل الفترات</option>
@@ -1846,6 +1845,11 @@
           <div id="razanCapitalTotal" class="text-base sm:text-lg font-black num-inline text-amber-600 dark:text-amber-400">0 ج.م</div>
           <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">المتبقي: <strong id="razanCapitalRemaining" class="num-inline">0</strong> ج.م</div>
         </div>
+      </div>
+      <div class="bg-gradient-to-br from-pink-500/15 via-white to-white dark:from-pink-950/60 dark:via-[#111827] dark:to-[#111827] border border-pink-500/30 rounded-2xl p-3.5 shadow-sm">
+        <div class="text-[11px] font-bold text-pink-700 dark:text-pink-300 mb-1">🏬 رصيد رزان المنفصل من الفصل</div>
+        <div id="razanStandaloneBalance" class="text-lg sm:text-xl font-black num-inline text-pink-600 dark:text-pink-400">0 ج.م</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">من أول v68 بس: رأس المال الجديد + اللي استلمته من المبيعات والدفعات الجديدة − المصاريف الجديدة − شحن المبيعات الجديدة. تكلفة المنتج مش مخصومة هنا لأنها داخلة في حساب الربح، ومفيش دفعة كاش متسجلة لها لوحدها. العمليات القديمة مش داخلة لأن فلوسها أصلاً في حسابات الكاش.</div>
       </div>
       <div class="text-[11px] text-slate-500 dark:text-slate-400">عدد الطلبات: <strong id="razanOrdersCount" class="num-inline">0</strong> • متوسط ربح الطلب: <strong id="razanAvgProfit" class="num-inline">0</strong> ج.م</div>
 
@@ -1882,16 +1886,8 @@
             <input type="number" id="razanSaleShipPaidInput" inputmode="decimal" min="0" step="any" placeholder="0" oninput="updateRazanSalePreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-base font-black num-inline" />
           </div>
           <div>
-            <label for="razanSaleShipSourceSelect" class="block text-xs font-bold mb-1">الشحن مدفوع من</label>
-            <select id="razanSaleShipSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
-          </div>
-          <div>
             <label for="razanSaleReceivedInput" class="block text-xs font-bold mb-1">المبلغ المستلم (ج.م)</label>
             <input type="number" id="razanSaleReceivedInput" inputmode="decimal" min="0" step="any" placeholder="0" oninput="updateRazanSalePreview()" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400 disabled:opacity-50" />
-          </div>
-          <div>
-            <label for="razanSaleReceivedSourceSelect" class="block text-xs font-bold mb-1">وصل على حساب</label>
-            <select id="razanSaleReceivedSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
           </div>
           <div class="flex items-end pb-1">
             <label class="flex items-center gap-2 min-h-[48px] px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 cursor-pointer w-full">
@@ -1965,10 +1961,6 @@
             <input type="number" id="razanExpAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-rose-600 dark:text-rose-400" />
           </div>
           <div>
-            <label for="razanExpSourceSelect" class="block text-xs font-bold mb-1">مدفوع من</label>
-            <select id="razanExpSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
-          </div>
-          <div>
             <label for="razanExpDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
             <input type="datetime-local" id="razanExpDateInput" dir="ltr" class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold" />
           </div>
@@ -1984,15 +1976,11 @@
       <!-- رأس المال -->
       <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3 shadow-sm">
         <h3 class="text-base font-black">💰 رأس المال</h3>
-        <p class="text-[11px] text-slate-400">فلوس حطيتها من حساباتك في المتجر عشان تشتري بضاعة — بتتخصم من الحساب اللي تختاره، ومش بتتحسب مصروف في صافي الربح.</p>
+        <p class="text-[11px] text-slate-400">فلوس حطيتها في المتجر عشان تشتري بضاعة — بتتسجل في حساب رزان المنفصل بس ومش بتتخصم من حسابات الكاش، ومش بتتحسب مصروف في صافي الربح.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
             <label for="razanCapAmountInput" class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
             <input type="number" id="razanCapAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-amber-600 dark:text-amber-400" />
-          </div>
-          <div>
-            <label for="razanCapSourceSelect" class="block text-xs font-bold mb-1">من حساب</label>
-            <select id="razanCapSourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
           </div>
           <div>
             <label for="razanCapDateInput" class="block text-xs font-bold mb-1">التاريخ</label>
@@ -3013,15 +3001,12 @@ service cloud.firestore {
       </div>
       <input type="hidden" id="razanSalePaySaleId" />
       <p id="razanSalePayInfoText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <p class="text-[11px] font-bold text-pink-700 dark:text-pink-300">🏬 حساب رزان المنفصل — الدفعة مش هتتحرك من حسابات الكاش.</p>
       <div class="space-y-3">
         <div>
           <label for="razanSalePayAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي وصلك (ج.م)</label>
           <input type="number" id="razanSalePayAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
           <p class="text-[11px] text-slate-400 mt-1">سيب المبلغ زي ما هو لو العميل دفع كل اللي عليه، أو نزّله لو دفع جزء بس — والباقي هيفضل عليه.</p>
-        </div>
-        <div>
-          <label for="razanSalePaySourceSelect" class="block text-xs font-bold mb-1">وصل على حساب</label>
-          <select id="razanSalePaySourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
         </div>
         <div>
           <label for="razanSalePayNoteInput" class="block text-xs font-bold mb-1">ملاحظة (اختياري)</label>
@@ -4059,12 +4044,16 @@ service cloud.firestore {
           receivedSourceId: s.receivedSourceId || '',
           receivedSourceName: s.receivedSourceName || '',
           paidInFull: s.paidInFull === true,
+          standalone: s.standalone === true,
           customerName: s.customerName || '',
           payments: Array.isArray(s.payments) ? s.payments.map(p => ({
             txId: p.txId || '',
             amount: Number(p.amount) || 0,
-            sourceId: p.sourceId || 'drawer',
-            sourceName: p.sourceName || ''
+            standalone: p.standalone === true,
+            sourceId: p.sourceId || (p.standalone === true ? 'razan' : 'drawer'),
+            sourceName: p.sourceName || '',
+            date: p.date || '',
+            note: p.note || ''
           })) : [],
           note: s.note || '',
           date: s.date || new Date(s.createdAt || Date.now()).toISOString(),
@@ -4074,7 +4063,8 @@ service cloud.firestore {
           id: e.id || ('rze_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
           category: e.category || 'other',
           amount: Number(e.amount) || 0,
-          sourceId: e.sourceId || 'drawer',
+          standalone: e.standalone === true,
+          sourceId: e.sourceId || (e.standalone === true ? 'razan' : 'drawer'),
           sourceName: e.sourceName || '',
           txId: e.txId || '',
           note: e.note || '',
@@ -4084,7 +4074,8 @@ service cloud.firestore {
         capital: Array.isArray(razanRaw.capital) ? razanRaw.capital.map(c => ({
           id: c.id || ('rzc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
           amount: Number(c.amount) || 0,
-          sourceId: c.sourceId || 'drawer',
+          standalone: c.standalone === true,
+          sourceId: c.sourceId || (c.standalone === true ? 'razan' : 'drawer'),
           sourceName: c.sourceName || '',
           txId: c.txId || '',
           note: c.note || '',
@@ -6061,20 +6052,9 @@ service cloud.firestore {
       return { egp, usd };
     }
 
-    function getRazanNetAsset() {
-      const rz = getRazanData();
-      const capitalTotal = rz.capital.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
-      const productCost = rz.sales.reduce((sum, x) => sum + (Number(x.cost) || 0) * (Number(x.qty) || 0), 0);
-      const receivables = rz.sales.reduce((sum, x) => {
-        const saleTotal = (Number(x.price) || 0) * (Number(x.qty) || 0) + (Number(x.shipCharged) || 0);
-        return sum + Math.max(0, saleTotal - (Number(x.received) || 0));
-      }, 0);
-      // الشحن والمصاريف اتخصموا أصلاً من الحساب المختار، فمش بنخصمهم تاني هنا.
-      // الأصل الصافي = رأس المال − تكلفة البضاعة المباعة + متبقي تحصيل العملاء،
-      // وده بيمثل الكاش/البضاعة اللي لسه في المتجر + اللي لينا عند العملاء.
-      return Math.round((capitalTotal - productCost + receivables) * 100) / 100;
-    }
-
+    /* v68: رزان منفصلة عن حسابات الكاش — مفيش سطر أصل رزان في صافي ما أملك
+       ولا في تقفيل اليومية. أرصدة الدرج والمحافظ زي ما هي (فيها حركات رزان
+       القديمة)، والعمليات الجديدة ما بتلمسهاش أصلاً. */
     function renderTopKpis() {
       const now = new Date();
       const walletsSum = appData.channels.filter(c => c.category === 'wallet').reduce((s, c) => s + (Number(c.balance) || 0), 0);
@@ -6101,8 +6081,7 @@ service cloud.firestore {
       // صافي ما أملك = (كل الحسابات + الدرج + اللي عند التجار) − (اللي عليا للتجار + فلوس الناس)
       const accountsSum = walletsSum + instapaySum + fawrySum;
       const liabilitiesSum = totalDueTo + loansTotals.egp;
-      const razanAsset = getRazanNetAsset();
-      const netWorth = accountsSum + (Number(appData.cashDrawer) || 0) + receivablesSum + razanAsset - liabilitiesSum;
+      const netWorth = accountsSum + (Number(appData.cashDrawer) || 0) + receivablesSum - liabilitiesSum;
 
       document.getElementById('kpiDrawerBalance').innerHTML = `${formatMoney(appData.cashDrawer)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
       document.getElementById('kpiWalletsBalance').innerHTML = `${formatMoney(walletsSum)} <span class="text-[11px] font-medium text-slate-400">ج.م</span>`;
@@ -6120,7 +6099,6 @@ service cloud.firestore {
       document.getElementById('kpiNetAccounts').textContent = formatMoney(accountsSum);
       document.getElementById('kpiNetDrawer').textContent = formatMoney(appData.cashDrawer);
       document.getElementById('kpiNetReceivables').textContent = formatMoney(receivablesSum);
-      document.getElementById('kpiNetRazan').textContent = formatMoney(razanAsset);
       document.getElementById('kpiNetLiabilities').textContent = formatMoney(liabilitiesSum);
       const netEl = document.getElementById('kpiNetWorth');
       netEl.innerHTML = `${formatMoney(netWorth)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
@@ -6137,6 +6115,12 @@ service cloud.firestore {
       document.getElementById('kpiTotalProfit').textContent = formatMoney(totalProfit);
       document.getElementById('kpiTodayProfitDate').textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
       document.getElementById('kpiYesterdayProfit').textContent = formatMoney(yesterdayProfit);
+      const monthGrouped = v67ProfitByMonth(appData.transactions, now);
+      const monthSel = monthGrouped.months.find(m => m.key === monthGrouped.currentKey) || { total: 0 };
+      document.getElementById('kpiMonthProfitLabel').textContent = 'ربح ' + v67MonthLabel(monthGrouped.currentKey);
+      const monthProfitEl = document.getElementById('kpiMonthProfit');
+      monthProfitEl.textContent = formatMoney(monthSel.total);
+      monthProfitEl.className = 'num-inline ' + (monthSel.total < 0 ? 'text-rose-600 dark:text-rose-400' : '');
     }
 
     function getCategoryLabel(cat) {
@@ -9762,6 +9746,28 @@ service cloud.firestore {
       return Math.round((((Number(s.price) || 0) - (Number(s.cost) || 0)) * (Number(s.qty) || 0) + (Number(s.shipCharged) || 0) - (Number(s.shipPaid) || 0)) * 100) / 100;
     }
 
+    /* v68: رصيد رزان المنفصل من الفصل بس. الجديد فقط: رأس مال منفصل
+       + مستلم المبيعات المنفصلة الأول + الدفعات المنفصلة (حتى على بيع قديم،
+       لأن الدفعة نفسها جديدة) − مصاريف منفصلة − شحن مبيعات منفصلة.
+       تكلفة المنتج مش خارج كاش متسجل لوحده (داخلة في الربح)، فمش بتتخصم
+       هنا تاني. القديم مش داخل لأن فلوسه أصلاً في أرصدة الكاش. */
+    function getRazanStandaloneBalance(rz) {
+      rz = rz || getRazanData();
+      let bal = 0;
+      for (const c of rz.capital || []) if (c.standalone === true) bal += Number(c.amount) || 0;
+      for (const e of rz.expenses || []) if (e.standalone === true) bal -= Number(e.amount) || 0;
+      for (const s of rz.sales || []) {
+        const payments = Array.isArray(s.payments) ? s.payments : [];
+        if (s.standalone === true) {
+          const payTotal = payments.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+          bal += (Number(s.received) || 0) - payTotal;
+          bal -= Number(s.shipPaid) || 0;
+        }
+        for (const p of payments) if (p.standalone === true) bal += Number(p.amount) || 0;
+      }
+      return Math.round(bal * 100) / 100;
+    }
+
     function razanExpenseCategoryLabel(cat) {
       return cat === 'ads' ? '📣 إعلانات' : cat === 'packaging' ? '🎁 تغليف' : '💸 أخرى';
     }
@@ -9779,7 +9785,6 @@ service cloud.firestore {
       if (capDateEl && !capDateEl.value) capDateEl.value = nowLocal;
 
       buildRazanSaleProductOptions();
-      buildRazanSourceOptions();
 
       const sales = rz.sales.filter(s => razanInPeriod(s.date));
       const expenses = rz.expenses.filter(e => razanInPeriod(e.date));
@@ -9808,6 +9813,10 @@ service cloud.firestore {
       capRemEl.textContent = formatMoney(capitalRemaining);
       capRemEl.className = `num-inline ${capitalRemaining < 0 ? 'text-rose-600' : 'text-emerald-600'}`;
       document.getElementById('razanAvgProfit').textContent = formatMoney(sales.length ? net / sales.length : 0);
+      const standaloneBal = getRazanStandaloneBalance(rz);
+      const standaloneEl = document.getElementById('razanStandaloneBalance');
+      standaloneEl.textContent = `${formatMoney(standaloneBal)} ج.م`;
+      standaloneEl.className = `text-lg sm:text-xl font-black num-inline ${standaloneBal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-pink-600 dark:text-pink-400'}`;
 
       const allRevenue = rz.sales.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 0) + (Number(x.shipCharged) || 0), 0);
       const allNet = rz.sales.reduce((s, x) => s + razanSaleProfit(x), 0) - rz.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -9857,7 +9866,7 @@ service cloud.firestore {
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-xs sm:text-sm truncate">${s.customerName ? escapeHtml(s.customerName) + ' — ' : ''}${escapeHtml(s.productName)} × <span class="num-inline">${s.qty}</span> — <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(saleTotal)} ج.م</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${s.standalone ? ' • 🏬 منفصل' : ''}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${paidFull ? '' : `<button type="button" onclick="openRazanSalePayment('${s.id}')" title="تسجيل دفعة" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center">💰</button>`}
@@ -9885,7 +9894,7 @@ service cloud.firestore {
       }
       const capListEl = document.getElementById('razanCapitalList');
       if (!rz.capital.length) {
-        capListEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لسه مفيش رأس مال مضاف — ضيف أول مبلغ من حساباتك.</div>';
+        capListEl.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">لسه مفيش رأس مال مضاف.</div>';
       } else {
         capListEl.innerHTML = rz.capital.map(c => {
           const dObj = new Date(c.date || c.createdAt || Date.now());
@@ -9900,20 +9909,6 @@ service cloud.firestore {
         }).join('');
       }
       updateRazanSalePreview();
-    }
-
-    function buildRazanSourceOptions() {
-      // اختيار الحساب (المخصوم منه أو الواصل عليه — الدرج + كل الحسابات) — نفس نمط مصادر الدفع في القروض ومصاريف البيت
-      const options = [
-        `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
-      ].join('');
-      for (const selId of ['razanExpSourceSelect', 'razanSaleShipSourceSelect', 'razanSaleReceivedSourceSelect', 'razanCapSourceSelect', 'razanSalePaySourceSelect']) {
-        const sel = document.getElementById(selId);
-        const current = sel.value;
-        sel.innerHTML = options;
-        if ([...sel.options].some(o => o.value === current)) sel.value = current;
-      }
     }
 
     function buildRazanSaleProductOptions() {
@@ -9995,73 +9990,12 @@ service cloud.firestore {
         shipTxId: '', shipSourceId: '', shipSourceName: '',
         received, receivedTxId: '', receivedSourceId: '', receivedSourceName: '',
         paidInFull: paidInFull || received >= saleTotal,
+        standalone: true,
         payments: [],
         note, date: isoDate, createdAt: Date.now()
       };
-      // الشحن اللي اتدفع للشركة بيتخصم فوراً من الحساب اللي اخترته وبيتسجل عملية صرف في السجل
-      if (shipPaid > 0) {
-        const shipSrcInfo = getHomeExpenseSourceInfo(document.getElementById('razanSaleShipSourceSelect').value || 'drawer');
-        const shipTxId = 'tx_' + saleId;
-        sale.shipTxId = shipTxId;
-        sale.shipSourceId = shipSrcInfo.id;
-        sale.shipSourceName = shipSrcInfo.name;
-        if (shipSrcInfo.isDrawer) {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - shipPaid) * 100) / 100;
-        } else if (shipSrcInfo.channelObj) {
-          shipSrcInfo.channelObj.balance = Math.round(((Number(shipSrcInfo.channelObj.balance) || 0) - shipPaid) * 100) / 100;
-        }
-        appData.transactions.unshift({
-          id: shipTxId,
-          channel: shipSrcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : shipSrcInfo.id,
-          type: 'out',
-          paySource: shipSrcInfo.isDrawer ? 'drawer' : 'wallet',
-          sourceId: shipSrcInfo.id,
-          amount: shipPaid,
-          customerPaid: shipPaid,
-          myPaid: shipPaid,
-          fee: 0,
-          networkFee: 0,
-          feeMode: 'razan_shipping',
-          settlement: 'razan_shipping',
-          customerName: '🏬 رزان',
-          customerPhone: '',
-          note: `🏬 رزان — شحن طلب (${productName} × ${qty}) — من (${shipSrcInfo.name})`,
-          date: isoDate,
-          createdAt: Date.now()
-        });
-      }
-      // المبلغ المستلم من العميل بيتزود فوراً على الحساب اللي اخترته وبيتسجل عملية دخل في السجل
-      if (received > 0) {
-        const recvSrcInfo = getHomeExpenseSourceInfo(document.getElementById('razanSaleReceivedSourceSelect').value || 'drawer');
-        const recvTxId = 'txr_' + saleId;
-        sale.receivedTxId = recvTxId;
-        sale.receivedSourceId = recvSrcInfo.id;
-        sale.receivedSourceName = recvSrcInfo.name;
-        if (recvSrcInfo.isDrawer) {
-          appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + received) * 100) / 100;
-        } else if (recvSrcInfo.channelObj) {
-          recvSrcInfo.channelObj.balance = Math.round(((Number(recvSrcInfo.channelObj.balance) || 0) + received) * 100) / 100;
-        }
-        appData.transactions.unshift({
-          id: recvTxId,
-          channel: recvSrcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : recvSrcInfo.id,
-          type: 'in',
-          paySource: recvSrcInfo.isDrawer ? 'drawer' : 'wallet',
-          sourceId: recvSrcInfo.id,
-          amount: received,
-          customerPaid: received,
-          myPaid: received,
-          fee: 0,
-          networkFee: 0,
-          feeMode: 'razan_sale',
-          settlement: 'razan_sale',
-          customerName: '🏬 رزان',
-          customerPhone: '',
-          note: `🏬 رزان — بيع (${productName} × ${qty})${customerName ? ` — عميل: ${customerName}` : ''} — وصل على (${recvSrcInfo.name})${sale.paidInFull ? ' — ✅ خالص' : ''}`,
-          date: isoDate,
-          createdAt: Date.now()
-        });
-      }
+      // v68: بيع جديد منفصل تماماً — الشحن والمستلم في حساب رزان بس،
+      // مفيش حركة درج أو محفظة ومفيش عملية في سجل الكاش.
       rz.sales.unshift(sale);
       persistDataAndSync();
       document.getElementById('razanSaleQtyInput').value = '1';
@@ -10077,8 +10011,8 @@ service cloud.firestore {
       document.getElementById('razanSaleDateInput').value = '';
       renderAll();
       const parts = [];
-      if (received > 0) parts.push(`وصل ${formatMoney(received)} ج.م على (${sale.receivedSourceName})${sale.paidInFull ? ' — ✅ خالص' : ''}`);
-      if (shipPaid > 0) parts.push(`وشحن ${formatMoney(shipPaid)} ج.م اتخصم من (${sale.shipSourceName})`);
+      if (received > 0) parts.push(`وصل ${formatMoney(received)} ج.م لحساب رزان المنفصل${sale.paidInFull ? ' — ✅ خالص' : ''}`);
+      if (shipPaid > 0) parts.push(`وشحن ${formatMoney(shipPaid)} ج.م من حساب رزان المنفصل`);
       showToast(parts.length ? `تم تسجيل البيع — ${parts.join('، ')}.` : 'تم تسجيل البيع في حسابات رزان.', 'success');
     }
 
@@ -10092,7 +10026,8 @@ service cloud.firestore {
       const initialRecv = Math.round((recv - payTotal) * 100) / 100;
       const msgParts = [];
       if (initialRecv > 0 && s.receivedTxId) msgParts.push(`والمبلغ المستلم ${formatMoney(initialRecv)} ج.م هيتخصم من (${s.receivedSourceName || 'الدرج النقدي'})`);
-      if (payTotal > 0) msgParts.push(`ودفعات ${formatMoney(payTotal)} ج.م هتتخصم من حساباتها`);
+      const linkedPayTotal = Math.round(payments.filter(p => p.txId).reduce((a, p) => a + (Number(p.amount) || 0), 0) * 100) / 100;
+      if (linkedPayTotal > 0) msgParts.push(`ودفعات قديمة ${formatMoney(linkedPayTotal)} ج.م هتتخصم من حساباتها`);
       if ((Number(s.shipPaid) || 0) > 0 && s.shipTxId) msgParts.push(`وشحن ${formatMoney(s.shipPaid)} ج.م هيرجع إلى (${s.shipSourceName || 'الدرج النقدي'})`);
       showConfirmModal({
         title: 'حذف عملية البيع',
@@ -10226,46 +10161,20 @@ service cloud.firestore {
       const dateRaw = document.getElementById('razanExpDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       if (amount <= 0) { showToast('أدخل مبلغ المصروف.', 'error'); return; }
-      const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanExpSourceSelect').value || 'drawer');
-      if (!checkRepaySourceBalance(srcInfo.id, amount)) return;
       const expId = 'rze_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const txId = 'tx_' + expId;
+      // v68: مصروف جديد في حساب رزان المنفصل بس — من غير حارس حساب كاش
+      // ومن غير عملية في سجل الكاش؛ الرصيد المنفصل ممكن يبان بالسالب بصراحة.
       rz.expenses.unshift({
         id: expId,
         category, amount, note, date: isoDate, createdAt: Date.now(),
-        sourceId: srcInfo.id, sourceName: srcInfo.name, txId
-      });
-      // المصروف بيتخصم فوراً من الحساب اللي اخترته وبيتسجل عملية صرف في السجل (زي مصاريف البيت)
-      if (srcInfo.isDrawer) {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
-      } else if (srcInfo.channelObj) {
-        srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) - amount) * 100) / 100;
-      }
-      appData.transactions.unshift({
-        id: txId,
-        channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
-        type: 'out',
-        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
-        sourceId: srcInfo.id,
-        amount,
-        customerPaid: amount,
-        myPaid: amount,
-        fee: 0,
-        networkFee: 0,
-        feeMode: 'razan_expense',
-        settlement: 'razan_expense',
-        customerName: '🏬 رزان',
-        customerPhone: '',
-        note: `🏬 رزان — ${razanExpenseCategoryLabel(category)}${note ? `: ${note}` : ''} — من (${srcInfo.name})`,
-        date: isoDate,
-        createdAt: Date.now()
+        standalone: true, sourceId: 'razan', sourceName: 'حساب رزان المنفصل', txId: ''
       });
       persistDataAndSync();
       document.getElementById('razanExpAmountInput').value = '';
       document.getElementById('razanExpNoteInput').value = '';
       document.getElementById('razanExpDateInput').value = '';
       renderAll();
-      showToast(`تم تسجيل المصروف وخصم ${formatMoney(amount)} ج.م من (${srcInfo.name}).`, 'success');
+      showToast(`تم تسجيل مصروف ${formatMoney(amount)} ج.م في حساب رزان المنفصل.`, 'success');
     }
 
     function deleteRazanExpense(expenseId) {
@@ -10274,10 +10183,16 @@ service cloud.firestore {
       if (!e) return;
       showConfirmModal({
         title: 'حذف المصروف وإرجاع المبلغ',
-        message: `هيتم حذف مصروف (${razanExpenseCategoryLabel(e.category)} — ${formatMoney(e.amount)} ج.م) من حسابات رزان وإرجاع المبلغ إلى (${e.sourceName || 'الدرج النقدي'}). متأكد؟`,
+        message: e.standalone ? `هيتم حذف مصروف (${razanExpenseCategoryLabel(e.category)} — ${formatMoney(e.amount)} ج.م) من حساب رزان المنفصل بس، من غير ما أي حساب كاش يتغير. متأكد؟` : `هيتم حذف مصروف (${razanExpenseCategoryLabel(e.category)} — ${formatMoney(e.amount)} ج.م) من حسابات رزان وإرجاع المبلغ إلى (${e.sourceName || 'الدرج النقدي'}). متأكد؟`,
         confirmText: 'نعم، احذفه',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
+          if (e.standalone) {
+            rz.expenses = rz.expenses.filter(x => x.id !== expenseId);
+            persistDataAndSync(); renderAll();
+            showToast('تم حذف المصروف من حساب رزان المنفصل.', 'info');
+            return;
+          }
           const srcInfo = getHomeExpenseSourceInfo(e.sourceId || 'drawer');
           if (srcInfo.isDrawer) {
             appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(e.amount) || 0)) * 100) / 100;
@@ -10303,45 +10218,18 @@ service cloud.firestore {
       const dateRaw = document.getElementById('razanCapDateInput').value;
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       if (amount <= 0) { showToast('أدخل مبلغ رأس المال.', 'error'); return; }
-      const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanCapSourceSelect').value || 'drawer');
-      if (!checkRepaySourceBalance(srcInfo.id, amount)) return;
       const capId = 'rzc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const txId = 'tx_' + capId;
+      // v68: رأس مال جديد في حساب رزان المنفصل بس، مش خصم من حسابات الكاش.
       rz.capital.unshift({
         id: capId, amount, note, date: isoDate, createdAt: Date.now(),
-        sourceId: srcInfo.id, sourceName: srcInfo.name, txId
-      });
-      // رأس المال بيتخصم من الحساب اللي اخترته (فلوس خرجت من حسابك للمتجر) — ومش مصروف في الربح
-      if (srcInfo.isDrawer) {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
-      } else if (srcInfo.channelObj) {
-        srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) - amount) * 100) / 100;
-      }
-      appData.transactions.unshift({
-        id: txId,
-        channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
-        type: 'out',
-        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
-        sourceId: srcInfo.id,
-        amount,
-        customerPaid: amount,
-        myPaid: amount,
-        fee: 0,
-        networkFee: 0,
-        feeMode: 'razan_capital',
-        settlement: 'razan_capital',
-        customerName: '🏬 رزان',
-        customerPhone: '',
-        note: `🏬 رزان — رأس مال${note ? `: ${note}` : ''} — من (${srcInfo.name})`,
-        date: isoDate,
-        createdAt: Date.now()
+        standalone: true, sourceId: 'razan', sourceName: 'حساب رزان المنفصل', txId: ''
       });
       persistDataAndSync();
       document.getElementById('razanCapAmountInput').value = '';
       document.getElementById('razanCapNoteInput').value = '';
       document.getElementById('razanCapDateInput').value = '';
       renderAll();
-      showToast(`تم إضافة ${formatMoney(amount)} ج.م رأس مال من (${srcInfo.name}).`, 'success');
+      showToast(`تم إضافة ${formatMoney(amount)} ج.م رأس مال في حساب رزان المنفصل.`, 'success');
     }
 
     function deleteRazanCapital(capId) {
@@ -10350,10 +10238,16 @@ service cloud.firestore {
       if (!c) return;
       showConfirmModal({
         title: 'حذف رأس المال وإرجاع المبلغ',
-        message: `هيتم حذف رأس مال (${formatMoney(c.amount)} ج.م) من حسابات رزان وإرجاع المبلغ إلى (${c.sourceName || 'الدرج النقدي'}). متأكد؟`,
+        message: c.standalone ? `هيتم حذف رأس مال (${formatMoney(c.amount)} ج.م) من حساب رزان المنفصل بس، من غير ما أي حساب كاش يتغير. متأكد؟` : `هيتم حذف رأس مال (${formatMoney(c.amount)} ج.م) من حسابات رزان وإرجاع المبلغ إلى (${c.sourceName || 'الدرج النقدي'}). متأكد؟`,
         confirmText: 'نعم، احذفه',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
+          if (c.standalone) {
+            rz.capital = rz.capital.filter(x => x.id !== capId);
+            persistDataAndSync(); renderAll();
+            showToast('تم حذف رأس المال من حساب رزان المنفصل.', 'info');
+            return;
+          }
           const srcInfo = getHomeExpenseSourceInfo(c.sourceId || 'drawer');
           if (srcInfo.isDrawer) {
             appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + (Number(c.amount) || 0)) * 100) / 100;
@@ -10383,8 +10277,6 @@ service cloud.firestore {
       document.getElementById('razanSalePayInfoText').textContent = `دفعة من ${s.customerName || 'عميل'} — ${s.productName} × ${s.qty} — المتبقي عليه: ${formatMoney(remaining)} ج.م (من إجمالي ${formatMoney(saleTotal)} ج.م).`;
       document.getElementById('razanSalePayAmountInput').value = remaining;
       document.getElementById('razanSalePayNoteInput').value = '';
-      const srcSel = document.getElementById('razanSalePaySourceSelect');
-      if (srcSel) srcSel.value = 'drawer';
       document.getElementById('razanSalePaymentModal').classList.remove('hidden');
     }
 
@@ -10400,40 +10292,16 @@ service cloud.firestore {
       const note = document.getElementById('razanSalePayNoteInput').value.trim();
       if (amount <= 0) { showToast('أدخل مبلغ الدفعة.', 'error'); return; }
       if (amount > remaining) { showToast(`الدفعة (${formatMoney(amount)} ج.م) أكبر من المتبقي على العميل (${formatMoney(remaining)} ج.م).`, 'error'); return; }
-      const srcInfo = getHomeExpenseSourceInfo(document.getElementById('razanSalePaySourceSelect').value || 'drawer');
-      const txId = 'txp_' + saleId + '_' + Date.now();
-      if (srcInfo.isDrawer) {
-        appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + amount) * 100) / 100;
-      } else if (srcInfo.channelObj) {
-        srcInfo.channelObj.balance = Math.round(((Number(srcInfo.channelObj.balance) || 0) + amount) * 100) / 100;
-      }
+      // v68: أي دفعة جديدة منفصلة، حتى لو البيع نفسه قديم — القديم اللي
+      // اتحرك قبل الفصل يفضل في حسابه، والدفعة دي في حساب رزان بس.
       if (!Array.isArray(s.payments)) s.payments = [];
-      s.payments.unshift({ txId, amount, sourceId: srcInfo.id, sourceName: srcInfo.name });
+      s.payments.unshift({ txId: '', amount, standalone: true, sourceId: 'razan', sourceName: 'حساب رزان المنفصل', date: new Date().toISOString(), note });
       s.received = Math.round((received + amount) * 100) / 100;
       s.paidInFull = s.received >= saleTotal;
-      appData.transactions.unshift({
-        id: txId,
-        channel: srcInfo.isDrawer ? (appData.channels[0]?.id || 'vodafone') : srcInfo.id,
-        type: 'in',
-        paySource: srcInfo.isDrawer ? 'drawer' : 'wallet',
-        sourceId: srcInfo.id,
-        amount,
-        customerPaid: amount,
-        myPaid: amount,
-        fee: 0,
-        networkFee: 0,
-        feeMode: 'razan_sale',
-        settlement: 'razan_sale',
-        customerName: '🏬 رزان',
-        customerPhone: '',
-        note: `🏬 رزان — دفعة من ${s.customerName || 'عميل'} لبيع (${s.productName} × ${s.qty})${note ? `: ${note}` : ''} — وصل على (${srcInfo.name})${s.paidInFull ? ' — ✅ خالص' : ''}`,
-        date: new Date().toISOString(),
-        createdAt: Date.now()
-      });
       persistDataAndSync();
       closeModal('razanSalePaymentModal');
       renderAll();
-      showToast(`تم تسجيل دفعة ${formatMoney(amount)} ج.م على (${srcInfo.name})${s.paidInFull ? ' — البيع بقى ✅ خالص.' : ` — المتبقي ${formatMoney(Math.round((saleTotal - s.received) * 100) / 100)} ج.م.`}`, 'success');
+      showToast(`تم تسجيل دفعة ${formatMoney(amount)} ج.م في حساب رزان المنفصل${s.paidInFull ? ' — البيع بقى ✅ خالص.' : ` — المتبقي ${formatMoney(Math.round((saleTotal - s.received) * 100) / 100)} ج.م.`}`, 'success');
     }
 
     /* ==================== الدفع بالنيابة عن صاحب قرض ==================== */
@@ -11088,7 +10956,7 @@ service cloud.firestore {
       const closingCustomers = buildCustomersSummary();
       const closingReceivables = closingCustomers.reduce((a, c) => a + c.dueFromCustomer, 0);
       const closingLiabilities = closingCustomers.reduce((a, c) => a + c.dueToCustomer, 0) + loansTotals.egp;
-      const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal + closingReceivables + getRazanNetAsset() - closingLiabilities;
+      const grandCapital = systemDrawer + walletsTotal + instapayTotal + fawryTotal + closingReceivables - closingLiabilities;
 
       document.getElementById('closingSystemDrawer').textContent = `${formatMoney(systemDrawer)} ج.م`;
       document.getElementById('closingWalletsTotal').textContent = `${formatMoney(walletsTotal)} ج.م`;
@@ -12269,6 +12137,11 @@ service cloud.firestore {
       return v67GroupByMonth(entries, tx=>tx.date||tx.createdAt, tx=>v59ProfitOf(tx), now);
     }
     function v67SetProfitMonth(key){ v67ProfitMonth=key||''; v59RenderTools(); }
+    function v68OpenMonthlyProfit(){
+      v67ProfitMonth=v67CurrentMonthKey();
+      v59OpenTools('reports');
+      setTimeout(()=>{ const el=document.getElementById('profitMonthSection'); if(el) el.scrollIntoView({block:'start'}); }, 60);
+    }
     function v59PossibleDuplicates(txs){
       const a=[...(txs||[])].filter(t=>t.feeMode==='auto_diff'&&Number(t.createdAt)>0).sort((x,y)=>x.createdAt-y.createdAt); let n=0;
       for(let i=0;i<a.length;i++) for(let j=i+1;j<a.length && a[j].createdAt-a[i].createdAt<=300000;j++)
@@ -12335,12 +12208,12 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v67</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v68</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
           </div>
-          <div class="text-xs font-black pt-1">📅 الأرباح بالشهر</div>
+          <div id="profitMonthSection" class="text-xs font-black pt-1">📅 الأرباح بالشهر</div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">نفس حساب «صافي ربح اليوم»: شغلك من المحافظ وفوري والربح اليدوي، ورسوم التحويل الداخلي بالسالب. ربح متجر رزان لوحده في تبويب رزان ومش داخل هنا.</p>
           <select id="profitMonthSelect" data-picker-title="شهر الأرباح" onchange="v67SetProfitMonth(this.value)" class="w-full min-h-[48px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-bold">
             ${v67MonthOptionsHtml(profitGrouped, profitSel.key)}
