@@ -941,7 +941,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v68</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v70</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -983,7 +983,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v68</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v70</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1767,9 +1767,9 @@
               <option value="internal_transfer">⇄ تحويل بين الحسابات</option>
             </select>
             <select id="historySourceFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
-              <option value="all">الكل (شغلي + رزان)</option>
+              <option value="all">الكل (شغلي + رزان القديمة)</option>
               <option value="work">💼 شغلي بس (فوري)</option>
-              <option value="razan">🏬 رزان بس</option>
+              <option value="razan">🏬 رزان القديمة المربوطة بالكاش</option>
             </select>
             <select id="historyPeriodFilter" onchange="renderHistory()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">كل الأوقات</option>
@@ -1841,9 +1841,9 @@
           <div id="razanNetProfit" class="text-base sm:text-lg font-black num-inline text-emerald-600 dark:text-emerald-400">0 ج.م</div>
         </div>
         <div class="bg-gradient-to-br from-amber-500/15 via-white to-white dark:from-amber-950/60 dark:via-[#111827] dark:to-[#111827] border border-amber-500/30 rounded-2xl p-3.5 shadow-sm">
-          <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-1">💰 رأس المال</div>
+          <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-1">💰 رأس المال الكلي (قديم + منفصل)</div>
           <div id="razanCapitalTotal" class="text-base sm:text-lg font-black num-inline text-amber-600 dark:text-amber-400">0 ج.م</div>
-          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">المتبقي: <strong id="razanCapitalRemaining" class="num-inline">0</strong> ج.م</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">المتبقي الكلي: <strong id="razanCapitalRemaining" class="num-inline">0</strong> ج.م</div>
         </div>
       </div>
       <div class="bg-gradient-to-br from-pink-500/15 via-white to-white dark:from-pink-950/60 dark:via-[#111827] dark:to-[#111827] border border-pink-500/30 rounded-2xl p-3.5 shadow-sm">
@@ -2568,8 +2568,28 @@ service cloud.firestore {
         <span id="custModalDebtText" class="text-xs font-extrabold text-amber-700 dark:text-amber-300"></span>
         <button type="button" id="custModalSettleBtn" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ تسوية الآجل نقداً بالدرج</button>
       </div>
-      <button type="button" onclick="v59ShareCurrentStatement()" class="w-full min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">💬 كشف واتساب / نسخ الكشف</button>
+      <button type="button" onclick="v59ShareCurrentStatement()" class="w-full min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">💬 تقرير واتساب بالتفصيل / نسخ</button>
       <div id="custModalTxList" class="max-h-72 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+
+  <!-- v70: معاينة تقرير واتساب منفرد للتاجر -->
+  <div id="debtReportModal" onclick="if(event.target===this)closeModal('debtReportModal')" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:80;">
+    <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <h3 id="debtReportTitle" class="text-base font-black truncate">تقرير التاجر</h3>
+        <button type="button" onclick="closeModal('debtReportModal')" class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 dark:bg-[#1e293b] font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 shrink-0">راجع التقرير الأول. واتساب هيفتح بس لما تدوس إرسال، وإنت اللي هتدوس إرسال هناك بنفسك.</p>
+      <div id="debtReportText" class="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs leading-6 whitespace-pre-wrap break-words" style="overflow-y:auto; min-height:0; flex:1 1 auto;"></div>
+      <div id="debtReportWarn" class="hidden mt-2 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0"></div>
+      <label for="debtReportPhone" class="block text-[11px] font-bold mt-3 shrink-0">رقم واتساب التاجر <span class="text-slate-400 font-normal">(تعديله هنا للإرسال بس ومش هيتحفظ في الدفتر)</span></label>
+      <input id="debtReportPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" class="w-full min-h-[46px] mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm num-inline shrink-0" />
+      <div class="flex gap-2 mt-3 shrink-0">
+        <button type="button" onclick="v70CopyDebtReport()" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-extrabold">📋 نسخ التقرير كامل</button>
+        <button type="button" onclick="v70SendDebtReport()" class="flex-1 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">💬 إرسال واتساب</button>
+      </div>
     </div>
   </div>
 
@@ -3702,7 +3722,7 @@ service cloud.firestore {
       const vv = window.visualViewport;
       const top = vv ? vv.offsetTop : 0;
       const height = vv ? vv.height : window.innerHeight;
-      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'channelReconModal', 'toolsModal', 'pasteMessageModal'].forEach(id => {
+      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'channelReconModal', 'toolsModal', 'pasteMessageModal', 'debtReportModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.top = '0px'; el.style.height = height + 'px'; el.style.bottom = 'auto'; }
       });
@@ -7654,6 +7674,7 @@ service cloud.firestore {
                 التفاصيل
               </button>
             </div>
+            <button type="button" onclick="v70OpenDebtReportEncoded('${encodeURIComponent(c.name)}')" class="w-full min-h-[44px] rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black">💬 تقرير واتساب بالتفصيل</button>
           </div>
         `;
       }).join('');
@@ -8930,6 +8951,7 @@ service cloud.firestore {
               ${hasDebtFrom ? `<button type="button" onclick="openPartialCollectModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تحصيل</button>` : ''}
               ${hasDebtTo ? `<button type="button" onclick="openPartialRepayModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
             </div>
+            ${(c.dueFromCustomer + c.dueToCustomer + (c.settledIn || 0) + (c.settledOut || 0)) > 0 ? `<button type="button" onclick="v70OpenDebtReportEncoded('${encodeURIComponent(c.name)}')" class="w-full min-h-[44px] rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black">💬 تقرير واتساب بالتفصيل</button>` : ''}
           </div>
         `;
       }).join('');
@@ -9860,13 +9882,19 @@ service cloud.firestore {
           if (paidFull) recvText = ` • <span class="num-inline font-black text-emerald-600">✅ خالص</span>`;
           else if (received > 0) recvText = ` • مستلم ${formatMoney(received)} ج.م • متبقي <span class="num-inline font-black text-amber-600">${formatMoney(remaining)} ج.م</span>`;
           else recvText = ` • <span class="text-amber-600">لم يُستلم شيء</span>`;
-          if (received > 0 && s.receivedSourceName) recvText += ` (على ${escapeHtml(s.receivedSourceName)})`;
+          // v69: المستلم ممكن يكون مخلوط قديم مربوط + دفعة منفصلة جديدة —
+          // ما ننسبش الكل لحساب الكاش القديم.
+          const standalonePayTotal = Math.round((Array.isArray(s.payments) ? s.payments : []).filter(p => p.standalone === true).reduce((a, p) => a + (Number(p.amount) || 0), 0) * 100) / 100;
+          const linkedReceived = Math.round((received - standalonePayTotal) * 100) / 100;
+          if (received > 0 && standalonePayTotal > 0 && linkedReceived > 0) recvText += ` (منها ${formatMoney(linkedReceived)} ج.م على ${escapeHtml(s.receivedSourceName || 'حساب الكاش القديم')} و${formatMoney(standalonePayTotal)} ج.م في حساب رزان المنفصل)`;
+          else if (received > 0 && standalonePayTotal > 0) recvText += ` (في حساب رزان المنفصل)`;
+          else if (received > 0 && s.receivedSourceName) recvText += ` (على ${escapeHtml(s.receivedSourceName)})`;
           const dObj = new Date(s.date || s.createdAt || Date.now());
           return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-xs sm:text-sm truncate">${s.customerName ? escapeHtml(s.customerName) + ' — ' : ''}${escapeHtml(s.productName)} × <span class="num-inline">${s.qty}</span> — <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(saleTotal)} ج.م</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${s.standalone ? ' • 🏬 منفصل' : ''}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${(s.standalone || standalonePayTotal > 0) ? ' • 🏬 منفصل' : ''}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${paidFull ? '' : `<button type="button" onclick="openRazanSalePayment('${s.id}')" title="تسجيل دفعة" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center">💰</button>`}
@@ -9978,6 +10006,8 @@ service cloud.firestore {
       const isoDate = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
       if (qty <= 0) { showToast('أدخل الكمية.', 'error'); return; }
       if (price <= 0) { showToast('أدخل سعر البيع.', 'error'); return; }
+      // v69: التكلفة والشحن بالسالب كانوا بيخلقوا فلوس في رصيد رزان المنفصل
+      if (cost < 0 || shipCharged < 0 || shipPaid < 0) { showToast('التكلفة والشحن مينفعوش يكونوا بالسالب.', 'error'); return; }
       const saleTotal = Math.round((price * qty + shipCharged) * 100) / 100;
       if (paidInFull) received = saleTotal;
       if (received < 0) { showToast('المبلغ المستلم مينفعش يكون سالب.', 'error'); return; }
@@ -10112,6 +10142,7 @@ service cloud.firestore {
       const note = document.getElementById('razanProdNoteInput').value.trim();
       if (!name) { showToast('أدخل اسم المنتج.', 'error'); return; }
       if (price <= 0) { showToast('أدخل سعر البيع.', 'error'); return; }
+      if (cost < 0) { showToast('تكلفة المنتج مينفعش تكون بالسالب.', 'error'); return; }
       if (editingRazanProductId) {
         const pr = rz.products.find(p => p.id === editingRazanProductId);
         if (pr) {
@@ -11876,6 +11907,8 @@ service cloud.firestore {
       const p=v59Prefs(), now=Date.now(), alerts=[];
       alerts.push(...v59LimitAlerts(appData.channels, id=>computeChannelStats(id)).map(a=>({...a, view:'wallets'})));
       if ((Number(appData.cashDrawer)||0)<0) alerts.push({kind:'negative',level:'high',view:'wallets',text:`الدرج بالسالب: ${formatMoney(appData.cashDrawer)} ج.م.`});
+      const razanStandaloneBal = getRazanStandaloneBalance();
+      if (razanStandaloneBal < 0) alerts.push({kind:'negative',level:'high',view:'razan',text:`رصيد رزان المنفصل بالسالب: ${formatMoney(razanStandaloneBal)} ج.م.`});
       for (const ch of appData.channels) {
         const b=Number(ch.balance)||0, used=appData.transactions.some(tx=>tx.channel===ch.id||tx.fromChannel===ch.id||tx.toChannel===ch.id);
         if (b<0) alerts.push({kind:'negative',level:'high',view:'wallets',text:`${ch.name} بالسالب: ${formatMoney(b)} ج.م.`});
@@ -12087,28 +12120,134 @@ service cloud.firestore {
       if(a && ['INPUT','TEXTAREA','SELECT'].includes(a.tagName)) return true;
       return [...document.querySelectorAll('[id$="Modal"]')].some(el=>el.id!=='pinOverlay' && !el.classList.contains('hidden') && getComputedStyle(el).display!=='none');
     }
-    function v59StatementText(c, nowMs){
-      const lines=[`كشف حساب — ${c.name}`,`التاريخ: ${new Date(nowMs).toLocaleDateString('ar-EG')}`];
-      if((Number(c.dueFromCustomer)||0)>0) lines.push(`المتبقي عليك: ${formatMoney(c.dueFromCustomer)} ج.م`);
-      if((Number(c.dueToCustomer)||0)>0) lines.push(`المستحق ليك عندنا: ${formatMoney(c.dueToCustomer)} ج.م`);
-      if(!((Number(c.dueFromCustomer)||0)+(Number(c.dueToCustomer)||0))) lines.push('مفيش آجل متبقي.');
-      lines.push('آخر العمليات:');
-      [...(c.txs||[])].sort((a,b)=>new Date(b.date||b.createdAt)-new Date(a.date||a.createdAt)).slice(0,10).forEach(tx=>{
-        lines.push(`• ${new Date(tx.date||tx.createdAt).toLocaleDateString('ar-EG')} — ${tx.type==='in'?'استلام':tx.type==='out'?'دفع':tx.type} ${formatMoney(tx.amount)} ج.م${tx.note?' — '+tx.note:''}`);
-      });
+    /* ---- v70: تقرير واتساب منفرد لكل تاجر (حركات الآجل بس) ----
+       بيقرأ من buildCustomersSummary لنفس الشخص بس: عمليات الكاش العادية
+       بره التقرير، والمتبقي هو نفس رقم الكارت بالظبط. عرض ونسخ بس،
+       مفيش أي رصيد أو بيانات بتتغير، وواتساب بيفتح بدوسة المستخدم بس. */
+    const V70_WA_URL_MAX = 7000;
+    function v70Round2(n){ return Math.round((Number(n)||0)*100)/100; }
+    function v70DebtMovements(c){
+      const moves=[];
+      for(const tx of (c && c.txs) || []){
+        const amt=Number(tx.amount)||0;
+        if(tx.settlement==='due_from_customer' && tx.type==='out')
+          moves.push({tx, side:'from', kind:'sent', amount: tx.customerPaid!==undefined?Number(tx.customerPaid)||0:amt});
+        else if(tx.settlement==='debt_settled_in')
+          moves.push({tx, side:'from', kind:'received', amount: amt});
+        else if(tx.settlement==='due_to_customer' && tx.type==='in')
+          moves.push({tx, side:'to', kind:'owed', amount: tx.myPaid!==undefined?Number(tx.myPaid)||0:amt});
+        else if(tx.settlement==='debt_settled_out')
+          moves.push({tx, side:'to', kind:'paid', amount: amt});
+      }
+      const at=m=>{ const t=new Date(m.tx.date||m.tx.createdAt||0).getTime(); return isNaN(t)?0:t; };
+      return moves.sort((a,b)=>at(a)-at(b) || (Number(a.tx.createdAt)||0)-(Number(b.tx.createdAt)||0));
+    }
+    function v70ReportSourceLabel(tx){
+      const ch=getTxDisplayChannel(tx);
+      // خدمة ويزارد حقيقية اتدفعت كاش من الدرج: القناة حقيقية والمصدر الدرج
+      if(!isSpecialDisplayTx(tx) && tx.paySource==='drawer' && ch.id!=='drawer')
+        return ch.name+' — مدفوع من الدرج النقدي';
+      return ch.name;
+    }
+    function v70CleanNote(tx){
+      const note=String(tx.note||'').replace(/\s+/g,' ').trim();
+      if(!note) return '';
+      const defaults=['فلوس مرسلة للتاجر','أخذت من التاجر','أعطيت للتاجر','تسوية وتحصيل آجل',
+        'تحصيل جزئي من التاجر','سداد آجل للعميل','سداد جزئي للعميل'];
+      return defaults.some(d=>note.startsWith(d)) ? '' : note;
+    }
+    function v70ReportDate(tx){
+      const d=new Date(tx.date||tx.createdAt||0);
+      if(isNaN(d.getTime()) || !d.getTime()) return 'تاريخ غير مسجل';
+      return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})
+        +' — '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    }
+    function v70DebtReportText(c, nowMs){
+      const moves=v70DebtMovements(c);
+      const from=moves.filter(m=>m.side==='from'), to=moves.filter(m=>m.side==='to');
+      const sum=(list,kind)=>v70Round2(list.filter(m=>m.kind===kind).reduce((x,m)=>x+m.amount,0));
+      const lines=[`تقرير حساب — ${c.name}`,
+        `التاريخ: ${new Date(nowMs).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}`];
+      const section=(title,list,addKind,labels,remaining)=>{
+        if(!list.length) return;
+        const added=sum(list,addKind), done=v70Round2(list.filter(m=>m.kind!==addKind).reduce((x,m)=>x+m.amount,0));
+        const raw=v70Round2(added-done);
+        lines.push('',title,
+          `${labels.addedTotal}: ${formatMoney(added)} ج.م`,
+          `${labels.doneTotal}: ${formatMoney(done)} ج.م`,
+          `${labels.remaining}: ${formatMoney(remaining)} ج.م`,
+          `عدد الحركات: ${list.length}`);
+        if(raw<0) lines.push(`ملحوظة: التسويات المسجلة زيادة عن المستحق بـ ${formatMoney(-raw)} ج.م، فالمتبقي صفر.`);
+        lines.push('التفصيل من الأقدم للأحدث:');
+        let run=0;
+        list.forEach((m,i)=>{
+          run=v70Round2(run + (m.kind===addKind ? m.amount : -m.amount));
+          const note=v70CleanNote(m.tx);
+          lines.push(`${i+1}. ${v70ReportDate(m.tx)}`,
+            `   ${m.kind===addKind?labels.added:labels.done}: ${formatMoney(m.amount)} ج.م — ${v70ReportSourceLabel(m.tx)}${note?' — '+note:''}`,
+            `   المتبقي بعدها: ${formatMoney(Math.max(0,run))} ج.م${run<0?` (زيادة تسوية ${formatMoney(-run)} ج.م)`:''}`);
+        });
+      };
+      section('اللي عليك لينا:',from,'sent',
+        {addedTotal:'إجمالي اللي اتبعت ليك / عليك',doneTotal:'إجمالي اللي وصل منك',
+         remaining:'المتبقي عليك الآن',added:'اتبعت ليك / عليك',done:'وصل منك'},
+        Number(c.dueFromCustomer)||0);
+      section('اللي ليك عندنا (اتجاه منفصل، مش مخصوم من اللي فوق):',to,'owed',
+        {addedTotal:'إجمالي المستحق ليك',doneTotal:'إجمالي اللي اتسدد ليك',
+         remaining:'المتبقي ليك الآن',added:'مستحق ليك',done:'اتسدد ليك'},
+        Number(c.dueToCustomer)||0);
+      if(!moves.length) lines.push('','مفيش حركات آجل مسجلة.');
       return lines.join('\n');
     }
-    async function v59ShareStatement(name){
-      const c=buildCustomersSummary().find(x=>x.name===name); if(!c){showToast('العميل مش موجود.','error');return;}
-      const text=v59StatementText(c,Date.now());
-      const phone=String(c.phone||'').replace(/\D/g,'');
-      if(/^01[0125][0-9]{8}$/.test(phone)){ window.open('https://wa.me/20'+phone.slice(1)+'?text='+encodeURIComponent(text),'_blank'); return; }
-      try{await navigator.clipboard.writeText(text);showToast('مفيش رقم واتساب صالح، فالكشف اتنسخ.','success');}
-      catch(e){showToast('مفيش رقم صالح وتعذر النسخ التلقائي.','error');}
+    function v59StatementText(c, nowMs){ return v70DebtReportText(c, nowMs); }
+    function v70NormalizeEgPhone(raw){
+      let d=String(raw||'').replace(/\D/g,'');
+      if(d.startsWith('0020')) d=d.slice(4);
+      else if(d.startsWith('20') && d.length===12) d=d.slice(2);
+      if(d.length===10 && d[0]==='1') d='0'+d;
+      return /^01[0125][0-9]{8}$/.test(d) ? d : '';
     }
+    function v70WhatsAppUrl(text, rawPhone){
+      const phone=v70NormalizeEgPhone(rawPhone);
+      if(!phone) return '';
+      const url='https://wa.me/20'+phone.slice(1)+'?text='+encodeURIComponent(text);
+      return url.length<=V70_WA_URL_MAX ? url : '';
+    }
+    function v70OpenDebtReport(name){
+      const c=buildCustomersSummary().find(x=>x.name===name);
+      if(!c){ showToast('التاجر مش موجود.','error'); return; }
+      const text=v70DebtReportText(c,Date.now());
+      window.__v70Report={name:c.name,text};
+      document.getElementById('debtReportTitle').textContent='💬 تقرير — '+c.name;
+      document.getElementById('debtReportText').textContent=text;
+      document.getElementById('debtReportPhone').value=c.phone||'';
+      const warn=document.getElementById('debtReportWarn');
+      const tooLong=('https://wa.me/2001000000000?text='+encodeURIComponent(text)).length>V70_WA_URL_MAX;
+      warn.classList.toggle('hidden',!tooLong);
+      warn.textContent=tooLong?'التقرير طويل على رابط واتساب، فمش هيتبعت مقصوص. دوس «نسخ التقرير كامل» والصقه في محادثة التاجر.':'';
+      document.getElementById('debtReportModal').classList.remove('hidden');
+      pinFixedToVisualViewport();
+    }
+    function v70OpenDebtReportEncoded(encoded){ v70OpenDebtReport(decodeURIComponent(encoded)); }
+    async function v70CopyDebtReport(){
+      const r=window.__v70Report; if(!r) return false;
+      try{ await navigator.clipboard.writeText(r.text); showToast('اتنسخ التقرير كامل — الصقه في محادثة التاجر.','success'); return true; }
+      catch(e){ showToast('تعذر النسخ التلقائي — حدد نص التقرير وانسخه يدوي.','error'); return false; }
+    }
+    async function v70SendDebtReport(){
+      const r=window.__v70Report; if(!r) return;
+      const phone=document.getElementById('debtReportPhone').value;
+      if(!v70NormalizeEgPhone(phone)){
+        showToast('مفيش رقم واتساب مصري صالح — اكتب الرقم أو انسخ التقرير كامل.','error'); return;
+      }
+      const url=v70WhatsAppUrl(r.text,phone);
+      if(!url){ await v70CopyDebtReport(); return; } // طويل: نسخ كامل بدل إرسال مقصوص
+      window.open(url,'_blank');
+    }
+    function v59ShareStatement(name){ v70OpenDebtReport(name); }
     function v59ShareCurrentStatement(){
       let name=''; try{name=decodeURIComponent(window.__openCustEncoded||'')}catch(e){}
-      if(name) v59ShareStatement(name);
+      if(name) v70OpenDebtReport(name);
     }
 
     /* ---- الصحة والتقارير: نفس تعريف ربح renderTopKpis ---- */
@@ -12140,7 +12279,8 @@ service cloud.firestore {
     function v68OpenMonthlyProfit(){
       v67ProfitMonth=v67CurrentMonthKey();
       v59OpenTools('reports');
-      setTimeout(()=>{ const el=document.getElementById('profitMonthSection'); if(el) el.scrollIntoView({block:'start'}); }, 60);
+      // v69: scrollIntoView كان بيحرّك الصفحة ورا النافذة في سفاري — نحرّك جسم النافذة بس.
+      requestAnimationFrame(()=>{ const body=document.getElementById('toolsBody'); const el=document.getElementById('profitMonthSection'); if(body&&el) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top; });
     }
     function v59PossibleDuplicates(txs){
       const a=[...(txs||[])].filter(t=>t.feeMode==='auto_diff'&&Number(t.createdAt)>0).sort((x,y)=>x.createdAt-y.createdAt); let n=0;
@@ -12208,7 +12348,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v68</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v70</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
