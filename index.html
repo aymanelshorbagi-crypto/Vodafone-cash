@@ -42,6 +42,7 @@
   <!-- مكتبات Firebase Compat للعمل المباشر مع Firestore -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
   <style>
     :root {
@@ -941,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v72</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v74</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -983,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v72</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v74</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1852,6 +1853,24 @@
         <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">من أول v68 بس: رأس المال الجديد + اللي استلمته من المبيعات والدفعات الجديدة − المصاريف الجديدة − شحن المبيعات الجديدة. تكلفة المنتج مش مخصومة هنا لأنها داخلة في حساب الربح، ومفيش دفعة كاش متسجلة لها لوحدها. العمليات القديمة مش داخلة لأن فلوسها أصلاً في حسابات الكاش.</div>
       </div>
       <div class="text-[11px] text-slate-500 dark:text-slate-400">عدد الطلبات: <strong id="razanOrdersCount" class="num-inline">0</strong> • متوسط ربح الطلب: <strong id="razanAvgProfit" class="num-inline">0</strong> ج.م</div>
+
+      <!-- v74: ربط طلبات موقع رزان، قراءة فقط -->
+      <div class="bg-white dark:bg-[#111827] border border-pink-500/30 rounded-3xl p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-base font-black">🔗 طلبات موقع رزان</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mt-1">المؤكد الجديد يدخل هنا وحده لو تكلفته معروفة. القديم وناقص التكلفة ينتظروا مراجعتك، ومفيش رقم موبايل أو عنوان بيتحفظ في الدفتر.</p>
+          </div>
+          <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-700 dark:text-pink-300 border border-pink-500/30">قراءة فقط</span>
+        </div>
+        <div id="razanStoreSyncStatus" class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">الربط لسه ما اتفعّلش.</div>
+        <div id="razanStoreSyncSummary" class="text-[11px] font-bold leading-relaxed"></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="razanStoreSyncBtn" onclick="v74StoreSyncClick()" class="flex-1 min-w-[180px] min-h-[48px] rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-black disabled:opacity-60">ربط ومزامنة طلبات الموقع</button>
+          <button type="button" id="razanStoreSignOutBtn" onclick="v74StoreSignOut()" class="hidden min-h-[48px] px-4 rounded-xl bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-xs font-black">تسجيل خروج الربط</button>
+        </div>
+        <div id="razanStoreReviewList" class="space-y-2"></div>
+      </div>
 
       <!-- تسجيل عملية بيع -->
       <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3 shadow-sm">
@@ -3037,6 +3056,27 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- v74: شحن طلب موقع مدفوع للشركة -->
+  <div id="razanStoreShipModal" class="hidden fixed inset-0 z-[61] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">🚚 شحن دفعته للشركة</h3>
+        <button type="button" onclick="closeModal('razanStoreShipModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <input type="hidden" id="razanStoreShipSaleId" />
+      <p id="razanStoreShipInfo" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div>
+        <label for="razanStoreShipPaidInput" class="block text-xs font-bold mb-1">المبلغ الفعلي للشركة (ج.م)</label>
+        <input type="number" id="razanStoreShipPaidInput" inputmode="decimal" min="0" step="any" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline" />
+        <p class="text-[11px] text-slate-400 mt-1">ده غير الشحن اللي على العميلة في الموقع، وبيتخصم مرة واحدة من ربح ورصيد رزان المنفصل.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('razanStoreShipModal')" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
+        <button type="button" onclick="v74SubmitStoreShipPaid()" class="flex-1 min-h-[48px] rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-extrabold">حفظ الشحن</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== نافذة دفعة من عميل على بيع رزان (#razanSalePaymentModal) ==================== -->
   <div id="razanSalePaymentModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
@@ -3463,7 +3503,7 @@ service cloud.firestore {
         drawerReconciliation: { checkpoints: [], baselineTxIds: [] },
         channelReconciliation: { byChannel: {} },
         trashBin: [],
-        razan: { products: [], sales: [], expenses: [], capital: [] },
+        razan: { products: [], sales: [], expenses: [], capital: [], storeSync: { enabledAt: 0, lastSyncAt: 0, productLinks: {}, reviewOrders: [], ignoredOrderIds: [], lastSummary: null } },
         channels: [
           { id: 'vodafone',   brand: 'vodafone',  name: 'فودافون كاش',   category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
           { id: 'instapay',   brand: 'instapay',  name: 'انستاباي',      category: 'bank',   phone: '', balance: 0, dailyLimit: 120000, monthlyLimit: 400000, customLogo: '' },
@@ -4070,6 +4110,7 @@ service cloud.firestore {
           cost: Number(pr.cost) || 0,
           price: Number(pr.price) || 0,
           note: pr.note || '',
+          storeProductId: typeof pr.storeProductId === 'string' ? pr.storeProductId : '',
           createdAt: pr.createdAt || Date.now()
         })) : [],
         sales: Array.isArray(razanRaw.sales) ? razanRaw.sales.map(s => ({
@@ -4100,6 +4141,19 @@ service cloud.firestore {
             date: p.date || '',
             note: p.note || ''
           })) : [],
+          storeOrderId: typeof s.storeOrderId === 'string' ? s.storeOrderId : '',
+          storeStatus: typeof s.storeStatus === 'string' ? s.storeStatus : '',
+          storeReceived: Number(s.storeReceived) || 0,
+          storeSubtotal: Number(s.storeSubtotal) || 0,
+          storeDiscount: Number(s.storeDiscount) || 0,
+          storeShipping: Number(s.storeShipping) || 0,
+          storeGrandTotal: Number(s.storeGrandTotal) || 0,
+          storeDepositRequired: Number(s.storeDepositRequired) || 0,
+          storeItems: v74SafeStoreItems(s.storeItems),
+          storeCreatedAtTs: Number(s.storeCreatedAtTs) || 0,
+          storeUpdatedAt: Number(s.storeUpdatedAt) || 0,
+          storeCancelledReview: s.storeCancelledReview === true,
+          storeConflict: typeof s.storeConflict === 'string' ? s.storeConflict : '',
           note: s.note || '',
           date: s.date || new Date(s.createdAt || Date.now()).toISOString(),
           createdAt: s.createdAt || Date.now()
@@ -4126,8 +4180,14 @@ service cloud.firestore {
           note: c.note || '',
           date: c.date || new Date(c.createdAt || Date.now()).toISOString(),
           createdAt: c.createdAt || Date.now()
-        })) : []
+        })) : [],
+        storeSync: v74NormalizeStoreSync(razanRaw.storeSync)
       };
+      // v74: لو بيع مستورد اترجع من المهملات أو التراجع، علامة حذفه ما تفضلش
+      // مانعة تحديثه. والطلب المستورد ما يفضلش نسخة تانية في المراجعة.
+      const v74ImportedIds = new Set(razan.sales.map(x => x.storeOrderId).filter(Boolean));
+      razan.storeSync.ignoredOrderIds = razan.storeSync.ignoredOrderIds.filter(id => !v74ImportedIds.has(id));
+      razan.storeSync.reviewOrders = razan.storeSync.reviewOrders.filter(o => !v74ImportedIds.has(o.orderId) && !razan.storeSync.ignoredOrderIds.includes(o.orderId));
 
       const reconRaw = (raw.drawerReconciliation && typeof raw.drawerReconciliation === 'object') ? raw.drawerReconciliation : {};
       const drawerReconciliation = {
@@ -5088,8 +5148,10 @@ service cloud.firestore {
     function initFirebaseFromConfig(configObj) {
       if (typeof firebase === 'undefined') throw new Error('مكتبة Firebase غير محملة.');
       if (firebase.apps && firebase.apps.length > 0) {
-        const ex = firebase.apps[0];
-        if (ex.options && ex.options.projectId === configObj.projectId && ex.options.apiKey === configObj.apiKey) {
+        // v74: ممكن تطبيق متجر رزان يكون الأول؛ النسخ الاحتياطي يدور على
+        // تطبيقه بنفس المشروع والمفتاح، وما يستخدمش أول تطبيق وخلاص.
+        const ex = firebase.apps.find(a => a.options && a.options.projectId === configObj.projectId && a.options.apiKey === configObj.apiKey);
+        if (ex) {
           firebaseAppInstance = ex;
           firestoreDb = firebase.firestore(firebaseAppInstance);
           return firestoreDb;
@@ -7689,17 +7751,17 @@ service cloud.firestore {
             </div>
             ${noteStr ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1e293b]/50 px-2.5 py-1.5 rounded-lg truncate">${escapeHtml(noteStr)}</div>` : ''}
             <div class="flex items-center gap-2 pt-1">
-              <button type="button" onclick="openPartialCollectModal('${encodeURIComponent(c.name)}')" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+              <button type="button" onclick="openPartialCollectModal('${v73EncodeName(c.name)}')" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
                 ✓ تم التحصيل (إضافة للدرج)
               </button>
-              <button type="button" onclick="openEditMerchantDue('${encodeURIComponent(c.name)}')" title="تعديل المبلغ المستحق" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">
+              <button type="button" onclick="openEditMerchantDue('${v73EncodeName(c.name)}')" title="تعديل المبلغ المستحق" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">
                 ✏️ تعديل
               </button>
-              <button type="button" onclick="openCustomerDetail('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">
+              <button type="button" onclick="openCustomerDetail('${v73EncodeName(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">
                 التفاصيل
               </button>
             </div>
-            <button type="button" onclick="v70OpenDebtReportEncoded('${encodeURIComponent(c.name)}')" class="w-full min-h-[44px] rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black">📄 كشف حساب PDF</button>
+            <button type="button" onclick="v70OpenDebtReportEncoded('${v73EncodeName(c.name)}')" class="w-full min-h-[44px] rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black">📄 كشف حساب PDF</button>
           </div>
         `;
       }).join('');
@@ -8969,14 +9031,14 @@ service cloud.firestore {
             ${hasDebtTo ? `<div class="p-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-extrabold flex justify-between"><span>آجل له (علينا):</span><span class="num-inline">${formatMoney(c.dueToCustomer)} ج.م</span></div>` : ''}
 
             <div class="flex gap-2">
-              <button type="button" onclick="openCustomerDetail('${encodeURIComponent(c.name)}')" class="flex-1 min-h-[38px] py-1.5 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <button type="button" onclick="openCustomerDetail('${v73EncodeName(c.name)}')" class="flex-1 min-h-[38px] py-1.5 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-xs font-bold">
                 كشف الحساب
               </button>
-              ${canDelete ? `<button type="button" onclick="deleteCustomer('${encodeURIComponent(c.name)}')" title="حذف العميل وكل عملياته" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑️</button>` : ''}
-              ${hasDebtFrom ? `<button type="button" onclick="openPartialCollectModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تحصيل</button>` : ''}
-              ${hasDebtTo ? `<button type="button" onclick="openPartialRepayModal('${encodeURIComponent(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
+              ${canDelete ? `<button type="button" onclick="deleteCustomer('${v73EncodeName(c.name)}')" title="حذف العميل وكل عملياته" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑️</button>` : ''}
+              ${hasDebtFrom ? `<button type="button" onclick="openPartialCollectModal('${v73EncodeName(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">تحصيل</button>` : ''}
+              ${hasDebtTo ? `<button type="button" onclick="openPartialRepayModal('${v73EncodeName(c.name)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">سداد</button>` : ''}
             </div>
-            ${(c.dueFromCustomer + c.dueToCustomer + (c.settledIn || 0) + (c.settledOut || 0)) > 0 ? `<button type="button" onclick="v70OpenDebtReportEncoded('${encodeURIComponent(c.name)}')" class="w-full min-h-[44px] rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black">📄 كشف حساب PDF</button>` : ''}
+            ${(c.dueFromCustomer + c.dueToCustomer + (c.settledIn || 0) + (c.settledOut || 0)) > 0 ? `<button type="button" onclick="v70OpenDebtReportEncoded('${v73EncodeName(c.name)}')" class="w-full min-h-[44px] rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black">📄 كشف حساب PDF</button>` : ''}
           </div>
         `;
       }).join('');
@@ -9780,6 +9842,7 @@ service cloud.firestore {
       if (!Array.isArray(appData.razan.sales)) appData.razan.sales = [];
       if (!Array.isArray(appData.razan.expenses)) appData.razan.expenses = [];
       if (!Array.isArray(appData.razan.capital)) appData.razan.capital = [];
+      if (!appData.razan.storeSync || typeof appData.razan.storeSync !== 'object') appData.razan.storeSync = v74NormalizeStoreSync(null);
       return appData.razan;
     }
 
@@ -9911,15 +9974,17 @@ service cloud.firestore {
           // ما ننسبش الكل لحساب الكاش القديم.
           const standalonePayTotal = Math.round((Array.isArray(s.payments) ? s.payments : []).filter(p => p.standalone === true).reduce((a, p) => a + (Number(p.amount) || 0), 0) * 100) / 100;
           const linkedReceived = Math.round((received - standalonePayTotal) * 100) / 100;
-          if (received > 0 && standalonePayTotal > 0 && linkedReceived > 0) recvText += ` (منها ${formatMoney(linkedReceived)} ج.م على ${escapeHtml(s.receivedSourceName || 'حساب الكاش القديم')} و${formatMoney(standalonePayTotal)} ج.م في حساب رزان المنفصل)`;
+          if (received > 0 && s.storeOrderId) recvText += ` (في حساب رزان المنفصل)`;
+          else if (received > 0 && standalonePayTotal > 0 && linkedReceived > 0) recvText += ` (منها ${formatMoney(linkedReceived)} ج.م على ${escapeHtml(s.receivedSourceName || 'حساب الكاش القديم')} و${formatMoney(standalonePayTotal)} ج.م في حساب رزان المنفصل)`;
           else if (received > 0 && standalonePayTotal > 0) recvText += ` (في حساب رزان المنفصل)`;
           else if (received > 0 && s.receivedSourceName) recvText += ` (على ${escapeHtml(s.receivedSourceName)})`;
           const dObj = new Date(s.date || s.createdAt || Date.now());
+          const storeHtml = s.storeOrderId ? v74ImportedSaleHtml(s) : '';
           return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold text-xs sm:text-sm truncate">${s.customerName ? escapeHtml(s.customerName) + ' — ' : ''}${escapeHtml(s.productName)} × <span class="num-inline">${s.qty}</span> — <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(saleTotal)} ج.م</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${(s.standalone || standalonePayTotal > 0) ? ' • 🏬 منفصل' : ''}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-xs sm:text-sm truncate">${s.customerName ? escapeHtml(s.customerName) + ' — ' : ''}${escapeHtml(s.productName)}${s.storeOrderId ? '' : ` × <span class="num-inline">${s.qty}</span>`} — <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(saleTotal)} ج.م</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${(s.standalone || standalonePayTotal > 0) ? ' • 🏬 منفصل' : ''}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>${storeHtml}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${paidFull ? '' : `<button type="button" onclick="openRazanSalePayment('${s.id}')" title="تسجيل دفعة" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center">💰</button>`}
@@ -9961,6 +10026,7 @@ service cloud.firestore {
           </div>`;
         }).join('');
       }
+      v74RenderStoreSync(rz);
       updateRazanSalePreview();
     }
 
@@ -10086,7 +10152,7 @@ service cloud.firestore {
       if ((Number(s.shipPaid) || 0) > 0 && s.shipTxId) msgParts.push(`وشحن ${formatMoney(s.shipPaid)} ج.م هيرجع إلى (${s.shipSourceName || 'الدرج النقدي'})`);
       showConfirmModal({
         title: 'حذف عملية البيع',
-        message: `هيتم حذف بيع (${s.productName} × ${s.qty}) من حسابات رزان${msgParts.length ? ' — ' + msgParts.join(' ') : ''}. متأكد؟`,
+        message: `هيتم حذف بيع (${s.productName} × ${s.qty}) من حسابات رزان${msgParts.length ? ' — ' + msgParts.join(' ') : ''}${s.storeOrderId ? ' — وطلب الموقع ده مش هيرجع وحده في المزامنة الجاية' : ''}. متأكد؟`,
         confirmText: 'نعم، احذفه',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
@@ -10126,6 +10192,11 @@ service cloud.firestore {
             appData.transactions = appData.transactions.filter(t => t.id !== s.shipTxId);
           }
           rz.sales = rz.sales.filter(x => x.id !== saleId);
+          if (s.storeOrderId) {
+            const sync = rz.storeSync || (rz.storeSync = v74NormalizeStoreSync(null));
+            if (!sync.ignoredOrderIds.includes(s.storeOrderId)) sync.ignoredOrderIds.push(s.storeOrderId);
+            sync.reviewOrders = sync.reviewOrders.filter(o => o.orderId !== s.storeOrderId);
+          }
           persistDataAndSync();
           renderAll();
           showToast('تم حذف البيع.', 'info');
@@ -11201,6 +11272,7 @@ service cloud.firestore {
 
     function switchView(viewName) {
       currentViewName = viewName;
+      if (viewName === 'razan') setTimeout(() => { try { v74MaybeAutoStoreSync(); } catch (_) {} }, 0);
       triggerNavSweep();
       restoreDropdownSections();
       document.querySelectorAll('.app-view').forEach(sec => {
@@ -12254,13 +12326,44 @@ service cloud.firestore {
       pinFixedToVisualViewport();
       v71InitReportPdf();
     }
+    /* v73: encodeURIComponent ما بيهرّبش علامة ' فاسم تاجر فيه العلامة
+       كان بيكسر زرار الكشف (وباقي أزرار كارته) في onclick. */
+    function v73EncodeName(name){ return encodeURIComponent(name).replace(/'/g,'%27'); }
+    /* v73: المعاينة ممكن تبقى قديمة لو البيانات اتغيرت وهي مفتوحة
+       (شريط التراجع فوق النافذة، أو اليوم اتغير). قبل أي إرسال/نسخ/
+       تنزيل بنقارن بالنص الطازج من buildCustomersSummary، ولو اتغير
+       بنحدّث المعاينة ونوقف الدوسة دي بدل ما يتبعت كشف قديم. */
+    function v73ReportIsStale(){
+      const r=window.__v70Report; if(!r) return false;
+      const fresh=buildCustomersSummary().find(x=>x.name===r.name);
+      if(!fresh) return true;
+      if(v71DateText(new Date())!==v71DateText(new Date(r.nowMs))) return true;
+      return v70DebtReportText(fresh,r.nowMs)!==r.text;
+    }
+    function v73RefreshReportIfStale(){
+      if(!v73ReportIsStale()) return false;
+      const r=window.__v70Report;
+      const fresh=buildCustomersSummary().find(x=>x.name===r.name);
+      if(!fresh){
+        closeModal('debtReportModal');
+        showToast('التاجر ده اتشال من الدفتر، فالكشف القديم اتقفل من غير ما يتبعت.','error');
+        return true;
+      }
+      const typedPhone=document.getElementById('debtReportPhone').value;
+      v70OpenDebtReport(r.name);
+      document.getElementById('debtReportPhone').value=typedPhone;
+      showToast('الأرقام اتغيرت بعد فتح المعاينة، فالكشف اتحدّث — راجعه ودوس إرسال تاني.','info');
+      return true;
+    }
     function v70OpenDebtReportEncoded(encoded){ v70OpenDebtReport(decodeURIComponent(encoded)); }
     async function v70CopyDebtReport(){
+      if(v73RefreshReportIfStale()) return false;
       const r=window.__v70Report; if(!r) return false;
       try{ await navigator.clipboard.writeText(r.text); showToast('اتنسخ التقرير كامل — الصقه في محادثة التاجر.','success'); return true; }
       catch(e){ showToast('تعذر النسخ التلقائي — حدد نص التقرير وانسخه يدوي.','error'); return false; }
     }
     async function v70SendDebtReport(){
+      if(v73RefreshReportIfStale()) return;
       const r=window.__v70Report; if(!r) return;
       const phone=document.getElementById('debtReportPhone').value;
       if(!v70NormalizeEgPhone(phone)){
@@ -12462,6 +12565,19 @@ service cloud.firestore {
       ctx.beginPath(); ctx.moveTo(x+2*u,y+10*u); ctx.lineTo(x+22*u,y+10*u); ctx.stroke();
       ctx.fillStyle='#2bc4ce'; ctx.beginPath(); ctx.arc(x+16*u,y+14.5*u,1.4*u,0,7); ctx.fill();
     }
+    /* v73: الأرقام الكبيرة (مليون بكسور) كانت بتطلع بره عمودها وتدخل
+       في اللي جنبه، واسم التاجر الطويل كان بيتقص على طول. هنا الخط
+       بيصغر الأول لحد حد أدنى، وبعدين بس يتقص لو لسه طويل. */
+    function v73FitFont(text,maxW,measure,weight,startSize,minSize){
+      let size=startSize;
+      while(size>minSize && measure(text,v71Font(weight,size))>maxW) size-=2;
+      return {text:v71FitText(text,maxW,measure,v71Font(weight,size)), size};
+    }
+    function v73DrawAmount(ctx,value,cx,y,weight,size,color,maxW,measure){
+      const t=formatMoney(value); let fs=size;
+      while(fs>16 && measure(t,v71Font(weight,fs))>maxW) fs-=1;
+      v71Text(ctx,t,cx,y,v71Font(weight,fs),color,'center');
+    }
     function v71DrawPage(ctx,model,brand,logoImg,page,index,total,measure){
       const P=V71_PAGE, C=v71Columns();
       ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,P.W,P.H);
@@ -12477,7 +12593,8 @@ service cloud.firestore {
         ctx.fillStyle='#2bc4ce'; v71RoundRect(ctx,tx-120,158,120,6,3); ctx.fill();
         v71Text(ctx,'تاريخ الكشف: '+model.date,tx,212,v71Font(700,28),'#9fd8dd');
         v71Text(ctx,'التاجر / العميل',P.W-P.M,348,v71Font(700,23),'#64748b');
-        v71Text(ctx,v71FitText(model.name,760,measure,v71Font(900,48)),P.W-P.M,404,v71Font(900,48),'#0f172a');
+        const nameFit=v73FitFont(model.name,760,measure,900,48,30);
+        v71Text(ctx,nameFit.text,P.W-P.M,404,v71Font(900,nameFit.size),'#0f172a');
         v71Text(ctx,model.count+' حركة آجل',P.M,400,v71Font(700,25),'#64748b','left');
         const s=model.primary;
         if(s){
@@ -12492,7 +12609,7 @@ service cloud.firestore {
             ctx.strokeStyle=card.edge; ctx.lineWidth=2; ctx.stroke();
             v71Text(ctx,card.label,x+w-26,y+48,v71Font(700,24),card.big?'#5fd3da':'#475569');
             let fs=card.big?58:48;
-            while(fs>30 && measure(formatMoney(card.value),v71Font(900,fs))>w-92) fs-=4;
+            while(fs>22 && measure(formatMoney(card.value),v71Font(900,fs))>w-92) fs-=4;
             v71Text(ctx,formatMoney(card.value),x+w-26,y+(card.big?122:116),v71Font(900,fs),card.ink);
             v71Text(ctx,'ج.م',x+26,y+116,v71Font(700,22),card.big?'#5fd3da':'#94a3b8','left');
           });
@@ -12502,7 +12619,8 @@ service cloud.firestore {
         ctx.fillStyle='#0e7c86'; ctx.fillRect(0,V72_BAND,P.W,5);
         const box=v72LogoBox(logoImg,P.W-P.M,8,120,100);
         v71DrawLogo(ctx,logoImg,box,brand.custom);
-        v71Text(ctx,v71FitText('كشف حساب — '+model.name,640,measure,v71Font(900,30)),box.x-28,74,v71Font(900,30),'#ffffff');
+        const headFit=v73FitFont('كشف حساب — '+model.name,640,measure,900,30,20);
+        v71Text(ctx,headFit.text,box.x-28,74,v71Font(900,headFit.size),'#ffffff');
         v71Text(ctx,model.date,P.M,72,v71Font(700,23),'#9fd8dd','left');
       }
       page.items.forEach(it=>{
@@ -12512,12 +12630,14 @@ service cloud.firestore {
         } else if(it.type==='title'){
           ctx.fillStyle='#0e7c86'; v71RoundRect(ctx,P.W-P.M-8,it.y+6,8,38,4); ctx.fill();
           v71Text(ctx,(it.primary?'تفصيل الحركات — ':'')+s.title,P.W-P.M-24,it.y+38,v71Font(900,30),'#0f172a');
-          if(!it.primary) v71Text(ctx,s.cardAdded+': '+formatMoney(s.added)+' ج.م   •   '+s.cardDone+': '
+          if(!it.primary){ const totFit=v73FitFont(s.cardAdded+': '+formatMoney(s.added)+' ج.م   •   '+s.cardDone+': '
             +formatMoney(s.done)+' ج.م   •   '+s.cardRemaining+': '+formatMoney(s.remaining)+' ج.م',
-            P.W-P.M-24,it.y+84,v71Font(700,24),'#475569');
+            P.W-P.M*2-24,measure,700,24,17);
+            v71Text(ctx,totFit.text,P.W-P.M-24,it.y+84,v71Font(700,totFit.size),'#475569'); }
         } else if(it.type==='warn'){
-          v71Text(ctx,'ملحوظة: التسويات المسجلة زيادة عن المستحق بـ '+formatMoney(-s.raw)+' ج.م، فالمتبقي صفر.',
-            P.W-P.M,it.y+30,v71Font(700,23),'#b45309');
+          const warnFit=v73FitFont('ملحوظة: التسويات المسجلة زيادة عن المستحق بـ '+formatMoney(-s.raw)+' ج.م، فالمتبقي صفر.',
+            P.W-P.M*2,measure,700,23,16);
+          v71Text(ctx,warnFit.text,P.W-P.M,it.y+30,v71Font(700,warnFit.size),'#b45309');
         } else if(it.type==='thead'){
           ctx.fillStyle='#0f172a'; v71RoundRect(ctx,P.M,it.y,P.W-P.M*2,it.h,14); ctx.fill();
           const labels={n:'#',date:'التاريخ',desc:'البيان / الحساب',added:s.colAdded,done:s.colDone,run:'المتبقي'};
@@ -12534,18 +12654,19 @@ service cloud.firestore {
           let ty=it.y+36;
           r.src.forEach(l=>{ v71Text(ctx,l,C.desc.right-16,ty,v71Font(700,25),'#1e293b'); ty+=32; });
           r.noteLines.forEach(l=>{ v71Text(ctx,l,C.desc.right-16,ty-2,v71Font(500,22),'#64748b'); ty+=28; });
-          v71Text(ctx,r.added===null?'—':formatMoney(r.added),C.added.cx,it.y+42,
-            v71Font(800,27),r.added===null?'#cbd5e1':'#dc2626','center');
-          v71Text(ctx,r.done===null?'—':formatMoney(r.done),C.done.cx,it.y+42,
-            v71Font(800,27),r.done===null?'#cbd5e1':'#0e7c86','center');
-          v71Text(ctx,formatMoney(r.running),C.run.cx,it.y+42,v71Font(900,28),'#0f172a','center');
-          if(r.runningRaw<0) v71Text(ctx,'زيادة تسوية '+formatMoney(-r.runningRaw),C.run.cx,it.y+68,v71Font(700,19),'#b45309','center');
+          if(r.added===null) v71Text(ctx,'—',C.added.cx,it.y+42,v71Font(800,27),'#cbd5e1','center');
+          else v73DrawAmount(ctx,r.added,C.added.cx,it.y+42,800,27,'#dc2626',C.added.w-12,measure);
+          if(r.done===null) v71Text(ctx,'—',C.done.cx,it.y+42,v71Font(800,27),'#cbd5e1','center');
+          else v73DrawAmount(ctx,r.done,C.done.cx,it.y+42,800,27,'#0e7c86',C.done.w-12,measure);
+          v73DrawAmount(ctx,r.running,C.run.cx,it.y+42,900,28,'#0f172a',C.run.w-12,measure);
+          if(r.runningRaw<0){ const overFit=v73FitFont('زيادة تسوية '+formatMoney(-r.runningRaw),C.run.w-8,measure,700,19,13);
+            v71Text(ctx,overFit.text,C.run.cx,it.y+68,v71Font(700,overFit.size),'#b45309','center'); }
         } else if(it.type==='totals'){
           ctx.fillStyle='#e8f7f8'; v71RoundRect(ctx,P.M,it.y+4,P.W-P.M*2,it.h-4,14); ctx.fill();
           v71Text(ctx,'الإجمالي',C.desc.right-16,it.y+46,v71Font(900,27),'#084c54');
-          v71Text(ctx,formatMoney(s.added),C.added.cx,it.y+46,v71Font(900,27),'#dc2626','center');
-          v71Text(ctx,formatMoney(s.done),C.done.cx,it.y+46,v71Font(900,27),'#0e7c86','center');
-          v71Text(ctx,formatMoney(s.remaining),C.run.cx,it.y+46,v71Font(900,30),'#084c54','center');
+          v73DrawAmount(ctx,s.added,C.added.cx,it.y+46,900,27,'#dc2626',C.added.w-12,measure);
+          v73DrawAmount(ctx,s.done,C.done.cx,it.y+46,900,27,'#0e7c86',C.done.w-12,measure);
+          v73DrawAmount(ctx,s.remaining,C.run.cx,it.y+46,900,30,'#084c54',C.run.w-12,measure);
         }
       });
       ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1.5;
@@ -12569,6 +12690,11 @@ service cloud.firestore {
       const shareBtn=document.getElementById('debtReportPdfShareBtn');
       const dlBtn=document.getElementById('debtReportPdfDownloadBtn');
       shareBtn.disabled=true; dlBtn.disabled=true; window.__v71Pdf=null;
+      /* v73: معاينة التاجر اللي قبله ما تفضلش باينة أثناء تجهيز كشف
+         جديد أو لو التجهيز فشل — خصوصية ولبس. */
+      const oldPreview=document.getElementById('debtReportPdfPreview');
+      oldPreview.classList.add('hidden'); oldPreview.removeAttribute('src');
+      if(window.__v71PreviewUrl){ URL.revokeObjectURL(window.__v71PreviewUrl); window.__v71PreviewUrl=null; }
       status.textContent='جاري تجهيز كشف الـPDF…';
       try{
         if(document.fonts && document.fonts.load)
@@ -12601,16 +12727,27 @@ service cloud.firestore {
       }
     }
     function v71ShareReportPdf(){
+      if(v73RefreshReportIfStale()) return;
       const p=window.__v71Pdf; if(!p) return;
-      if(navigator.canShare && navigator.canShare({files:[p.file]})){
-        navigator.share({files:[p.file],title:p.filename.replace(/\.pdf$/,'')})
-          .catch(e=>{ if(!e || e.name!=='AbortError') v71DownloadReportPdf(); });
+      let canShareFiles=false;
+      try{ canShareFiles=!!(navigator.canShare && navigator.canShare({files:[p.file]})); }catch(e){}
+      if(canShareFiles){
+        try{
+          navigator.share({files:[p.file],title:p.filename.replace(/\.pdf$/,'')})
+            /* v73: التنزيل التلقائي بعد فشل المشاركة بيحصل من غير دوسة
+               مباشرة فالآيفون ممكن يمنعه — بنوجّهه لزرار «تنزيل». */
+            .catch(e=>{ if(!e || e.name!=='AbortError')
+              showToast('تعذر فتح المشاركة — دوس «تنزيل» وابعت الكشف من الملفات في واتساب.','error'); });
+        }catch(e){
+          showToast('تعذر فتح المشاركة — دوس «تنزيل» وابعت الكشف من الملفات في واتساب.','error');
+        }
       } else {
         v71DownloadReportPdf();
         showToast('الجهاز ده ما بيشاركش ملفات من المتصفح، فالكشف اتنزّل — ابعته من الملفات في واتساب.','info');
       }
     }
     function v71DownloadReportPdf(){
+      if(v73RefreshReportIfStale()) return;
       const p=window.__v71Pdf; if(!p) return;
       const url=URL.createObjectURL(p.blob), a=document.createElement('a');
       a.href=url; a.download=p.filename; document.body.appendChild(a); a.click(); a.remove();
@@ -12718,8 +12855,8 @@ service cloud.firestore {
         body.innerHTML=`<p class="text-[11px] text-slate-500 dark:text-slate-400">الحدود الحالية: ليمت 80% و95%، رصيد منخفض أقل من ${formatMoney(p.lowBalance)} ج.م لحساب له عمليات، آجل من ${p.oldDebtDays} يوم، سحابة 24 ساعة، جيميل 48 ساعة. تتغير من الخصوصية.</p>`+
           (alerts.length?alerts.map(a=>`<div class="p-3 rounded-2xl border ${a.level==='high'?'bg-rose-500/10 border-rose-500/40':'bg-amber-500/10 border-amber-500/30'} text-xs font-bold space-y-2">
             <div>${a.level==='high'?'🔴':'🟠'} ${escapeHtml(a.text)}</div>
-            <div class="flex gap-2"><button type="button" onclick="v59GoAlert('${a.view}','${a.customerName?encodeURIComponent(a.customerName):''}')" class="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">افتح</button>
-            ${a.customerName?`<button type="button" onclick="v59ShareStatement(decodeURIComponent('${encodeURIComponent(a.customerName)}'))" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white font-black">كشف PDF</button>`:''}</div></div>`).join('')
+            <div class="flex gap-2"><button type="button" onclick="v59GoAlert('${a.view}','${a.customerName?v73EncodeName(a.customerName):''}')" class="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">افتح</button>
+            ${a.customerName?`<button type="button" onclick="v59ShareStatement(decodeURIComponent('${v73EncodeName(a.customerName)}'))" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white font-black">كشف PDF</button>`:''}</div></div>`).join('')
           :'<div class="text-center py-8 text-xs text-slate-400">✅ مفيش تنبيهات دلوقتي.</div>');
       } else if(v59ToolsTab==='trash'){
         const items=appData.trashBin||[];
@@ -12743,7 +12880,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v72</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v74</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
@@ -12786,6 +12923,405 @@ service cloud.firestore {
           </div>`;
       }
     }
+
+    /* v74 STORE SYNC START */
+    /* ==================== v74: ربط طلبات موقع رزان (قراءة فقط) ====================
+       الاتجاه واحد: موقع رزان -> تبويب رزان. تطبيق Firebase منفصل باسم
+       razanStoreLink، وقراءة razan_orders بس؛ مفيش أي كتابة في مشروع المتجر.
+       الطلب القديم (اتعمل قبل لحظة أول تفعيل، أو تاريخه ناقص) ينتظر مراجعة
+       عشان ممكن يكون مسجل يدويًا. الجديد المؤكد يدخل وحده لو تكلفة كل بند
+       معروفة. البيع المستورد منفصل تمامًا عن الدرج والمحافظ وسجل الكاش. */
+    const V74_STORE_ADMIN_EMAILS = [
+    "aymanelshorbagi@gmail.com",
+    "ymnyabrahym752@gmail.com"
+    ];
+    const V74_STORE_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDVrj0pZA93Up4J_wf6agHLT0lx9cpUt8c",
+    authDomain: "razan-store-7585a.firebaseapp.com",
+    projectId: "razan-store-7585a",
+    storageBucket: "razan-store-7585a.firebasestorage.app",
+    messagingSenderId: "311504965319",
+    appId: "1:311504965319:web:e048a58c1fd1b64b2638e2"
+    };
+    const V74_STORE_STATUSES = ['pending','confirmed','shipped','delivered','cancelled'];
+    const V74_STORE_STATUS_AR = { pending:'قيد المراجعة', confirmed:'تم التأكيد', shipped:'تم الشحن', delivered:'تم التوصيل', cancelled:'ملغي في الموقع' };
+    let v74StoreCtx = null;
+    let v74StoreUser = null;
+    let v74StoreSyncInFlight = null;
+    let v74StoreSyncMessage = '';
+    let v74StoreAuthListenerReady = false;
+
+    function v74Round(n){ return Math.round((Number(n)||0)*100)/100; }
+    function v74Encode(v){ return encodeURIComponent(String(v||'')).replace(/'/g,'%27'); }
+    function v74DomKey(v){ return String(v||'').replace(/[^A-Za-z0-9_-]/g,'_'); }
+    function v74SafeStoreItems(items){
+      return (Array.isArray(items)?items:[]).slice(0,20).map(i=>({
+        productId:String((i&&i.productId)||''),
+        name:String((i&&i.name)||'منتج'),
+        variant:String((i&&i.variant)||''),
+        qty:Number(i&&i.qty)||0,
+        price:Number(i&&i.price)||0
+      }));
+    }
+    function v74SafeStoreOrder(raw){
+      raw = raw && typeof raw==='object' ? raw : {};
+      return {
+        orderId:String(raw.id||raw.orderId||''),
+        customerName:String(raw.customerName||''),
+        status:V74_STORE_STATUSES.includes(raw.status)?raw.status:'pending',
+        items:v74SafeStoreItems(raw.items),
+        subtotal:v74Round(raw.subtotal), discount:v74Round(raw.discount),
+        shipping:v74Round(raw.shipping), grandTotal:v74Round(raw.grandTotal),
+        depositRequired:v74Round(raw.depositRequired),
+        paidInFull:raw.paidInFull===true,
+        createdAtTs:Number(raw.createdAtTs)||0,
+        updatedAt:Number(raw.updatedAt)||0
+      };
+    }
+    function v74NormalizeStoreSync(raw){
+      raw = raw && typeof raw==='object' ? raw : {};
+      const links={};
+      if(raw.productLinks && typeof raw.productLinks==='object'){
+        Object.entries(raw.productLinks).slice(0,500).forEach(([k,v])=>{ if(k&&v) links[String(k)]=String(v); });
+      }
+      const seen=new Set(), review=[];
+      (Array.isArray(raw.reviewOrders)?raw.reviewOrders:[]).forEach(x=>{
+        const o=v74SafeStoreOrder(x); if(!o.orderId||seen.has(o.orderId)) return; seen.add(o.orderId);
+        review.push({...o, reason:['old','missing_cost','missing_date','invalid'].includes(x&&x.reason)?x.reason:'old'});
+      });
+      const sum=raw.lastSummary&&typeof raw.lastSummary==='object'?raw.lastSummary:null;
+      return {
+        enabledAt:Number(raw.enabledAt)||0,
+        lastSyncAt:Number(raw.lastSyncAt)||0,
+        productLinks:links,
+        reviewOrders:review.slice(0,500),
+        ignoredOrderIds:[...new Set((Array.isArray(raw.ignoredOrderIds)?raw.ignoredOrderIds:[]).map(String).filter(Boolean))].slice(0,1000),
+        lastSummary:sum?{imported:Number(sum.imported)||0,updated:Number(sum.updated)||0,old:Number(sum.old)||0,missingCost:Number(sum.missingCost)||0,review:Number(sum.review)||0}:null
+      };
+    }
+    function v74StoreOrderValid(o){
+      if(!/^#RZ-[0-9]{4,6}$/.test(o.orderId)) return false;
+      if(!o.items.length || o.items.some(i=>!i.productId||!(i.qty>0)||i.price<0)) return false;
+      if([o.subtotal,o.discount,o.shipping,o.grandTotal,o.depositRequired].some(n=>!Number.isFinite(n)||n<0)) return false;
+      if(o.discount>o.subtotal || o.depositRequired>o.grandTotal) return false;
+      return Math.abs(v74Round(o.subtotal-o.discount+o.shipping)-o.grandTotal)<=0.01;
+    }
+    function v74LinkedProduct(rz,storeProductId){
+      const sync=rz.storeSync||(rz.storeSync=v74NormalizeStoreSync(null));
+      const id=sync.productLinks[storeProductId];
+      return (rz.products||[]).find(p=>p.id===id) || (rz.products||[]).find(p=>p.storeProductId&&p.storeProductId===storeProductId) || null;
+    }
+    function v74MissingCostItems(rz,o){
+      const seen=new Set(), out=[];
+      for(const i of o.items){
+        if(seen.has(i.productId)) continue; seen.add(i.productId);
+        const p=v74LinkedProduct(rz,i.productId);
+        if(!p || !(Number(p.cost)>0)) out.push(i);
+      }
+      return out;
+    }
+    function v74StoreReceived(o){ return o.paidInFull ? o.grandTotal : Math.min(o.grandTotal,o.depositRequired); }
+    function v74ManualPaymentsTotal(s){ return v74Round((Array.isArray(s.payments)?s.payments:[]).reduce((a,p)=>a+(Number(p.amount)||0),0)); }
+    function v74ImportedReceived(storeReceived,manualTotal,grandTotal){
+      // الدفعة اليدوية والموقع ممكن يوصفوا نفس باقي الفلوس: نجمع بسقف
+      // الإجمالي، فخالص بعد دفعة يدوية ما يضاعفش، وإلغاء خالص يرجع اليدوي.
+      return v74Round(Math.min(Number(grandTotal)||0,(Number(storeReceived)||0)+(Number(manualTotal)||0)));
+    }
+    function v74CreateImportedSale(rz,o,now){
+      const cost=v74Round(o.items.reduce((a,i)=>a+(Number(v74LinkedProduct(rz,i.productId).cost)||0)*i.qty,0));
+      const storeReceived=v74StoreReceived(o);
+      const ts=o.createdAtTs||o.updatedAt||now||Date.now();
+      return {
+        id:'rzstore_'+o.orderId.replace(/[^A-Za-z0-9_-]/g,'_'),
+        productId:'', productName:'طلب موقع '+o.orderId, customerName:o.customerName,
+        qty:1, price:v74Round(o.subtotal-o.discount), cost,
+        shipCharged:o.shipping, shipPaid:0,
+        shipTxId:'', shipSourceId:'', shipSourceName:'',
+        received:storeReceived, receivedTxId:'', receivedSourceId:'', receivedSourceName:'',
+        paidInFull:storeReceived>=o.grandTotal, standalone:true, payments:[],
+        storeOrderId:o.orderId, storeStatus:o.status, storeReceived,
+        storeSubtotal:o.subtotal, storeDiscount:o.discount, storeShipping:o.shipping,
+        storeGrandTotal:o.grandTotal, storeDepositRequired:o.depositRequired,
+        storeItems:v74SafeStoreItems(o.items), storeCreatedAtTs:o.createdAtTs,
+        storeUpdatedAt:o.updatedAt, storeCancelledReview:false, storeConflict:'',
+        note:'', date:new Date(ts).toISOString(), createdAt:ts
+      };
+    }
+    function v74UpsertReview(rz,o,reason){
+      const sync=rz.storeSync, i=sync.reviewOrders.findIndex(x=>x.orderId===o.orderId);
+      const row={...v74SafeStoreOrder(o),reason};
+      if(i>=0) sync.reviewOrders[i]=row; else sync.reviewOrders.push(row);
+    }
+    function v74UpdateImportedSale(s,o){
+      const before=JSON.stringify(s);
+      s.storeStatus=o.status; s.storeUpdatedAt=o.updatedAt;
+      if(o.status==='cancelled'){
+        s.storeCancelledReview=true;
+        return JSON.stringify(s)!==before;
+      }
+      s.storeCancelledReview=false;
+      const moneySame=s.storeSubtotal===o.subtotal&&s.storeDiscount===o.discount&&s.storeShipping===o.shipping&&s.storeGrandTotal===o.grandTotal&&s.storeDepositRequired===o.depositRequired&&JSON.stringify(s.storeItems)===JSON.stringify(o.items);
+      if(!moneySame){
+        s.storeConflict='بنود أو فلوس الطلب اتغيرت في الموقع بعد الاستيراد، فالدفتر ما غيّرش الفلوس وحده.';
+        return JSON.stringify(s)!==before;
+      }
+      s.storeConflict=''; s.customerName=o.customerName;
+      s.storeReceived=v74StoreReceived(o);
+      s.received=v74ImportedReceived(s.storeReceived,v74ManualPaymentsTotal(s),o.grandTotal);
+      s.paidInFull=s.received>=o.grandTotal;
+      return JSON.stringify(s)!==before;
+    }
+    function v74ApplyStoreOrders(rz,rawOrders,now){
+      rz.storeSync=rz.storeSync||v74NormalizeStoreSync(null);
+      const sync=rz.storeSync;
+      const summary={imported:0,updated:0,old:0,missingCost:0,review:0,pending:0,cancelled:0,ignored:0};
+      const orders=(Array.isArray(rawOrders)?rawOrders:[]).map(v74SafeStoreOrder).filter(o=>o.orderId)
+        .sort((a,b)=>(a.createdAtTs||0)-(b.createdAtTs||0));
+      for(const o of orders){
+        const existing=(rz.sales||[]).find(s=>s.storeOrderId===o.orderId);
+        if(existing){ if(v74UpdateImportedSale(existing,o)) summary.updated++; continue; }
+        if(sync.ignoredOrderIds.includes(o.orderId)){ summary.ignored++; continue; }
+        if(o.status==='pending'||o.status==='cancelled'){
+          sync.reviewOrders=sync.reviewOrders.filter(x=>x.orderId!==o.orderId);
+          summary[o.status]++; continue;
+        }
+        if(!v74StoreOrderValid(o)){ v74UpsertReview(rz,o,'invalid'); continue; }
+        if(!o.createdAtTs){ v74UpsertReview(rz,o,'missing_date'); continue; }
+        if(!sync.enabledAt || o.createdAtTs<sync.enabledAt){ v74UpsertReview(rz,o,'old'); continue; }
+        if(v74MissingCostItems(rz,o).length){ v74UpsertReview(rz,o,'missing_cost'); continue; }
+        rz.sales.unshift(v74CreateImportedSale(rz,o,now));
+        sync.reviewOrders=sync.reviewOrders.filter(x=>x.orderId!==o.orderId);
+        summary.imported++;
+      }
+      summary.old=sync.reviewOrders.filter(o=>o.reason==='old'||o.reason==='missing_date').length;
+      summary.missingCost=sync.reviewOrders.filter(o=>v74MissingCostItems(rz,o).length).length;
+      summary.review=sync.reviewOrders.length;
+      sync.lastSummary={imported:summary.imported,updated:summary.updated,old:summary.old,missingCost:summary.missingCost,review:summary.review};
+      return summary;
+    }
+    function v74RetryNewReviewOrders(rz){
+      let n=0;
+      for(const o of [...rz.storeSync.reviewOrders]){
+        if(o.reason!=='missing_cost'||!v74StoreOrderValid(o)||v74MissingCostItems(rz,o).length) continue;
+        if((rz.sales||[]).some(s=>s.storeOrderId===o.orderId)) continue;
+        rz.sales.unshift(v74CreateImportedSale(rz,o,Date.now()));
+        rz.storeSync.reviewOrders=rz.storeSync.reviewOrders.filter(x=>x.orderId!==o.orderId); n++;
+      }
+      return n;
+    }
+    function v74StoreAdminOk(user){
+      return !!user && user.emailVerified===true && V74_STORE_ADMIN_EMAILS.map(e=>e.toLowerCase()).includes(String(user.email||'').trim().toLowerCase());
+    }
+    function v74InitStoreFirebase(){
+      if(v74StoreCtx) return v74StoreCtx;
+      if(typeof firebase==='undefined' || !firebase.auth) throw Object.assign(new Error('Firebase Auth غير محملة'),{code:'v74/sdk'});
+      const app=(firebase.apps||[]).find(a=>a.name==='razanStoreLink') || firebase.initializeApp(V74_STORE_FIREBASE_CONFIG,'razanStoreLink');
+      v74StoreCtx={app,auth:firebase.auth(app),db:firebase.firestore(app)};
+      if(!v74StoreAuthListenerReady){
+        v74StoreAuthListenerReady=true;
+        v74StoreCtx.auth.onAuthStateChanged(user=>{
+          v74StoreUser=v74StoreAdminOk(user)?user:null;
+          if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+        });
+      }
+      return v74StoreCtx;
+    }
+    function v74StoreErrorText(e){
+      const code=String((e&&e.code)||'');
+      if(code==='auth/unauthorized-domain') return `دومين الدفتر (${location.hostname}) مش مضاف في Firebase رزان. افتح Firebase Console لمشروع رزان ← Authentication ← Settings ← Authorized domains ← Add domain، واكتب ${location.hostname} بس من غير https، وبعدين جرّب تاني.`;
+      if(code==='auth/popup-blocked') return 'سفاري قفل نافذة جوجل. اسمح بالنوافذ المنبثقة للموقع ده ودوس الربط تاني مباشرة.';
+      if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request') return 'نافذة جوجل اتقفلت قبل تسجيل الدخول. مفيش فلوس اتغيرت.';
+      if(code.includes('permission-denied')) return 'Firebase رفض قراءة الطلبات. اتأكد إنك داخل بحساب أدمن رزان الموثق. مفيش فلوس اتغيرت.';
+      if(code.includes('network')||code.includes('unavailable')||code==='v74/timeout') return 'النت أو Firebase ما ردش في الوقت. مفيش فلوس اتغيرت، جرّب المزامنة تاني.';
+      if(code==='v74/not-admin') return 'الحساب ده مش من أدمن رزان، فالربط اتقفل ومفيش فلوس اتغيرت.';
+      return 'تعذرت مزامنة طلبات الموقع. مفيش فلوس اتغيرت.'+(code?' ['+code+']':'');
+    }
+    function v74WithTimeout(p,ms){
+      return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'v74/timeout'})),ms))]);
+    }
+    async function v74FetchAndApplyStoreOrders(ctx){
+      const rz=getRazanData();
+      if(!rz.storeSync.enabledAt){ rz.storeSync.enabledAt=Date.now(); persistDataAndSync({skipUndo:true}); }
+      const snap=await v74WithTimeout(ctx.db.collection('razan_orders').get(),15000);
+      const raw=[]; snap.forEach(d=>raw.push(d.data()));
+      const summary=v74ApplyStoreOrders(rz,raw,Date.now());
+      rz.storeSync.lastSyncAt=Date.now();
+      v74StoreSyncMessage='';
+      persistDataAndSync();
+      renderAll();
+      showToast(`مزامنة الموقع خلصت: ${summary.imported} جديد، ${summary.updated} تحديث، ${summary.review} للمراجعة.`,'success');
+      return summary;
+    }
+    function v74RunStoreSync(start){
+      if(v74StoreSyncInFlight) return v74StoreSyncInFlight;
+      v74StoreSyncInFlight=Promise.resolve().then(start).catch(e=>{
+        v74StoreSyncMessage=v74StoreErrorText(e);
+        if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+        showToast(v74StoreSyncMessage,'error');
+        return null;
+      }).finally(()=>{
+        v74StoreSyncInFlight=null;
+        if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+      });
+      if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+      return v74StoreSyncInFlight;
+    }
+    function v74StoreSyncClick(){
+      if(v74StoreSyncInFlight) return v74StoreSyncInFlight;
+      let ctx;
+      try{ ctx=v74InitStoreFirebase(); }catch(e){ v74StoreSyncMessage=v74StoreErrorText(e); v74RenderStoreSync(getRazanData()); return; }
+      const user=ctx.auth.currentUser;
+      if(v74StoreAdminOk(user)){ v74StoreUser=user; return v74RunStoreSync(()=>v74FetchAndApplyStoreOrders(ctx)); }
+      // Popup من الضغطة مباشرة: redirect عبر دومين مختلف بيبوظ في سفاري
+      // بسبب حظر تخزين الطرف التالت، وده نفس أسلوب موقع رزان.
+      const provider=new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      const popup=ctx.auth.signInWithPopup(provider);
+      return v74RunStoreSync(async()=>{
+        const res=await popup;
+        if(!v74StoreAdminOk(res&&res.user)){ await ctx.auth.signOut(); throw Object.assign(new Error('not admin'),{code:'v74/not-admin'}); }
+        v74StoreUser=res.user;
+        return v74FetchAndApplyStoreOrders(ctx);
+      });
+    }
+    function v74MaybeAutoStoreSync(){
+      const rz=getRazanData();
+      if(!rz.storeSync.enabledAt || v74StoreSyncInFlight) return;
+      const ctx=v74InitStoreFirebase();
+      if(rz.storeSync.lastSyncAt && Date.now()-rz.storeSync.lastSyncAt<5*60000) return;
+      const go=()=>{ if(v74StoreAdminOk(ctx.auth.currentUser)){ v74StoreUser=ctx.auth.currentUser; v74RunStoreSync(()=>v74FetchAndApplyStoreOrders(ctx)); } };
+      if(ctx.auth.currentUser) go();
+      else { const off=ctx.auth.onAuthStateChanged(()=>{ off(); go(); }); }
+    }
+    async function v74StoreSignOut(){
+      try{ const ctx=v74InitStoreFirebase(); await ctx.auth.signOut(); }catch(_){}
+      v74StoreUser=null; v74StoreSyncMessage='اتسجل خروج ربط الموقع. البيانات المستوردة زي ما هي.';
+      v74RenderStoreSync(getRazanData());
+    }
+    function v74ReviewReasonAr(o,rz){
+      if(o.reason==='invalid') return 'فلوس أو بنود الطلب مش مظبوطة، فمش هيدخل الفلوس.';
+      if(o.reason==='missing_date') return 'تاريخ إنشاء الطلب ناقص، فمحتاج قرارك.';
+      if(o.reason==='old') return 'طلب كان موجود قبل الربط، ممكن يكون مسجل يدويًا.';
+      return 'طلب جديد مستني تكلفة.';
+    }
+    function v74ExactNameSuggestion(rz,item){
+      const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase();
+      const m=(rz.products||[]).filter(p=>Number(p.cost)>0&&norm(p.name)===norm(item.name));
+      return m.length===1?m[0].id:'';
+    }
+    function v74RenderStoreSync(rz){
+      const status=document.getElementById('razanStoreSyncStatus'); if(!status) return;
+      rz=rz||getRazanData(); const sync=rz.storeSync||(rz.storeSync=v74NormalizeStoreSync(null));
+      const btn=document.getElementById('razanStoreSyncBtn'), out=document.getElementById('razanStoreSignOutBtn');
+      const busy=!!v74StoreSyncInFlight;
+      if(btn){ btn.disabled=busy; btn.textContent=busy?'جاري مزامنة طلبات الموقع...':(sync.enabledAt?'مزامنة طلبات الموقع دلوقتي':'ربط ومزامنة طلبات الموقع'); }
+      if(out) out.classList.toggle('hidden',!v74StoreUser);
+      status.textContent=v74StoreSyncMessage || (!sync.enabledAt?'الربط لسه ما اتفعّلش. أول دوسة هتسجل دخول أدمن رزان بجوجل، والطلبات الموجودة وقتها هتروح للمراجعة مش للفلوس.':
+        (v74StoreUser?'متصل بحساب أدمن رزان. ':'الربط متفعل. ')+(sync.lastSyncAt?'آخر مزامنة: '+new Date(sync.lastSyncAt).toLocaleString('ar-EG')+'.':'لسه مفيش مزامنة ناجحة.'));
+      const sum=document.getElementById('razanStoreSyncSummary');
+      if(sum){
+        const missing=sync.reviewOrders.filter(o=>v74MissingCostItems(rz,o).length).length;
+        const old=sync.reviewOrders.filter(o=>o.reason==='old'||o.reason==='missing_date').length;
+        sum.textContent=sync.enabledAt?`للمراجعة: ${sync.reviewOrders.length} • قديم/تاريخ ناقص: ${old} • ناقص تكلفة: ${missing}${sync.lastSummary?` • آخر مزامنة دخلت ${sync.lastSummary.imported} وحدّثت ${sync.lastSummary.updated}`:''}`:'';
+      }
+      const list=document.getElementById('razanStoreReviewList'); if(!list) return;
+      if(!sync.reviewOrders.length){ list.innerHTML=sync.enabledAt?'<div class="text-[11px] text-slate-400">مفيش طلبات موقع مستنية مراجعة.</div>':''; return; }
+      list.innerHTML='<h4 class="text-xs font-black pt-1">طلبات موقع تحتاج مراجعة</h4>'+sync.reviewOrders.slice(0,30).map(o=>{
+        const missing=v74MissingCostItems(rz,o);
+        const controls=missing.map(i=>{
+          const key=v74DomKey(o.orderId+'_'+i.productId), suggested=v74ExactNameSuggestion(rz,i);
+          const options=(rz.products||[]).filter(p=>Number(p.cost)>0).map(p=>`<option value="${escapeHtml(p.id)}" ${p.id===suggested?'selected':''}>${escapeHtml(p.name)} — تكلفة ${formatMoney(p.cost)}</option>`).join('');
+          return `<div class="p-2.5 rounded-xl bg-white dark:bg-[#111827] border border-amber-500/30 space-y-2">
+            <div class="text-[11px] font-black">تكلفة ناقصة: ${escapeHtml(i.name)}${suggested?' • فيه اسم مطابق مقترح، راجعه قبل الربط':''}</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="v74Link_${key}" class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold"><option value="">اختار منتج دفتر موجود</option>${options}</select>
+              <button type="button" onclick="v74LinkStoreProduct('${v74Encode(o.orderId)}','${v74Encode(i.productId)}')" class="min-h-[44px] px-4 rounded-xl bg-sky-600 text-white text-xs font-black">اربط المختار</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="v74Cost_${key}" type="number" inputmode="decimal" min="0" step="any" placeholder="أو اكتب تكلفة القطعة" class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-black num-inline" />
+              <button type="button" onclick="v74CreateStoreProduct('${v74Encode(o.orderId)}','${v74Encode(i.productId)}')" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-xs font-black">إنشاء وربط</button>
+            </div></div>`;
+        }).join('');
+        return `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-xs">${escapeHtml(o.orderId)} — ${escapeHtml(o.customerName)}</strong><span class="text-[10px] font-black px-2 py-1 rounded-full bg-pink-500/10 text-pink-700 dark:text-pink-300">${V74_STORE_STATUS_AR[o.status]||escapeHtml(o.status)}${o.paidInFull?' • ✅ خالص':''}</span></div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${o.items.map(i=>`${escapeHtml(i.name)}${i.variant?' ('+escapeHtml(i.variant)+')':''} × ${i.qty}`).join(' • ')}<br>الإجمالي ${formatMoney(o.grandTotal)} ج.م • مستلم من الموقع ${formatMoney(v74StoreReceived(o))} ج.م • ${escapeHtml(v74ReviewReasonAr(o,rz))}</div>
+          ${controls}
+          <div class="flex gap-2">
+            <button type="button" ${missing.length||o.reason==='invalid'?'disabled':''} onclick="v74ImportReviewOrder('${v74Encode(o.orderId)}')" class="flex-1 min-h-[44px] rounded-xl bg-pink-600 text-white text-xs font-black disabled:opacity-40">استيراد الطلب</button>
+            <button type="button" onclick="v74IgnoreReviewOrder('${v74Encode(o.orderId)}')" class="min-h-[44px] px-4 rounded-xl bg-slate-100 dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-xs font-black">تجاهل</button>
+          </div></div>`;
+      }).join('')+(sync.reviewOrders.length>30?`<div class="text-[11px] text-slate-400">ظاهر أول 30 من ${sync.reviewOrders.length}، خلص دول وهيظهر اللي بعدهم.</div>`:'');
+    }
+    function v74AfterProductLink(rz){
+      const n=v74RetryNewReviewOrders(rz);
+      persistDataAndSync(); renderAll();
+      showToast(n?`اتربطت التكلفة ودخل ${n} طلب جديد.`:'اتربطت التكلفة. الطلب القديم لسه محتاج دوسة استيراد منك.','success');
+    }
+    function v74LinkStoreProduct(orderEnc,productEnc){
+      const rz=getRazanData(), orderId=decodeURIComponent(orderEnc), storeId=decodeURIComponent(productEnc);
+      const sel=document.getElementById('v74Link_'+v74DomKey(orderId+'_'+storeId));
+      const p=(rz.products||[]).find(x=>x.id===(sel&&sel.value));
+      if(!p||!(Number(p.cost)>0)){ showToast('اختار منتج دفتر تكلفته أكبر من صفر.','error'); return; }
+      rz.storeSync.productLinks[storeId]=p.id; p.storeProductId=storeId;
+      v74AfterProductLink(rz);
+    }
+    function v74CreateStoreProduct(orderEnc,productEnc){
+      const rz=getRazanData(), orderId=decodeURIComponent(orderEnc), storeId=decodeURIComponent(productEnc);
+      const o=rz.storeSync.reviewOrders.find(x=>x.orderId===orderId);
+      const item=o&&o.items.find(i=>i.productId===storeId); if(!item) return;
+      const input=document.getElementById('v74Cost_'+v74DomKey(orderId+'_'+storeId));
+      const cost=v74Round(input&&input.value);
+      if(!(cost>0)){ showToast('اكتب تكلفة قطعة أكبر من صفر.','error'); return; }
+      const p={id:'rzp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:item.name,cost,price:item.price,note:'مربوط بمنتج موقع رزان',storeProductId:storeId,createdAt:Date.now()};
+      rz.products.unshift(p); rz.storeSync.productLinks[storeId]=p.id;
+      v74AfterProductLink(rz);
+    }
+    function v74ImportReviewOrder(orderEnc){
+      const rz=getRazanData(), orderId=decodeURIComponent(orderEnc);
+      const o=rz.storeSync.reviewOrders.find(x=>x.orderId===orderId); if(!o) return;
+      if(!v74StoreOrderValid(o)){ showToast('فلوس أو بنود الطلب مش مظبوطة، فمش هيدخل.','error'); return; }
+      if(v74MissingCostItems(rz,o).length){ showToast('لسه فيه تكلفة ناقصة.','error'); return; }
+      if(!(rz.sales||[]).some(s=>s.storeOrderId===orderId)) rz.sales.unshift(v74CreateImportedSale(rz,o,Date.now()));
+      rz.storeSync.reviewOrders=rz.storeSync.reviewOrders.filter(x=>x.orderId!==orderId);
+      persistDataAndSync(); renderAll(); showToast('تم استيراد طلب الموقع في حساب رزان المنفصل.','success');
+    }
+    function v74IgnoreReviewOrder(orderEnc){
+      const rz=getRazanData(), orderId=decodeURIComponent(orderEnc);
+      if(!rz.storeSync.ignoredOrderIds.includes(orderId)) rz.storeSync.ignoredOrderIds.push(orderId);
+      rz.storeSync.reviewOrders=rz.storeSync.reviewOrders.filter(x=>x.orderId!==orderId);
+      persistDataAndSync(); renderAll(); showToast('تم تجاهل الطلب، ومش هيرجع وحده في المزامنة.','info');
+    }
+    function v74ImportedSaleHtml(s){
+      const items=(s.storeItems||[]).map(i=>`${escapeHtml(i.name)}${i.variant?' ('+escapeHtml(i.variant)+')':''} × ${i.qty}`).join(' • ');
+      return `<div class="mt-1.5 space-y-1.5">
+        <div class="text-[10px] font-black text-pink-700 dark:text-pink-300">🔗 موقع رزان • ${escapeHtml(V74_STORE_STATUS_AR[s.storeStatus]||s.storeStatus||'')} • مستلم موقع ${formatMoney(s.storeReceived)} ج.م</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">${items}</div>
+        ${s.storeCancelledReview?`<div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[10px] font-bold text-rose-700 dark:text-rose-300">الطلب اتلغى في الموقع، والدفتر ما حذفش فلوسه وحده. راجع الفلوس واختار:
+          <div class="flex gap-2 mt-1.5"><button type="button" onclick="deleteRazanSale('${escapeHtml(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-rose-600 text-white font-black">حذف البيع</button><button type="button" onclick="v74DismissCancelled('${v74Encode(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">سيبه زي ما هو</button></div></div>`:''}
+        ${s.storeConflict?`<div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300">${escapeHtml(s.storeConflict)}</div>`:''}
+        <button type="button" onclick="v74OpenStoreShipPaid('${v74Encode(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-black">🚚 شحن الشركة: ${formatMoney(s.shipPaid)} ج.م</button>
+      </div>`;
+    }
+    function v74DismissCancelled(saleEnc){
+      const s=getRazanData().sales.find(x=>x.id===decodeURIComponent(saleEnc)); if(!s) return;
+      s.storeCancelledReview=false; persistDataAndSync(); renderAll();
+    }
+    function v74OpenStoreShipPaid(saleEnc){
+      const s=getRazanData().sales.find(x=>x.id===decodeURIComponent(saleEnc)); if(!s) return;
+      document.getElementById('razanStoreShipSaleId').value=s.id;
+      document.getElementById('razanStoreShipInfo').textContent=`${s.storeOrderId} — ${s.customerName||''} — الشحن اللي على العميلة ${formatMoney(s.shipCharged)} ج.م.`;
+      document.getElementById('razanStoreShipPaidInput').value=Number(s.shipPaid)||0;
+      document.getElementById('razanStoreShipModal').classList.remove('hidden');
+    }
+    function v74SubmitStoreShipPaid(){
+      const s=getRazanData().sales.find(x=>x.id===document.getElementById('razanStoreShipSaleId').value); if(!s) return;
+      const amount=v74Round(document.getElementById('razanStoreShipPaidInput').value);
+      if(amount<0){ showToast('شحن الشركة مينفعش يكون بالسالب.','error'); return; }
+      s.shipPaid=amount; persistDataAndSync(); closeModal('razanStoreShipModal'); renderAll();
+      showToast('تم حفظ شحن الشركة مرة واحدة في حساب رزان المنفصل.','success');
+    }
+    /* v74 STORE SYNC END */
+
     function initV59(){
       v59ApplyHideBalances(); updateAlertsBadge();
       let hiddenAt=0;
