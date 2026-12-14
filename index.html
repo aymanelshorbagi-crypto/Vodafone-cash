@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v74</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v75</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v74</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v75</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -4553,6 +4553,9 @@ service cloud.firestore {
       if (msg) showToast(msg, 'success');
       checkCloudForNewerBackup();
       maybeSendDailyEmailBackup();
+      // v75: جهز Firebase Auth لمتجر رزان بعد الفتح بوقت قصير، من غير قراءة
+      // طلبات، عشان ضغطة جوجل بعد كده ما تستناش تهيئة iframe وتفقد إذن Safari.
+      setTimeout(() => { try { v75PrewarmStoreAuth(); } catch (_) {} }, 600);
     }
 
     /* ---- تنبيه تصفير الليمت الشهري: مرة واحدة مع أول فتح في الشهر الجديد ---- */
@@ -11272,7 +11275,7 @@ service cloud.firestore {
 
     function switchView(viewName) {
       currentViewName = viewName;
-      if (viewName === 'razan') setTimeout(() => { try { v74MaybeAutoStoreSync(); } catch (_) {} }, 0);
+      if (viewName === 'razan') setTimeout(() => { try { v75PrewarmStoreAuth(); v74MaybeAutoStoreSync(); } catch (_) {} }, 0);
       triggerNavSweep();
       restoreDropdownSections();
       document.querySelectorAll('.app-view').forEach(sec => {
@@ -12880,7 +12883,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v74</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v75</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
@@ -12950,6 +12953,15 @@ service cloud.firestore {
     let v74StoreSyncInFlight = null;
     let v74StoreSyncMessage = '';
     let v74StoreAuthListenerReady = false;
+    // v75: جاهزية Auth منفصلة عن وجود مستخدم. أول onAuthStateChanged هي
+    // الإشارة إن تهيئة Firebase والجلسة خلصت؛ قبلها لا نفتح popup أصلًا.
+    let v75StoreAuthReady = false;
+    let v75StoreAuthError = null;
+    let v75StoreAuthTimer = null;
+    let v75StoreAuthResetInFlight = null;
+    let v75StoreLateSyncPending = false;
+    let v75StoreAuthReadyTimeoutMs = 12000;
+    let v75StorePopupTimeoutMs = 45000;
 
     function v74Round(n){ return Math.round((Number(n)||0)*100)/100; }
     function v74Encode(v){ return encodeURIComponent(String(v||'')).replace(/'/g,'%27'); }
@@ -13116,15 +13128,72 @@ service cloud.firestore {
       if(v74StoreCtx) return v74StoreCtx;
       if(typeof firebase==='undefined' || !firebase.auth) throw Object.assign(new Error('Firebase Auth غير محملة'),{code:'v74/sdk'});
       const app=(firebase.apps||[]).find(a=>a.name==='razanStoreLink') || firebase.initializeApp(V74_STORE_FIREBASE_CONFIG,'razanStoreLink');
-      v74StoreCtx={app,auth:firebase.auth(app),db:firebase.firestore(app)};
+      const provider=new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      v74StoreCtx={app,auth:firebase.auth(app),db:firebase.firestore(app),provider};
+      const ctx=v74StoreCtx;
       if(!v74StoreAuthListenerReady){
         v74StoreAuthListenerReady=true;
-        v74StoreCtx.auth.onAuthStateChanged(user=>{
+        clearTimeout(v75StoreAuthTimer);
+        v75StoreAuthTimer=setTimeout(()=>{
+          if(v74StoreCtx!==ctx || v75StoreAuthReady) return;
+          v75StoreAuthError=Object.assign(new Error('auth readiness timeout'),{code:'v75/auth-timeout'});
+          if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+        },v75StoreAuthReadyTimeoutMs);
+        ctx.auth.onAuthStateChanged(user=>{
+          if(v74StoreCtx!==ctx) return;
+          v75StoreAuthReady=true;
+          v75StoreAuthError=null;
+          clearTimeout(v75StoreAuthTimer);
           v74StoreUser=v74StoreAdminOk(user)?user:null;
+          if(v75StoreLateSyncPending && user && !v74StoreAdminOk(user)){
+            v75StoreLateSyncPending=false;
+            v74StoreSyncMessage=v74StoreErrorText(Object.assign(new Error('not admin'),{code:'v74/not-admin'}));
+            Promise.resolve(ctx.auth.signOut()).catch(()=>{});
+          }
+          if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+          if(v75StoreLateSyncPending && v74StoreAdminOk(user) && !v74StoreSyncInFlight){
+            v75StoreLateSyncPending=false;
+            v74RunStoreSync(()=>v74FetchAndApplyStoreOrders(ctx));
+          } else if(typeof currentViewName!=='undefined' && currentViewName==='razan' && !v74StoreSyncInFlight){
+            setTimeout(()=>{ try{ v74MaybeAutoStoreSync(); }catch(_){} },0);
+          }
+        },e=>{
+          if(v74StoreCtx!==ctx) return;
+          v75StoreAuthReady=false;
+          v75StoreAuthError=e||Object.assign(new Error('auth error'),{code:'v75/auth-error'});
+          clearTimeout(v75StoreAuthTimer);
           if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
         });
       }
       return v74StoreCtx;
+    }
+    function v75PrewarmStoreAuth(){
+      if(v75StoreAuthResetInFlight) return null;
+      try{ return v74InitStoreFirebase(); }
+      catch(e){
+        v75StoreAuthReady=false;
+        v75StoreAuthError=e;
+        if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+        return null;
+      }
+    }
+    function v75ResetStoreAuth(){
+      if(v75StoreAuthResetInFlight) return v75StoreAuthResetInFlight;
+      const old=v74StoreCtx;
+      v74StoreCtx=null; v74StoreUser=null; v74StoreAuthListenerReady=false;
+      v75StoreAuthReady=false; v75StoreAuthError=null; v75StoreLateSyncPending=false;
+      clearTimeout(v75StoreAuthTimer);
+      v75StoreAuthResetInFlight=(async()=>{
+        try{ if(old&&old.app&&old.app.delete) await v74WithTimeout(old.app.delete(),5000); }catch(_){}
+        v75StoreAuthResetInFlight=null;
+        v75PrewarmStoreAuth();
+      })().finally(()=>{
+        v75StoreAuthResetInFlight=null;
+        if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+      });
+      if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
+      return v75StoreAuthResetInFlight;
     }
     function v74StoreErrorText(e){
       const code=String((e&&e.code)||'');
@@ -13134,10 +13203,31 @@ service cloud.firestore {
       if(code.includes('permission-denied')) return 'Firebase رفض قراءة الطلبات. اتأكد إنك داخل بحساب أدمن رزان الموثق. مفيش فلوس اتغيرت.';
       if(code.includes('network')||code.includes('unavailable')||code==='v74/timeout') return 'النت أو Firebase ما ردش في الوقت. مفيش فلوس اتغيرت، جرّب المزامنة تاني.';
       if(code==='v74/not-admin') return 'الحساب ده مش من أدمن رزان، فالربط اتقفل ومفيش فلوس اتغيرت.';
+      if(code==='v74/sdk') return 'Firebase ما اتحملتش، غالبًا النت كان مقطوع وقت فتح الدفتر. اتأكد من النت ودوس إعادة التجهيز، ولو فضلت كده اقفل البرنامج وافتحه. مفيش فلوس اتغيرت.';
+      if(code==='v75/auth-timeout'||code==='v75/auth-error') return 'تجهيز تسجيل جوجل ما خلصش. اتأكد من النت ودوس إعادة التجهيز؛ مش هنفتح نافذة جوجل قبل ما Auth تبقى جاهزة. مفيش فلوس اتغيرت.';
+      if(code==='v75/popup-timeout') return 'نافذة جوجل ما ردتش في المهلة، فرجعنا الزرار بدل ما يفضل معلق. مفيش فلوس اتغيرت لحد دلوقتي، ولو تسجيل الدخول كمل متأخر هنزامن مرة واحدة بس. لو الدفتر مفتوح كتطبيق من الشاشة الرئيسية وفضلت النافذة ما تظهرش، فدي حدود نافذة جوجل في iOS ومحتاجة تهيئة دومين أو وسيط، وما تمسحش بيانات الموقع.';
+      if(code==='auth/operation-not-supported-in-this-environment') return 'iOS رفض نافذة تسجيل جوجل في طريقة فتح الدفتر دي. مفيش فلوس اتغيرت، وما تمسحش بيانات الموقع.';
       return 'تعذرت مزامنة طلبات الموقع. مفيش فلوس اتغيرت.'+(code?' ['+code+']':'');
     }
     function v74WithTimeout(p,ms){
       return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'v74/timeout'})),ms))]);
+    }
+    function v75PopupWithTimeout(ctx,popup){
+      let timer=null, timedOut=false;
+      Promise.resolve(popup).then(()=>{},()=>{ if(timedOut) v75StoreLateSyncPending=false; });
+      return Promise.race([
+        Promise.resolve(popup),
+        new Promise((resolve,rej)=>{
+          timer=setTimeout(()=>{
+            timedOut=true;
+            // أحيانًا الجلسة توصل وpromise النافذة تفضل معلقة؛ الجلسة الأدمن
+            // الحالية دليل كفاية ونكمل مرة واحدة من نفس المزامنة.
+            if(v74StoreAdminOk(ctx.auth.currentUser)){ resolve({user:ctx.auth.currentUser}); return; }
+            v75StoreLateSyncPending=true;
+            rej(Object.assign(new Error('popup timeout'),{code:'v75/popup-timeout'}));
+          },v75StorePopupTimeoutMs);
+        })
+      ]).finally(()=>clearTimeout(timer));
     }
     async function v74FetchAndApplyStoreOrders(ctx){
       const rz=getRazanData();
@@ -13154,6 +13244,7 @@ service cloud.firestore {
     }
     function v74RunStoreSync(start){
       if(v74StoreSyncInFlight) return v74StoreSyncInFlight;
+      v75StoreLateSyncPending=false;
       v74StoreSyncInFlight=Promise.resolve().then(start).catch(e=>{
         v74StoreSyncMessage=v74StoreErrorText(e);
         if(document.getElementById('razanStoreSyncStatus')) v74RenderStoreSync(getRazanData());
@@ -13168,17 +13259,25 @@ service cloud.firestore {
     }
     function v74StoreSyncClick(){
       if(v74StoreSyncInFlight) return v74StoreSyncInFlight;
-      let ctx;
-      try{ ctx=v74InitStoreFirebase(); }catch(e){ v74StoreSyncMessage=v74StoreErrorText(e); v74RenderStoreSync(getRazanData()); return; }
+      if(v75StoreAuthResetInFlight) return v75StoreAuthResetInFlight;
+      if(v75StoreAuthError) return v75ResetStoreAuth();
+      const ctx=v74StoreCtx || v75PrewarmStoreAuth();
+      if(!ctx || !v75StoreAuthReady){
+        // لا popup قبل أول onAuthStateChanged: التهيئة جوه الضغطة كانت ممكن
+        // تستهلك إذن Safari قبل window.open فتفضل promise معلقة بلا نافذة.
+        v74RenderStoreSync(getRazanData());
+        return null;
+      }
       const user=ctx.auth.currentUser;
       if(v74StoreAdminOk(user)){ v74StoreUser=user; return v74RunStoreSync(()=>v74FetchAndApplyStoreOrders(ctx)); }
-      // Popup من الضغطة مباشرة: redirect عبر دومين مختلف بيبوظ في سفاري
-      // بسبب حظر تخزين الطرف التالت، وده نفس أسلوب موقع رزان.
-      const provider=new firebase.auth.GoogleAuthProvider();
-      provider.setCustomParameters({prompt:'select_account'});
-      const popup=ctx.auth.signInWithPopup(provider);
+      // Auth والprovider جاهزين من قبل الضغطة، والpopup أول عمل حقيقي هنا.
+      // لا redirect عبر authDomain مختلف: حظر تخزين الطرف التالت في Safari
+      // يكسره من غير proxy/custom authDomain.
+      let popup;
+      try{ popup=ctx.auth.signInWithPopup(ctx.provider); }
+      catch(e){ v74StoreSyncMessage=v74StoreErrorText(e); v74RenderStoreSync(getRazanData()); return null; }
       return v74RunStoreSync(async()=>{
-        const res=await popup;
+        const res=await v75PopupWithTimeout(ctx,popup);
         if(!v74StoreAdminOk(res&&res.user)){ await ctx.auth.signOut(); throw Object.assign(new Error('not admin'),{code:'v74/not-admin'}); }
         v74StoreUser=res.user;
         return v74FetchAndApplyStoreOrders(ctx);
@@ -13187,11 +13286,10 @@ service cloud.firestore {
     function v74MaybeAutoStoreSync(){
       const rz=getRazanData();
       if(!rz.storeSync.enabledAt || v74StoreSyncInFlight) return;
-      const ctx=v74InitStoreFirebase();
+      const ctx=v74StoreCtx || v75PrewarmStoreAuth();
+      if(!ctx || !v75StoreAuthReady) return;
       if(rz.storeSync.lastSyncAt && Date.now()-rz.storeSync.lastSyncAt<5*60000) return;
-      const go=()=>{ if(v74StoreAdminOk(ctx.auth.currentUser)){ v74StoreUser=ctx.auth.currentUser; v74RunStoreSync(()=>v74FetchAndApplyStoreOrders(ctx)); } };
-      if(ctx.auth.currentUser) go();
-      else { const off=ctx.auth.onAuthStateChanged(()=>{ off(); go(); }); }
+      if(v74StoreAdminOk(ctx.auth.currentUser)){ v74StoreUser=ctx.auth.currentUser; v74RunStoreSync(()=>v74FetchAndApplyStoreOrders(ctx)); }
     }
     async function v74StoreSignOut(){
       try{ const ctx=v74InitStoreFirebase(); await ctx.auth.signOut(); }catch(_){}
@@ -13214,10 +13312,16 @@ service cloud.firestore {
       rz=rz||getRazanData(); const sync=rz.storeSync||(rz.storeSync=v74NormalizeStoreSync(null));
       const btn=document.getElementById('razanStoreSyncBtn'), out=document.getElementById('razanStoreSignOutBtn');
       const busy=!!v74StoreSyncInFlight;
-      if(btn){ btn.disabled=busy; btn.textContent=busy?'جاري مزامنة طلبات الموقع...':(sync.enabledAt?'مزامنة طلبات الموقع دلوقتي':'ربط ومزامنة طلبات الموقع'); }
+      const preparing=!busy && !v75StoreAuthReady && !v75StoreAuthError && (!!v74StoreCtx || !!v75StoreAuthResetInFlight);
+      if(btn){
+        btn.disabled=busy || preparing;
+        btn.textContent=busy?'جاري مزامنة طلبات الموقع...':(preparing?'جاري تجهيز تسجيل جوجل...':(v75StoreAuthError?'إعادة تجهيز ربط الموقع':(sync.enabledAt?'مزامنة طلبات الموقع دلوقتي':'ربط ومزامنة طلبات الموقع')));
+      }
       if(out) out.classList.toggle('hidden',!v74StoreUser);
-      status.textContent=v74StoreSyncMessage || (!sync.enabledAt?'الربط لسه ما اتفعّلش. أول دوسة هتسجل دخول أدمن رزان بجوجل، والطلبات الموجودة وقتها هتروح للمراجعة مش للفلوس.':
-        (v74StoreUser?'متصل بحساب أدمن رزان. ':'الربط متفعل. ')+(sync.lastSyncAt?'آخر مزامنة: '+new Date(sync.lastSyncAt).toLocaleString('ar-EG')+'.':'لسه مفيش مزامنة ناجحة.'));
+      status.textContent=(!busy && v75StoreAuthError)?v74StoreErrorText(v75StoreAuthError):
+        (preparing?'جاري تجهيز Firebase Auth قبل الضغطة، من غير قراءة طلبات. استنى ثواني لحد ما الزرار يرجع.':
+        (v74StoreSyncMessage || (!sync.enabledAt?'الربط لسه ما اتفعّلش. أول دوسة هتسجل دخول أدمن رزان بجوجل، والطلبات الموجودة وقتها هتروح للمراجعة مش للفلوس.':
+        (v74StoreUser?'متصل بحساب أدمن رزان. ':'الربط متفعل. ')+(sync.lastSyncAt?'آخر مزامنة: '+new Date(sync.lastSyncAt).toLocaleString('ar-EG')+'.':'لسه مفيش مزامنة ناجحة.'))));
       const sum=document.getElementById('razanStoreSyncSummary');
       if(sum){
         const missing=sync.reviewOrders.filter(o=>v74MissingCostItems(rz,o).length).length;
