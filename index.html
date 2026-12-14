@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v75</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v76</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v75</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v76</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1554,6 +1554,15 @@
           </div>
         </div>
         <div id="fawryChannelsGrid" class="dropdown-list grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- v76: حسابات محذوفة قابلة للاسترجاع (بتظهر بس لو فيه حساب محذوف) -->
+      <div id="deletedChannelsSection" class="hidden space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">🗑️ حسابات محذوفة / استرجاع</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">الحساب المحذوف عملياته القديمة فضلت في السجل باسمه. الاسترجاع بيرجّعه برصيد صفر زي ما اتحذف.</p>
+        </div>
+        <div id="deletedChannelsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- 4. قسم الفلوس اللي واخدها من الناس وبشتغل بيها (قروض / أمانات بالمصري والدولار الأمريكي) -->
@@ -2534,7 +2543,7 @@ service cloud.firestore {
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button type="button" id="deleteWalletBtn" onclick="confirmDeleteChannel()" class="hidden min-h-[44px] px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-extrabold">حذف</button>
+        <button type="button" id="deleteWalletBtn" onclick="confirmDeleteChannel()" class="hidden min-h-[44px] px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑️ حذف الحساب</button>
         <div class="flex gap-2 flex-1">
           <button type="button" onclick="closeModal('walletEditModal')" class="flex-1 min-h-[44px] rounded-xl bg-slate-100 dark:bg-[#1e293b] text-xs font-bold">إلغاء</button>
           <button type="button" onclick="saveWalletEdit()" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">حفظ التعديلات</button>
@@ -3503,6 +3512,7 @@ service cloud.firestore {
         drawerReconciliation: { checkpoints: [], baselineTxIds: [] },
         channelReconciliation: { byChannel: {} },
         trashBin: [],
+        deletedChannels: [],
         razan: { products: [], sales: [], expenses: [], capital: [], storeSync: { enabledAt: 0, lastSyncAt: 0, productLinks: {}, reviewOrders: [], ignoredOrderIds: [], lastSummary: null } },
         channels: [
           { id: 'vodafone',   brand: 'vodafone',  name: 'فودافون كاش',   category: 'wallet', phone: '', balance: 0, dailyLimit: 60000,  monthlyLimit: 200000, customLogo: '' },
@@ -3893,7 +3903,8 @@ service cloud.firestore {
     }
 
     /* ==================== مواءمة البيانات وضمان وجود ماي فوري وماكينتي فوري ==================== */
-    function ensureFawryChannelsPresent(channels) {
+    function ensureFawryChannelsPresent(channels, deletedIds) {
+      const v76Deleted = new Set(deletedIds || []);
       const pos1OldIdx = channels.findIndex(c => c.id === 'fawry_pos1');
       if (pos1OldIdx !== -1) {
         const old1 = channels[pos1OldIdx];
@@ -3922,6 +3933,8 @@ service cloud.firestore {
         { id: 'fawry_pos2_purchases', brand: 'fawry_pos', name: 'ماكينة فوري 2 (مشتريات)', category: 'fawry', phone: '', balance: 0, dailyLimit: 100000, monthlyLimit: 500000, customLogo: '' }
       ];
       for (const def of defaults) {
+        // v76: حساب فوري اتحذف بقرار المستخدم ما يرجعش لوحده مع كل فتح/مزامنة
+        if (v76Deleted.has(def.id)) continue;
         if (!channels.some(c => c.id === def.id)) {
           channels.push(def);
         }
@@ -3974,7 +3987,32 @@ service cloud.firestore {
         channels = base.channels;
       }
 
-      channels = ensureFawryChannelsPresent(channels);
+      // v76: علامات الحسابات المحذوفة بصورة الحساب (الاسم والحدود) عشان السجل
+      // يفضل باسمها الحقيقي والاسترجاع يبقى ممكن، وفوري ما يرجعش لوحده.
+      // لو الحساب موجود فعلًا في القايمة (اترجع من المهملات أو التراجع)
+      // علامته بتتشال هنا. البيانات القديمة من غير الحقل بتفتح فاضية.
+      const v76ExplicitChannels = (Array.isArray(raw.channels) && raw.channels.length > 0)
+        || (raw.wallets && typeof raw.wallets === 'object' && !Array.isArray(raw.wallets));
+      const v76PresentIds = new Set(channels.map(c => c.id));
+      const v76SeenDeleted = new Set();
+      const deletedChannels = (Array.isArray(raw.deletedChannels) ? raw.deletedChannels : [])
+        .filter(c => c && typeof c === 'object' && c.id && c.id !== 'drawer'
+          && !(v76ExplicitChannels && v76PresentIds.has(String(c.id)))
+          && !v76SeenDeleted.has(String(c.id)) && v76SeenDeleted.add(String(c.id)))
+        .slice(0, 100)
+        .map(c => ({
+          id: String(c.id),
+          brand: String(c.brand || ''),
+          name: String(c.name || 'حساب'),
+          category: ['wallet', 'bank', 'fawry'].includes(c.category) ? c.category : 'wallet',
+          phone: String(c.phone || ''),
+          dailyLimit: Number(c.dailyLimit) || 60000,
+          monthlyLimit: Number(c.monthlyLimit) || 200000,
+          customLogo: String(c.customLogo || ''),
+          deletedAt: Number(c.deletedAt) || 0
+        }));
+      if (!v76ExplicitChannels) channels = channels.filter(c => !v76SeenDeleted.has(c.id));
+      channels = ensureFawryChannelsPresent(channels, deletedChannels.map(c => c.id));
 
       // إصلاح: دمج أي قنوات مكررة بنفس الـ id (ممكن تحصل من ترحيل قديم للمكن) — التغذية بتحدّث أول نسخة
       // بس الكارت ممكن يعرض النسخة التانية، فالرصيد يبان ثابت رغم إن العملية اتسجلت. المكرر بيتدمج في
@@ -4238,6 +4276,7 @@ service cloud.firestore {
           .slice(0, 20)
           .map(x => ({ id: String(x.id || ('trash_' + (Number(x.at)||Date.now()))), at: Number(x.at) || Date.now(), label: String(x.label || 'عنصر محذوف'), payload: x.payload })),
         razan,
+        deletedChannels,
         channels,
         transactions: txs
       };
@@ -5915,13 +5954,100 @@ service cloud.firestore {
         || ['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement);
     }
 
+
+    /* ---- v76: حذف أي حساب (فوري كمان) بأمان ----
+       الحذف بصفر رصيد بس: رصيد موجب أو سالب بيوقف الحذف بدل ما فلوس تختفي
+       من صافي ما أملك، وآخر حساب ما بيتحذفش. صورة الحساب بتتحفظ في
+       appData.deletedChannels عبر normalize، فالسجل يفضل بالاسم الحقيقي
+       وفوري ما يرجعش لوحده، والاسترجاع برصيد صفر. */
+    function v76DeletedChannelById(id) {
+      return (appData.deletedChannels || []).find(c => c.id === id) || null;
+    }
+    function v76ChannelNameById(id) {
+      const ch = (appData.channels || []).find(c => c.id === id);
+      if (ch) return ch.name;
+      const del = v76DeletedChannelById(id);
+      return del ? del.name + ' (محذوف)' : 'حساب محذوف';
+    }
+    function v76AccountDeletionProblem(ch, channels) {
+      if (!ch) return 'الحساب مش موجود.';
+      if ((channels || []).length <= 1) return 'ده آخر حساب في الدفتر، ما ينفعش يتحذف. ضيف حساب تاني الأول لو عايز تبدّله.';
+      const bal = Math.round((Number(ch.balance) || 0) * 100) / 100;
+      if (bal > 0) return `الحساب فيه ${formatMoney(bal)} ج.م، فمش هيتحذف والفلوس جواه. حوّل رصيده الأول من «التحويل الداخلي» لحساب تاني أو الدرج لحد ما يبقى صفر، وبعدين احذفه.`;
+      if (bal < 0) return `الحساب بالسالب ${formatMoney(Math.abs(bal))} ج.م، فمش هيتحذف كده. صفّر رصيده الأول (تحويل داخلي ليه أو تصحيح رصيد لو الرقم غلط)، وبعدين احذفه.`;
+      return null;
+    }
+    function v76TxCountForChannel(id, txs) {
+      return (txs || []).filter(tx => tx.type === 'internal_transfer'
+        ? (tx.fromChannel === id || tx.toChannel === id)
+        : getTxDisplayChannel(tx).id === id).length;
+    }
+    function v76DeleteChannelFromData(data, id) {
+      const ch = (data.channels || []).find(c => c.id === id);
+      if (!ch) return null;
+      const snapshot = {
+        id: ch.id, brand: ch.brand || '', name: ch.name, category: ch.category || 'wallet',
+        phone: ch.phone || '', dailyLimit: Number(ch.dailyLimit) || 60000,
+        monthlyLimit: Number(ch.monthlyLimit) || 200000,
+        customLogo: ch.customLogo || '', deletedAt: Date.now()
+      };
+      data.channels = data.channels.filter(c => c.id !== id);
+      data.deletedChannels = [snapshot, ...(data.deletedChannels || []).filter(c => c.id !== id)];
+      return snapshot;
+    }
+    function v76RestoreDeletedChannelFromData(data, id) {
+      const del = (data.deletedChannels || []).find(c => c.id === id);
+      if (!del || (data.channels || []).some(c => c.id === id)) return null;
+      const ch = {
+        id: del.id, brand: del.brand || '', name: del.name, category: del.category || 'wallet',
+        phone: del.phone || '', balance: 0,
+        dailyLimit: Number(del.dailyLimit) || 60000,
+        monthlyLimit: Number(del.monthlyLimit) || 200000,
+        customLogo: del.customLogo || ''
+      };
+      data.channels.push(ch);
+      data.deletedChannels = data.deletedChannels.filter(c => c.id !== id);
+      return ch;
+    }
+    function v76RestoreDeletedChannel(encodedId) {
+      let id = '';
+      try { id = decodeURIComponent(encodedId); } catch (e) { id = encodedId; }
+      const ch = v76RestoreDeletedChannelFromData(appData, id);
+      if (!ch) { showToast('الحساب ده مش في المحذوفة أو موجود أصلًا.', 'error'); return; }
+      persistDataAndSync();
+      renderAll();
+      showToast(`اترجع حساب (${ch.name}) برصيد صفر.`, 'success');
+    }
+    function renderDeletedChannelsSection() {
+      const section = document.getElementById('deletedChannelsSection');
+      const grid = document.getElementById('deletedChannelsGrid');
+      if (!section || !grid) return;
+      const items = appData.deletedChannels || [];
+      section.classList.toggle('hidden', !items.length);
+      grid.innerHTML = items.map(c => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${getChannelLogoHtml(c, 'w-9 h-9 shrink-0')}
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(c.phone || 'رصيد صفر')}${c.deletedAt ? ' • اتحذف ' + new Date(c.deletedAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : ''}</div>
+            </div>
+          </div>
+          <button type="button" onclick="v76RestoreDeletedChannel('${encodeURIComponent(c.id).replace(/'/g, '%27')}')" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0">استرجاع</button>
+        </div>`).join('');
+    }
+
     function getTxDisplayChannel(tx) {
       const drawer = { id: 'drawer', name: '💵 الدرج النقدي', brand: 'drawer' };
       const resolve = (id) => {
         if (id === 'drawer') return drawer;
         if (id === 'none') return { id: 'none', name: 'بدون خصم من حساب', brand: 'none' };
-        return (appData.channels || []).find(c => c.id === id)
-          || { id: 'deleted', name: 'حساب محذوف', brand: 'deleted' };
+        const live = (appData.channels || []).find(c => c.id === id);
+        if (live) return live;
+        const del = v76DeletedChannelById(id);
+        // v76: الاسم الحقيقي والـid الأصلي، مش أول حساب ولا «حساب محذوف» مجهول
+        return del ? { ...del, name: del.name + ' (محذوف)' }
+          : { id: 'deleted', name: 'حساب محذوف', brand: 'deleted' };
       };
       if (tx.feeMode === 'cash_adjust') return drawer; // إضافة/سحب درج دايماً
       const placeholder = ['home_expense', 'merchant_receivable', 'settle', 'external_loan',
@@ -6812,7 +6938,7 @@ service cloud.firestore {
     }
 
     function openPurchasesTopupModal(channelId) {
-      const ch = getChannelById(channelId);
+      const ch = appData.channels.find(c => c.id === channelId);
       if (!ch) { showToast('حساب المشتريات مش موجود.', 'error'); return; }
       document.getElementById('purchasesTopupChannel').value = channelId;
       document.getElementById('purchasesTopupText').textContent = `${ch.name} — الرصيد الحالي: ${formatMoney(ch.balance)} ج.م. اختار الحساب اللي هتغذي منه والمبلغ.`;
@@ -6824,7 +6950,7 @@ service cloud.firestore {
 
     function submitPurchasesTopup() {
       const toId = document.getElementById('purchasesTopupChannel').value;
-      const toCh = getChannelById(toId);
+      const toCh = appData.channels.find(c => c.id === toId);
       if (!toCh) { showToast('حساب المشتريات مش موجود.', 'error'); return; }
       const fromId = document.getElementById('purchasesTopupSourceSelect').value;
       const amount = parseFloat(document.getElementById('purchasesTopupAmountInput').value) || 0;
@@ -6876,10 +7002,29 @@ service cloud.firestore {
     }
 
     function feedMachineChannels(machineId) {
+      // v76: بحث بالظبط من غير fallback لأول حساب — جزء ماكينة محذوف
+      // لازم يبان محذوف، مش التغذية تنزل في فودافون.
       return {
-        main: getChannelById(machineId + '_main'),
-        air: getChannelById(machineId + '_air')
+        main: appData.channels.find(c => c.id === machineId + '_main') || null,
+        air: appData.channels.find(c => c.id === machineId + '_air') || null
       };
+    }
+    function v76FeedMachinesAvailable() {
+      return ['fawry_pos1', 'fawry_pos2'].filter(id => {
+        const m = feedMachineChannels(id);
+        return !!(m.main || m.air);
+      });
+    }
+    function v76SyncFeedInputs() {
+      const { main, air } = feedMachineChannels(document.getElementById('feedMachineSelect').value);
+      [['feedMainAmountInput', main], ['feedMainCommissionInput', main],
+       ['feedAirAmountInput', air], ['feedAirCommissionInput', air]].forEach(([id, ch]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = !ch;
+        if (!ch) el.value = '';
+        el.classList.toggle('opacity-40', !ch);
+      });
     }
 
     function machineIdForFeedChannel(channelId) {
@@ -6902,12 +7047,18 @@ service cloud.firestore {
 
     function onFeedMachineChanged() {
       buildFeedPayFromOptions(document.getElementById('feedMachineSelect').value);
+      v76SyncFeedInputs();
       updateFawryFeedPreview();
     }
 
     function openFawryFeedModal(channelId) {
-      const machineId = machineIdForFeedChannel(channelId);
-      document.getElementById('feedMachineSelect').value = machineId;
+      const available = v76FeedMachinesAvailable();
+      if (!available.length) { showToast('ماكينات فوري محذوفة كلها. استرجع ماكينة من «حسابات محذوفة» في حساباتي الأول.', 'error'); return; }
+      const requested = machineIdForFeedChannel(channelId);
+      const machineId = available.includes(requested) ? requested : available[0];
+      const machineSel = document.getElementById('feedMachineSelect');
+      machineSel.innerHTML = available.map(id => `<option value="${id}">${id === 'fawry_pos2' ? 'ماكينة فوري 2' : 'ماكينة فوري 1'}</option>`).join('');
+      machineSel.value = machineId;
       document.getElementById('feedMainAmountInput').value = '';
       document.getElementById('feedMainCommissionInput').value = '';
       document.getElementById('feedAirAmountInput').value = '';
@@ -6918,6 +7069,7 @@ service cloud.firestore {
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
       document.getElementById('feedDateInput').value = d.toISOString().slice(0, 16);
       buildFeedPayFromOptions(machineId);
+      v76SyncFeedInputs();
       updateFawryFeedPreview();
       document.getElementById('fawryFeedModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('feedMainAmountInput').focus(), 100);
@@ -6933,7 +7085,7 @@ service cloud.firestore {
       const payFrom = document.getElementById('feedPayFromSelect').value;
       const commissionDestination = document.getElementById('feedCommissionDestinationSelect')?.value || 'drawer';
       const el = document.getElementById('feedPreviewBox');
-      if (!main || !air) { el.innerHTML = 'الماكينة دي مش موجودة.'; return; }
+      if (!main && !air) { el.innerHTML = 'الماكينة دي محذوفة. استرجعها من «حسابات محذوفة» في حساباتي الأول.'; return; }
       const total = Math.round((mainAmt + airAmt) * 100) / 100;
       const totalFee = Math.round((mainFee + airFee) * 100) / 100;
       const payAmount = commissionDestination === 'net_payment' ? Math.max(0, total - totalFee) : total;
@@ -6946,8 +7098,8 @@ service cloud.firestore {
           ? `العمولة هتتخصم من حساب المندوب، فهتدفع الصافي بس`
           : `العمولة هتدخل كاش في الدرج (+${formatMoney(totalFee)} ج.م)`;
       el.innerHTML = `
-        <div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAdded)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>
-        <div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAdded)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>
+        ${main ? `<div>الرصيد الأساسي: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainAdded)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(mainFee)} ج.م</strong></div>` : '<div class="text-slate-500 dark:text-slate-400">الرصيد الأساسي محذوف — التغذية للجزء الموجود بس.</div>'}
+        ${air ? `<div>رصيد Air Time: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airAdded)} ج.م</strong> • عمولة: <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(airFee)} ج.م</strong></div>` : '<div class="text-slate-500 dark:text-slate-400">رصيد Air Time محذوف — التغذية للجزء الموجود بس.</div>'}
         <div>هتدفع للمندوب من ${escapeHtml(srcName)}: <strong class="text-rose-600 dark:text-rose-400 num-inline">-${formatMoney(payAmount)} ج.م</strong></div>
         <div>إجمالي ربح اليوم (عمولتي التغذية): <strong class="text-emerald-600 dark:text-emerald-400 num-inline">+${formatMoney(totalFee)} ج.م</strong></div>
         <div class="text-slate-500 dark:text-slate-400">${commissionText}.</div>`;
@@ -6956,11 +7108,13 @@ service cloud.firestore {
     function submitFawryFeed() {
       const machineId = document.getElementById('feedMachineSelect').value;
       const { main, air } = feedMachineChannels(machineId);
-      if (!main || !air) { showToast('الماكينة دي مش موجودة.', 'error'); return; }
+      if (!main && !air) { showToast('الماكينة دي محذوفة. استرجعها من «حسابات محذوفة» في حساباتي الأول.', 'error'); return; }
       const mainAmt = parseFloat(document.getElementById('feedMainAmountInput').value) || 0;
       const mainFee = parseFloat(document.getElementById('feedMainCommissionInput').value) || 0;
       const airAmt = parseFloat(document.getElementById('feedAirAmountInput').value) || 0;
       const airFee = parseFloat(document.getElementById('feedAirCommissionInput').value) || 0;
+      if (!main && (mainAmt > 0 || mainFee > 0)) { showToast('الرصيد الأساسي للماكينة دي محذوف، فمش هتتغذى. استرجعه الأول أو امسح مبلغه.', 'error'); return; }
+      if (!air && (airAmt > 0 || airFee > 0)) { showToast('رصيد Air Time للماكينة دي محذوف، فمش هيتغذى. استرجعه الأول أو امسح مبلغه.', 'error'); return; }
       if (mainAmt <= 0 && airAmt <= 0) { showToast('يرجى إدخال مبلغ تغذية للأساسي أو للـ Air Time.', 'error'); return; }
       if (mainFee < 0 || airFee < 0) { showToast('عمولة الربح مينفعش تبقى بالسالب.', 'error'); return; }
       if (mainAmt <= 0 && mainFee > 0) { showToast('عمولة الأساسي موجودة بس مبلغ تغذية الأساسي صفر — ادخل مبلغ الأساسي أو امسح عمولته.', 'error'); return; }
@@ -6981,18 +7135,18 @@ service cloud.firestore {
       const payAmount = commissionDestination === 'net_payment' ? total - totalFee : total;
       const sourceBalance = payFrom === 'drawer'
         ? (Number(appData.cashDrawer) || 0)
-        : (Number(getChannelById(payFrom)?.balance) || 0);
+        : (Number((appData.channels.find(c => c.id === payFrom) || {}).balance) || 0);
       if (payAmount > sourceBalance) {
         showToast(`رصيد حساب الدفع لا يكفي — المتاح ${formatMoney(sourceBalance)} ج.م والمطلوب ${formatMoney(payAmount)} ج.م.`, 'error');
         return;
       }
 
-      addToChannelBalance(main.id, mainAmt + (commissionDestination === 'machine' ? mainFee : 0));
-      addToChannelBalance(air.id, airAmt + (commissionDestination === 'machine' ? airFee : 0));
+      if (main) addToChannelBalance(main.id, mainAmt + (commissionDestination === 'machine' ? mainFee : 0));
+      if (air) addToChannelBalance(air.id, airAmt + (commissionDestination === 'machine' ? airFee : 0));
       if (payFrom === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - payAmount) * 100) / 100;
       } else {
-        const src = getChannelById(payFrom);
+        const src = appData.channels.find(c => c.id === payFrom);
         if (src) addToChannelBalance(src.id, -payAmount);
       }
       if (commissionDestination === 'drawer' && totalFee > 0) {
@@ -7019,8 +7173,8 @@ service cloud.firestore {
         createdAt: Date.now()
       });
 
-      if (airAmt > 0) appData.transactions.unshift(mkFeedTx(air, airAmt, airFee));
-      if (mainAmt > 0) appData.transactions.unshift(mkFeedTx(main, mainAmt, mainFee));
+      if (air && airAmt > 0) appData.transactions.unshift(mkFeedTx(air, airAmt, airFee));
+      if (main && mainAmt > 0) appData.transactions.unshift(mkFeedTx(main, mainAmt, mainFee));
 
       persistDataAndSync();
       closeModal('fawryFeedModal');
@@ -7155,6 +7309,7 @@ service cloud.firestore {
         : '<div class="col-span-full text-center py-6 text-xs text-slate-400">لا توجد حسابات انستاباي.</div>';
 
       document.getElementById('fawryChannelsGrid').innerHTML = fawryList.map(c => renderChannelCardHtml(c, protectedIds.includes(c.id))).join('');
+      renderDeletedChannelsSection();
       renderExternalLoansSection();
       renderMyCashAndReceivablesSections();
       renderHomeExpensesSection();
@@ -7584,6 +7739,7 @@ service cloud.firestore {
     }
 
     function quickStartTxForChannel(channelId) {
+      if (!appData.channels.some(c => c.id === channelId)) { showToast('الحساب ده محذوف. استرجعه من «حسابات محذوفة» الأول.', 'error'); return; }
       wizardState.channelId = channelId;
       wizardState.step = 2;
       switchView('home');
@@ -8250,8 +8406,7 @@ service cloud.firestore {
     /* ==================== التحويل الداخلي بين الحسابات والدرج بالرسوم ==================== */
     function getTransferEndpointLabel(id) {
       if (id === 'drawer') return '💵 الفلوس اللي معايا نقداً (الدرج)';
-      const ch = appData.channels.find(c => c.id === id);
-      return ch ? ch.name : id;
+      return v76ChannelNameById(id);
     }
 
     function getTransferEndpointBalance(id) {
@@ -8284,7 +8439,9 @@ service cloud.firestore {
       if (prevTo && [...toSel.options].some(o => o.value === prevTo) && prevTo !== fromSel.value) {
         toSel.value = prevTo;
       } else {
-        toSel.value = fromSel.value === 'vodafone' ? 'drawer' : 'vodafone';
+        toSel.value = fromSel.value === 'drawer'
+          ? (appData.channels[0]?.id || 'drawer')
+          : (appData.channels.some(c => c.id === 'vodafone') && fromSel.value !== 'vodafone' ? 'vodafone' : 'drawer');
       }
     }
 
@@ -8464,12 +8621,14 @@ service cloud.firestore {
     function deleteInternalTransfer(trId) {
       const tr = (appData.internalTransfers || []).find(t => t.id === trId);
       if (!tr) return;
+      const v76MissingEnd = [tr.fromId, tr.toId].find(id => id !== 'drawer' && !appData.channels.some(c => c.id === id));
       showConfirmModal({
         title: 'إلغاء وعكس التحويل الداخلي',
         message: `سيتم إلغاء تحويل (${formatMoney(tr.amount)} ج.م) وإرجاع المبلغ + الرسوم (${formatMoney(tr.fee)} ج.م) إلى الحساب المُحوَّل منه وخصم المبلغ من الحساب المُستقبِل. هل أنت متأكد؟`,
         confirmText: 'عكس التحويل',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
+          if (v76MissingEnd) { showToast(`حساب (${v76ChannelNameById(v76MissingEnd)}) محذوف، فعكس التحويل هيحرّك طرف واحد بس. استرجع الحساب الأول، أو احذف التحويل نهائي من غير عكس.`, 'error'); return; }
           const totalDeducted = Math.round(((Number(tr.amount) || 0) + (Number(tr.fee) || 0)) * 100) / 100;
           if (tr.fromId === 'drawer') {
             appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + totalDeducted) * 100) / 100;
@@ -8831,7 +8990,7 @@ service cloud.firestore {
     }
 
     function openEditWalletModal(id, isProtected) {
-      const ch = getChannelById(id);
+      const ch = appData.channels.find(c => c.id === id);
       if (!ch) return;
       pendingCustomLogoDataUrl = null;
       document.getElementById('walletEditTitle').textContent = `تعديل: ${ch.name}`;
@@ -8846,9 +9005,8 @@ service cloud.firestore {
 
       updateEditLogoPreview(ch);
 
-      const delBtn = document.getElementById('deleteWalletBtn');
-      if (isProtected) delBtn.classList.add('hidden');
-      else delBtn.classList.remove('hidden');
+      // v76: أي حساب يتحذف، فوري وفودافون كمان — الحماية في صفر الرصيد مش في إخفاء الزرار
+      document.getElementById('deleteWalletBtn').classList.remove('hidden');
 
       document.getElementById('walletEditModal').classList.remove('hidden');
     }
@@ -8964,22 +9122,29 @@ service cloud.firestore {
 
     function confirmDeleteChannel() {
       const id = document.getElementById('editWalletId').value;
-      const ch = getChannelById(id);
+      const ch = appData.channels.find(c => c.id === id);
       if (!ch) return;
+      const problem = v76AccountDeletionProblem(ch, appData.channels);
+      if (problem) { showToast(problem, 'error'); return; }
+      const txCount = v76TxCountForChannel(id, appData.transactions);
       showConfirmModal({
         title: 'حذف الحساب',
-        message: `هل تريد حذف "${ch.name}"؟ ستظل العمليات السابقة محفوظة في السجل.`,
+        message: `هتحذف "${ch.name}"؟ رصيده صفر، وعملياته القديمة (${txCount} عملية) هتفضل في السجل باسمه. تقدر ترجّعه أي وقت من «حسابات محذوفة / استرجاع» في حساباتي برصيد صفر.`,
         confirmText: 'حذف الحساب',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
-          appData.channels = appData.channels.filter(c => c.id !== id);
+          // إعادة فحص وقت التأكيد نفسه: الرصيد ممكن يكون اتغير والنافذة مفتوحة
+          const live = appData.channels.find(c => c.id === id);
+          const again = v76AccountDeletionProblem(live, appData.channels);
+          if (again) { showToast(again, 'error'); return; }
+          v76DeleteChannelFromData(appData, id);
           if (wizardState.channelId === id && appData.channels.length) {
             wizardState.channelId = appData.channels[0].id;
           }
           persistDataAndSync();
           closeModal('walletEditModal');
           renderAll();
-          showToast('تم حذف الحساب.', 'info');
+          showToast(`اتحذف حساب (${ch.name}). استرجاعه من «حسابات محذوفة» في حساباتي.`, 'info');
         }
       });
     }
@@ -9403,7 +9568,8 @@ service cloud.firestore {
       const sel = document.getElementById('historyChannelFilter');
       const current = sel.value;
       sel.innerHTML = `<option value="all">كل الحسابات والمحافظ</option>` +
-        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+        (appData.deletedChannels || []).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (محذوف)</option>`).join('');
       if ([...sel.options].some(o => o.value === current)) sel.value = current;
     }
 
@@ -9704,7 +9870,7 @@ service cloud.firestore {
         return;
       }
       listEl.innerHTML = selMonth.items.slice(0, V67_MONTH_LIST_CAP).map(t => {
-        const targetName = t.channel === 'drawer' ? '💵 الدرج النقدي' : ((appData.channels.find(c => c.id === t.channel) || {}).name || 'حساب محذوف');
+        const targetName = t.channel === 'drawer' ? '💵 الدرج النقدي' : v76ChannelNameById(t.channel);
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -9787,7 +9953,7 @@ service cloud.firestore {
         return;
       }
       listEl.innerHTML = items.map(t => {
-        const targetName = t.channel === 'drawer' ? '💵 الدرج النقدي' : ((appData.channels.find(c => c.id === t.channel) || {}).name || 'حساب محذوف');
+        const targetName = t.channel === 'drawer' ? '💵 الدرج النقدي' : v76ChannelNameById(t.channel);
         const dObj = new Date(t.date || t.createdAt || Date.now());
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
@@ -10601,6 +10767,15 @@ service cloud.firestore {
         return;
       }
       const finish = (reverse) => {
+        // v76: عملية حسابها محذوف ما تتعكسش جزئيًا (تسويات v66 ليها رجوع
+        // للدرج أصلًا) — استرجع الحساب الأول أو احذف نهائي من غير عكس.
+        const v76Fallback = tx.feeMode === 'merchant_receivable'
+          || ['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement);
+        if (reverse && !v76Fallback && tx.channel && tx.channel !== 'drawer'
+            && !appData.channels.some(c => c.id === tx.channel)) {
+          showToast(`حساب (${v76ChannelNameById(tx.channel)}) محذوف، فعكس العملية مش هيبقى كامل. استرجع الحساب الأول، أو احذفها نهائي من غير عكس.`, 'error');
+          return;
+        }
         if (reverse) reverseTransactionBalanceEffect(tx);
         appData.transactions = appData.transactions.filter(t => t.id !== txId);
         // مصروف البيت: لازم يتمسح من قايمة مصاريف البيت كمان، وإلا الفلوس ترجع مرتين لو اتحذف من هناك بعدين
@@ -10802,6 +10977,10 @@ service cloud.firestore {
         return;
       }
 
+      if (tx.channel && tx.channel !== 'drawer' && !appData.channels.some(c => c.id === tx.channel)) {
+        showToast(`حساب (${v76ChannelNameById(tx.channel)}) محذوف، فالعملية مش هتتعدل على حساب تاني بالغلط. استرجع الحساب الأول من «حسابات محذوفة».`, 'error');
+        return;
+      }
       const chSelect = document.getElementById('editTxChannel');
       chSelect.innerHTML = appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
       if ([...chSelect.options].some(o => o.value === tx.channel)) {
@@ -10983,7 +11162,8 @@ service cloud.firestore {
     function openGlobalSearchModal() {
       const chSel = document.getElementById('globalSearchChannelFilter');
       chSel.innerHTML = `<option value="all">كل المحافظ والحسابات</option>` +
-        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+        (appData.deletedChannels || []).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (محذوف)</option>`).join('');
       document.getElementById('globalSearchModal').classList.remove('hidden');
       runGlobalSearch();
       setTimeout(() => document.getElementById('globalSearchInput').focus(), 100);
@@ -12879,11 +13059,11 @@ service cloud.firestore {
         const profitSel=v67ResolveMonth(profitGrouped, v67ProfitMonth);
         v67ProfitMonth=profitSel.key;
         const profitRep=v59ProfitReport(profitSel.items, 0);
-        const chName=id=>id==='drawer'?'الدرج النقدي':id==='none'?'بدون خصم من حساب':id==='deleted'?'حساب محذوف':((appData.channels.find(c=>c.id===id)||{}).name||id);
+        const chName=id=>id==='drawer'?'الدرج النقدي':id==='none'?'بدون خصم من حساب':id==='deleted'?'حساب محذوف':v76ChannelNameById(id);
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v75</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v76</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
