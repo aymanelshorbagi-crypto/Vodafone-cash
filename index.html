@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v76</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v77</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v76</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v77</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -5982,6 +5982,24 @@ service cloud.firestore {
         ? (tx.fromChannel === id || tx.toChannel === id)
         : getTxDisplayChannel(tx).id === id).length;
     }
+    /* ---- v77: عكس العملية لازم يلمس كل حساباته أو يقف ----
+       حارس v76 كان بيبص على tx.channel بس، فتغذية فوري اتدفعت من محفظة
+       اتحذفت بعد كده كانت بتتعكس جزئيًا: الماكينة تنقص ومبلغ التغذية
+       ما يرجعش لأي حساب فيختفي. وحذف عميل كامل كان بيعكس عملياته من
+       غير أي حارس، فعملية على حساب محذوف تتمسح من غير ما أثرها يتعكس.
+       التسويات اللي ليها رجوع للدرج من v66 (تاجر/تحصيل/سداد/مصروف بيت)
+       مستثناة زي ما هي. بيرجع id أول حساب محذوف العكس محتاجه، أو null. */
+    function v77MissingReverseChannelId(tx) {
+      const fallback = tx.feeMode === 'merchant_receivable'
+        || ['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement);
+      if (fallback) return null;
+      const ids = [tx.channel, tx.feedSource, tx.sourceId];
+      for (const id of ids) {
+        if (id && id !== 'drawer' && id !== 'none' && id !== 'razan'
+            && !appData.channels.some(c => c.id === id)) return id;
+      }
+      return null;
+    }
     function v76DeleteChannelFromData(data, id) {
       const ch = (data.channels || []).find(c => c.id === id);
       if (!ch) return null;
@@ -9227,6 +9245,13 @@ service cloud.firestore {
         confirmText: 'نعم، احذف العميل',
         confirmClass: 'bg-rose-600 hover:bg-rose-500',
         onConfirm: () => {
+          // v77: لو أي عملية للعميل حساب عكسها محذوف، الحذف كله يقف —
+          // العكس الجزئي كان بيمسح العملية ويسيب فلوسها في الدرج.
+          const v77Blocked = cust.txs.map(t => v77MissingReverseChannelId(t)).find(Boolean);
+          if (v77Blocked) {
+            showToast(`حساب (${v76ChannelNameById(v77Blocked)}) محذوف، فحذف العميل وعكس عملياته مش هيبقى كامل. استرجع الحساب الأول من «حسابات محذوفة» في حساباتي، وبعدين احذف العميل.`, 'error');
+            return;
+          }
           const ids = new Set(cust.txs.map(t => t.id));
           for (const tx of cust.txs) reverseTransactionBalanceEffect(tx);
           appData.transactions = appData.transactions.filter(t => !ids.has(t.id));
@@ -10767,13 +10792,12 @@ service cloud.firestore {
         return;
       }
       const finish = (reverse) => {
-        // v76: عملية حسابها محذوف ما تتعكسش جزئيًا (تسويات v66 ليها رجوع
-        // للدرج أصلًا) — استرجع الحساب الأول أو احذف نهائي من غير عكس.
-        const v76Fallback = tx.feeMode === 'merchant_receivable'
-          || ['debt_settled_in', 'debt_settled_out', 'loan_repaid'].includes(tx.settlement);
-        if (reverse && !v76Fallback && tx.channel && tx.channel !== 'drawer'
-            && !appData.channels.some(c => c.id === tx.channel)) {
-          showToast(`حساب (${v76ChannelNameById(tx.channel)}) محذوف، فعكس العملية مش هيبقى كامل. استرجع الحساب الأول، أو احذفها نهائي من غير عكس.`, 'error');
+        // v77: عملية أي حساب من حسابات عكسها محذوف (القناة أو مصدر
+        // التغذية أو مصدر الدفع) ما تتعكسش جزئيًا — استرجع الحساب الأول
+        // أو احذف نهائي من غير عكس. تسويات v66 ليها رجوع للدرج أصلًا.
+        const v77Missing = reverse ? v77MissingReverseChannelId(tx) : null;
+        if (v77Missing) {
+          showToast(`حساب (${v76ChannelNameById(v77Missing)}) محذوف، فعكس العملية مش هيبقى كامل. استرجع الحساب الأول، أو احذفها نهائي من غير عكس.`, 'error');
           return;
         }
         if (reverse) reverseTransactionBalanceEffect(tx);
@@ -13063,7 +13087,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v76</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v77</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
