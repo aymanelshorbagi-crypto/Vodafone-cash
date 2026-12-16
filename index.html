@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v77</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v79</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v77</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v79</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -1068,7 +1068,7 @@
       </div>
 
       <!-- 2. إجمالي المحافظ الإلكترونية -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+      <div onclick="v79ShowAccounts('electronicWalletsGrid')" title="دوس عشان تشوف كل محفظة" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-emerald-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">إجمالي المحافظ</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">محافظ</span>
@@ -1078,7 +1078,7 @@
       </div>
 
       <!-- 3. إجمالي انستاباي منفصل -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+      <div onclick="v79ShowAccounts('instapayWalletsGrid')" title="دوس عشان تشوف كل حساب" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-purple-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">رصيد انستاباي</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300">بنكي</span>
@@ -1088,7 +1088,7 @@
       </div>
 
       <!-- 4. إجمالي ماي فوري وماكينات فوري -->
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+      <div onclick="v79ShowAccounts('fawryChannelsGrid')" title="دوس عشان تشوف كل ماكينة" class="cursor-pointer bg-white dark:bg-[#111827] hover:border-amber-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">رصيد فوري</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">POS</span>
@@ -1108,7 +1108,7 @@
       </div>
 
       <!-- 6. الفلوس اللي ليا عند العملاء والتجار -->
-      <div onclick="goToWalletsSubSection('merchantReceivablesSection')" class="cursor-pointer bg-gradient-to-br from-rose-500/10 via-white to-white dark:from-rose-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-rose-500/50 border border-rose-500/30 rounded-2xl p-3.5 shadow-sm transition">
+      <div onclick="v79ShowReceivables()" title="دوس عشان تشوف مين" class="cursor-pointer bg-gradient-to-br from-rose-500/10 via-white to-white dark:from-rose-950/40 dark:via-[#111827] dark:to-[#111827] hover:border-rose-500/50 border border-rose-500/30 rounded-2xl p-3.5 shadow-sm transition">
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 truncate">🤝 ليا عند العملاء/التجار</span>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">كشف</span>
@@ -1163,9 +1163,11 @@
           <span>•</span>
           <span>الدرج: <strong id="kpiNetDrawer" class="num-inline text-slate-700 dark:text-slate-200">0</strong> ج.م</span>
           <span>•</span>
-          <span>عند التجار: <strong id="kpiNetReceivables" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</span>
+          <span onclick="v79ShowReceivables()" title="دوس عشان تشوف مين" class="cursor-pointer font-bold">عند التجار: <strong id="kpiNetReceivables" class="num-inline text-emerald-600 dark:text-emerald-400">0</strong> ج.م</span>
           <span>•</span>
-          <span>اللي عليا: <strong id="kpiNetLiabilities" class="num-inline text-rose-600 dark:text-rose-400">0</strong> ج.م</span>
+          <span onclick="v79ShowDueTo()" title="دوس عشان تشوف مين" class="cursor-pointer font-bold">آجل علينا: <strong id="kpiNetDueTo" class="num-inline text-rose-600 dark:text-rose-400">0</strong> ج.م</span>
+          <span>•</span>
+          <span onclick="openExternalLoansModal()" title="دوس عشان تشوف مين" class="cursor-pointer font-bold">فلوس الناس: <strong id="kpiNetLoans" class="num-inline text-indigo-600 dark:text-indigo-400">0</strong> ج.م</span>
         </div>
         <div id="kpiNetUsdNote" class="mt-1 text-[10px] text-slate-400 hidden"></div>
       </div>
@@ -1739,19 +1741,23 @@
           <select id="customerDebtFilter" onchange="renderCustomers()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
             <option value="all">كل العملاء</option>
             <option value="has_debt">أصحاب الآجل فقط</option>
+            <option value="due_from">اللي عليهم لنا بس</option>
+            <option value="due_to">اللي ليهم علينا بس</option>
           </select>
           <input type="text" id="customerSearchInput" oninput="renderCustomers()" placeholder="ابحث باسم العميل أو رقمه..." class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none min-w-[200px]" />
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30">
+        <div onclick="v78ShowDebt('from')" title="دوس عشان تشوف مين" class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 cursor-pointer">
           <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 block">إجمالي الآجل عند العملاء (لنا)</span>
           <strong id="custSummaryDueFrom" class="text-base sm:text-lg font-black num-inline text-rose-600 dark:text-rose-400">0.00 ج.م</strong>
+          <span id="custSummaryDueFromCount" class="text-[11px] font-bold text-rose-700/80 dark:text-rose-300/80 block">دوس عشان تشوف مين</span>
         </div>
-        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+        <div onclick="v78ShowDebt('to')" title="دوس عشان تشوف مين" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 cursor-pointer">
           <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 block">إجمالي الآجل للعملاء (علينا)</span>
           <strong id="custSummaryDueTo" class="text-base sm:text-lg font-black num-inline text-amber-600 dark:text-amber-400">0.00 ج.م</strong>
+          <span id="custSummaryDueToCount" class="text-[11px] font-bold text-amber-700/80 dark:text-amber-300/80 block">دوس عشان تشوف مين</span>
         </div>
       </div>
 
@@ -6353,7 +6359,8 @@ service cloud.firestore {
       document.getElementById('kpiNetAccounts').textContent = formatMoney(accountsSum);
       document.getElementById('kpiNetDrawer').textContent = formatMoney(appData.cashDrawer);
       document.getElementById('kpiNetReceivables').textContent = formatMoney(receivablesSum);
-      document.getElementById('kpiNetLiabilities').textContent = formatMoney(liabilitiesSum);
+      document.getElementById('kpiNetDueTo').textContent = formatMoney(totalDueTo);
+      document.getElementById('kpiNetLoans').textContent = formatMoney(loansTotals.egp);
       const netEl = document.getElementById('kpiNetWorth');
       netEl.innerHTML = `${formatMoney(netWorth)} <span class="text-[11px] font-medium opacity-75">ج.م</span>`;
       netEl.className = `text-xl sm:text-2xl font-black num-inline ${netWorth < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`;
@@ -9176,6 +9183,50 @@ service cloud.firestore {
         .join('');
     }
 
+    /* v78: الإجمالي لوحده مش كفاية — دوس عليه تشوف مين، وفلتر الآجل/البحث يفتح القايمة على طول */
+    function v78OpenCustomersGrid() {
+      const grid = document.getElementById('customersGrid');
+      if (!grid) return;
+      grid.style.display = '';
+      openDropdownGrids.add('customersGrid');
+      saveDropdownState();
+      const title = grid.closest('section')?.querySelector('h2');
+      if (title) title.classList.add('dropdown-section-open');
+    }
+    function v78ShowDebt(kind) {
+      const sel = document.getElementById('customerDebtFilter');
+      if (sel) sel.value = kind === 'to' ? 'due_to' : 'due_from';
+      v78OpenCustomersGrid();
+      renderCustomers();
+      document.getElementById('customersGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    /* v79: كروت الصفحة الرئيسية كمان تفتح على الأسماء — كارت «ليا عند العملاء/التجار»
+       كان بيوديك لقسم مقفول تشوف فيه الإجمالي بس، و«اللي عليا» في صافي ما أملك
+       كانت رقم واحد جامع الآجل وفلوس الناس من غير ما تعرف مين */
+    function v79OpenGrid(gridId) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      grid.style.display = '';
+      openDropdownGrids.add(gridId);
+      saveDropdownState();
+      const container = grid.closest('section, div.space-y-3') || grid.parentElement;
+      const title = container ? container.querySelector('h2') : null;
+      if (title) title.classList.add('dropdown-section-open');
+    }
+    function v79ShowAccounts(gridId) {
+      switchView('wallets');
+      v79OpenGrid(gridId);
+      setTimeout(() => document.getElementById(gridId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+    function v79ShowReceivables() {
+      switchView('wallets');
+      v79OpenGrid('merchantReceivablesGrid');
+      setTimeout(() => document.getElementById('merchantReceivablesSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+    function v79ShowDueTo() {
+      switchView('customers');
+      v78ShowDebt('to');
+    }
     function renderCustomers() {
       const query = (document.getElementById('customerSearchInput')?.value || '').trim().toLowerCase();
       const filter = document.getElementById('customerDebtFilter')?.value || 'all';
@@ -9185,9 +9236,18 @@ service cloud.firestore {
       const totalDueTo = all.reduce((s, c) => s + c.dueToCustomer, 0);
       document.getElementById('custSummaryDueFrom').textContent = `${formatMoney(totalDueFrom)} ج.م`;
       document.getElementById('custSummaryDueTo').textContent = `${formatMoney(totalDueTo)} ج.م`;
+      const dueFromCount = all.filter(c => c.dueFromCustomer > 0).length;
+      const dueToCount = all.filter(c => c.dueToCustomer > 0).length;
+      const fromCountEl = document.getElementById('custSummaryDueFromCount');
+      if (fromCountEl) fromCountEl.textContent = dueFromCount ? `${dueFromCount} عميل • دوس تشوف مين` : 'مفيش حد عليه آجل';
+      const toCountEl = document.getElementById('custSummaryDueToCount');
+      if (toCountEl) toCountEl.textContent = dueToCount ? `${dueToCount} عميل • دوس تشوف مين` : 'مفيش حد ليه آجل';
+      if (filter !== 'all' || query) v78OpenCustomersGrid();
 
       const filtered = all.filter(c => {
         if (filter === 'has_debt' && c.dueFromCustomer <= 0 && c.dueToCustomer <= 0) return false;
+        if (filter === 'due_from' && c.dueFromCustomer <= 0) return false;
+        if (filter === 'due_to' && c.dueToCustomer <= 0) return false;
         if (query && !c.name.toLowerCase().includes(query) && !(c.phone || '').includes(query)) return false;
         return true;
       });
@@ -13087,7 +13147,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v77</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v79</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
