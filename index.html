@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v79</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v80</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v79</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v80</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -2970,14 +2970,19 @@ service cloud.firestore {
       <input type="hidden" id="loanPayLoanId" />
       <p id="loanPayPersonText" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
       <div>
-        <label for="loanPayAmountInput" class="block text-xs font-bold mb-1">المبلغ اللي دفعته (ج.م)</label>
-        <input type="number" id="loanPayAmountInput" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
-        <p class="text-[11px] text-slate-400 mt-1">المبلغ هيتخصم من فلوس الشخص اللي سايبها معاك ومن الحساب اللي دفعت منه — ولو المبلغ أكبر من فلوسه، الباقي هيتحط في حسابه بالسالب (هيبقى عليه لك).</p>
+        <label for="loanPayAmountInput" class="block text-xs font-bold mb-1">اللي اتخصم من المحفظة / الحساب فعلًا (ج.م)</label>
+        <input type="number" id="loanPayAmountInput" oninput="v80UpdateLoanPayPreview()" inputmode="decimal" min="0" step="any" placeholder="0.00" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-emerald-600 dark:text-emerald-400" />
+      </div>
+      <div>
+        <label for="loanPayDeductInput" class="block text-xs font-bold mb-1">المخصوم من فلوس الشخص (ج.م)</label>
+        <input type="number" id="loanPayDeductInput" oninput="v80UpdateLoanPayPreview()" inputmode="decimal" min="0" step="any" placeholder="سيبها فاضية لو زي المدفوع بالظبط" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-lg font-black num-inline text-amber-600 dark:text-amber-300" />
+        <p class="text-[11px] text-slate-400 mt-1">فاضية يعني هتتخصم من فلوسه نفس اللي اتدفع من الحساب، من غير مكسب. لو كتبتها أكبر، الفرق مكسبك. ولو المخصوم أكبر من فلوسه، الباقي هيتحط في حسابه بالسالب (هيبقى عليه لك).</p>
       </div>
       <div>
         <label for="loanPaySourceSelect" class="block text-xs font-bold mb-1">دفعت منين؟</label>
-        <select id="loanPaySourceSelect" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
+        <select id="loanPaySourceSelect" onchange="v80UpdateLoanPayPreview()" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-sm font-extrabold"></select>
       </div>
+      <div id="loanPayPreview" class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs font-bold leading-relaxed"></div>
       <div>
         <label for="loanPayNoteInput" class="block text-xs font-bold mb-1">ملاحظة</label>
         <input type="text" id="loanPayNoteInput" placeholder="مثال: فاتورة كهربا / دوا..." class="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs" />
@@ -9865,6 +9870,9 @@ service cloud.firestore {
 
       const custPaid = tx.customerPaid !== undefined ? Number(tx.customerPaid) : Number(tx.amount);
       const myPaid = tx.myPaid !== undefined ? Number(tx.myPaid) : Number(tx.amount);
+      // v80: دفع بالنيابة — الرقم الكبير هو اللي خرج من الحساب فعلًا،
+      // والمخصوم من الشخص والمكسب في سطرهم، عشان 1,020 ما تبانش خارجة من المحفظة.
+      const v80LoanPay = tx.feeMode === 'loan_pay';
 
       return `
         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -9882,7 +9890,9 @@ service cloud.firestore {
                 ${tx.customerPhone ? ` • <span class="num-inline">${escapeHtml(tx.customerPhone)}</span>` : ''}
                 ${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}
               </div>
-              ${specialTx ? '' : `<div class="text-[10px] text-slate-400 num-inline mt-0.5">
+              ${v80LoanPay ? `<div class="text-[10px] text-slate-400 num-inline mt-0.5">
+                اتدفع من ${escapeHtml(ch.name)} ${formatMoney(myPaid)} ج.م | اتخصم منه ${formatMoney(custPaid)} ج.م${netProfit !== 0 ? ` | ${netProfit > 0 ? 'ربح +' : 'خسارة '}${formatMoney(netProfit)} ج.م` : ''}
+              </div>` : specialTx ? '' : `<div class="text-[10px] text-slate-400 num-inline mt-0.5">
                 عميل: ${formatMoney(custPaid)} ج.م | خدمة: ${formatMoney(myPaid)} ج.م
               </div>`}
             </div>
@@ -9891,9 +9901,9 @@ service cloud.firestore {
           <div class="flex items-center gap-2 shrink-0">
             <div class="text-left">
               <div class="font-black text-sm num-inline ${tx.type === 'out' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
-                ${tx.type === 'out' ? '-' : '+'}${formatMoney(custPaid)} ج.م
+                ${tx.type === 'out' ? '-' : '+'}${formatMoney(v80LoanPay ? myPaid : custPaid)} ج.م
               </div>
-              ${netProfit !== 0 ? `<div class="text-[11px] font-bold num-inline ${netProfit > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">ربح: ${netProfit > 0 ? '+' : ''}${formatMoney(netProfit)} ج.م</div>` : ''}
+              ${!v80LoanPay && netProfit !== 0 ? `<div class="text-[11px] font-bold num-inline ${netProfit > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">ربح: ${netProfit > 0 ? '+' : ''}${formatMoney(netProfit)} ج.م</div>` : ''}
             </div>
             ${allowDelete ? `
               <div class="flex items-center gap-1">
@@ -10694,6 +10704,36 @@ service cloud.firestore {
       ].join('');
     }
 
+    /* v80: الدفع بالنيابة بخانتين — المدفوع من الحساب فعلًا (A) والمخصوم
+       من فلوس الشخص (B)، والمكسب B-A. المكسب ما بيتضافش لأي حساب تاني:
+       فلوس الشخص معاه أصلًا، فخصم 1,020 منه ودفع 1,000 من المحفظة ساب
+       الفرق 20 ليه فعلًا، وإضافتها تاني تبقى عد مزدوج. اتفاقية out زي ما
+       هي: amount=myPaid=A فالليمت يستهلك المدفوع الحقيقي، وcustomerPaid=B
+       وfee=B-A فالربح يظهر مرة واحدة. */
+    function v80LoanPayAmounts(paidRaw, deductRaw) {
+      const r2 = n => Math.round(n * 100) / 100;
+      const paidText = String(paidRaw ?? '').trim();
+      const deductText = String(deductRaw ?? '').trim();
+      const paid = paidText === '' ? NaN : r2(Number(paidText));
+      if (!Number.isFinite(paid) || paid <= 0) return { error: 'يرجى إدخال اللي اتخصم من المحفظة / الحساب فعلًا، ولازم يبقى أكبر من صفر.' };
+      const deducted = deductText === '' ? paid : r2(Number(deductText));
+      if (!Number.isFinite(deducted) || deducted <= 0) return { error: 'المخصوم من فلوس الشخص لازم يبقى أكبر من صفر، أو سيب الخانة فاضية لو زي المدفوع بالظبط.' };
+      return { paid, deducted, profit: r2(deducted - paid) };
+    }
+    function v80UpdateLoanPayPreview() {
+      const box = document.getElementById('loanPayPreview');
+      if (!box) return;
+      const loan = (appData.externalLoans || []).find(l => l.id === document.getElementById('loanPayLoanId').value);
+      const a = v80LoanPayAmounts(document.getElementById('loanPayAmountInput').value, document.getElementById('loanPayDeductInput').value);
+      if (!loan || a.error) { box.textContent = 'اكتب المدفوع من الحساب، والمخصوم من فلوسه لو مختلف، وهيبان المكسب وباقي فلوسه هنا قبل الحفظ.'; return; }
+      const sourceId = document.getElementById('loanPaySourceSelect').value;
+      const sourceName = sourceId === 'drawer' ? 'الدرج النقدي' : ((appData.channels || []).find(c => c.id === sourceId) || {}).name || 'الحساب المختار';
+      const remaining = Math.round(((Number(loan.amount) || 0) - a.deducted) * 100) / 100;
+      const profitText = a.profit > 0 ? `مكسبك +${formatMoney(a.profit)} ج.م`
+        : a.profit < 0 ? `خسارة ${formatMoney(a.profit)} ج.م (دفعت أكتر من اللي اتخصم منه)` : 'من غير مكسب';
+      box.textContent = `هيتخصم من (${sourceName}) ${formatMoney(a.paid)} ج.م، وهيتخصم من فلوس ${loan.personName} ${formatMoney(a.deducted)} ج.م — ${profitText}. باقي فلوسه معاك بعدها: ${formatMoney(remaining)} ج.م${remaining < 0 ? ' (بالسالب، يعني عليه لك)' : ''}.`;
+    }
+
     function openPayForLoanModal(loanId) {
       const loan = (appData.externalLoans || []).find(l => l.id === loanId);
       if (!loan) return;
@@ -10704,8 +10744,10 @@ service cloud.firestore {
         ? `ادفع بالنيابة عن ${loan.personName} — فلوسه اللي سايبها معاك: ${formatMoney(loanAmt)} ج.م`
         : `ادفع بالنيابة عن ${loan.personName} — حسابه بالسالب: ${formatMoney(loanAmt)} ج.م (عليه لك المبلغ ده)`;
       document.getElementById('loanPayAmountInput').value = '';
+      document.getElementById('loanPayDeductInput').value = '';
       document.getElementById('loanPayNoteInput').value = '';
       buildPayForLoanSources();
+      v80UpdateLoanPayPreview();
       document.getElementById('payForLoanModal').classList.remove('hidden');
     }
 
@@ -10713,10 +10755,12 @@ service cloud.firestore {
       const loanId = document.getElementById('loanPayLoanId').value;
       const loan = (appData.externalLoans || []).find(l => l.id === loanId);
       if (!loan) { showToast('الشخص مش موجود.', 'error'); return; }
-      const amount = parseFloat(document.getElementById('loanPayAmountInput').value) || 0;
+      if (loan.currency === 'USD') { showToast('الدفع بالنيابة متاح للقروض بالجنيه بس.', 'error'); return; }
+      const v80 = v80LoanPayAmounts(document.getElementById('loanPayAmountInput').value, document.getElementById('loanPayDeductInput').value);
+      if (v80.error) { showToast(v80.error, 'error'); return; }
+      const amount = v80.paid;
       const sourceId = document.getElementById('loanPaySourceSelect').value;
       const note = document.getElementById('loanPayNoteInput').value.trim();
-      if (amount <= 0) { showToast('يرجى إدخال المبلغ اللي دفعته.', 'error'); return; }
       // لو المبلغ أكبر من فلوسه اللي معاك، الباقي بيتحط في حسابه بالسالب (عليه لك)
       if (sourceId === 'drawer') {
         appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - amount) * 100) / 100;
@@ -10724,16 +10768,16 @@ service cloud.firestore {
         if (!appData.channels.some(c => c.id === sourceId)) { showToast('اختار الحساب اللي دفعت منه الأول.', 'error'); return; }
         addToChannelBalance(sourceId, -amount);
       }
-      loan.amount = Math.round(((Number(loan.amount) || 0) - amount) * 100) / 100;
+      loan.amount = Math.round(((Number(loan.amount) || 0) - v80.deducted) * 100) / 100;
       appData.transactions.unshift({
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         channel: sourceId,
         type: 'out',
         paySource: sourceId === 'drawer' ? 'drawer' : 'wallet',
         amount,
-        customerPaid: amount,
+        customerPaid: v80.deducted,
         myPaid: amount,
-        fee: 0,
+        fee: v80.profit,
         networkFee: 0,
         feeMode: 'loan_pay',
         settlement: 'loan_pay',
@@ -10753,7 +10797,7 @@ service cloud.firestore {
       const remainingText = loan.amount >= 0
         ? `الباقي معاك: ${formatMoney(loan.amount)} ج.م`
         : `حسابه بقى بالسالب: ${formatMoney(loan.amount)} ج.م (عليه لك)`;
-      showToast(`تم خصم ${formatMoney(amount)} ج.م من فلوس (${loan.personName}) — ${remainingText}`, 'success');
+      showToast(`اتدفع من الحساب ${formatMoney(amount)} ج.م واتخصم من فلوس (${loan.personName}) ${formatMoney(v80.deducted)} ج.م${v80.profit ? ` — ${v80.profit > 0 ? 'مكسبك +' : 'خسارة '}${formatMoney(v80.profit)} ج.م` : ''} — ${remainingText}`, 'success');
     }
 
     /* ==================== استلام فلوس من صاحب قرض ==================== */
@@ -10929,7 +10973,7 @@ service cloud.firestore {
       // حذف عملية دفع بالنيابة عن صاحب قرض بيرجّع فلوسه تاني في رصيده
       if (tx.feeMode === 'loan_pay' && tx.loanId) {
         const loan = (appData.externalLoans || []).find(l => l.id === tx.loanId);
-        if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) + amt) * 100) / 100;
+        if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) + custPaid) * 100) / 100; // v80: المخصوم منه B، والقديمة customerPaid=amount
       }
 
       // حذف عملية استلام فلوس من صاحب قرض بيخصمها تاني من رصيده
@@ -10996,7 +11040,7 @@ service cloud.firestore {
       // تطبيق عملية دفع بالنيابة عن صاحب قرض بيخصم فلوسه تاني من رصيده
       if (tx.feeMode === 'loan_pay' && tx.loanId) {
         const loan = (appData.externalLoans || []).find(l => l.id === tx.loanId);
-        if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) - amt) * 100) / 100;
+        if (loan) loan.amount = Math.round(((Number(loan.amount) || 0) - custPaid) * 100) / 100; // v80: مرآة العكس
       }
 
       // تطبيق عملية استلام فلوس من صاحب قرض بيتضاف لرصيده
@@ -13147,7 +13191,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v79</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v80</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
