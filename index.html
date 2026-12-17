@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v80</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v82</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v80</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v82</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -2473,8 +2473,8 @@ service cloud.firestore {
   </div>
 
   <!-- ==================== 7. نافذة تعديل رصيد الدرج النقدي (#drawerEditModal) ==================== -->
-  <div id="drawerEditModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="drawerEditModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black">تعديل رصيد الدرج النقدي</h3>
         <button type="button" onclick="closeModal('drawerEditModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -2559,8 +2559,8 @@ service cloud.firestore {
   </div>
 
   <!-- ==================== 9. نافذة تغيير الرقم السري (#changePinModal) ==================== -->
-  <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black">تغيير الرقم السري (PIN)</h3>
         <button type="button" onclick="closeModal('changePinModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -2653,8 +2653,8 @@ service cloud.firestore {
   </div>
 
   <!-- ==================== 11. نافذة تأكيد مخصصة (#confirmModal) ==================== -->
-  <div id="confirmModal" style="z-index:10002;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="confirmModal" style="z-index:10002;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
       <h3 id="confirmModalTitle" class="text-base font-black">تأكيد الإجراء</h3>
       <p id="confirmModalMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
       <div class="flex gap-2 pt-2">
@@ -2961,8 +2961,8 @@ service cloud.firestore {
   </div>
 
   <!-- ==================== نافذة الدفع بالنيابة عن صاحب قرض (#payForLoanModal) ==================== -->
-  <div id="payForLoanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+  <div id="payForLoanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black">💳 ادفع بالنيابة عنه</h3>
         <button type="button" onclick="closeModal('payForLoanModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -2993,8 +2993,8 @@ service cloud.firestore {
   </div>
 
   <!-- ==================== نافذة استلام فلوس من صاحب قرض (#receiveFromLoanModal) ==================== -->
-  <div id="receiveFromLoanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
+  <div id="receiveFromLoanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black">💰 استلمت منه فلوس</h3>
         <button type="button" onclick="closeModal('receiveFromLoanModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -3244,8 +3244,8 @@ service cloud.firestore {
   </div>
 
   <!-- ==================== 16. نافذة إضافة أو سحب سريع من الفلوس النقدى اللي في إيدي (#cashAdjustModal) ==================== -->
-  <div id="cashAdjustModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="cashAdjustModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 id="cashAdjustModalTitle" class="text-base font-black">إضافة كاش للفلوس اللي في إيدي</h3>
         <button type="button" onclick="closeModal('cashAdjustModal')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
@@ -3808,7 +3808,7 @@ service cloud.firestore {
       const vv = window.visualViewport;
       const top = vv ? vv.offsetTop : 0;
       const height = vv ? vv.height : window.innerHeight;
-      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'channelReconModal', 'toolsModal', 'pasteMessageModal', 'debtReportModal'].forEach(id => {
+      ['accountPickerModal', 'glassModal', 'iosSelectModal', 'contactPickerModal', 'drawerReconModal', 'channelReconModal', 'toolsModal', 'pasteMessageModal', 'debtReportModal', 'payForLoanModal', 'receiveFromLoanModal', 'dailyClosingModal', 'purchasesTopupModal', 'fawryFeedModal', 'cloudModal', 'settingsModal', 'drawerEditModal', 'walletEditModal', 'changePinModal', 'customerDetailModal', 'globalSearchModal', 'editTransactionModal', 'externalLoansModal', 'salaryModal', 'manualProfitModal', 'editMerchantDueModal', 'partialCollectModal', 'razanStoreShipModal', 'razanSalePaymentModal', 'partialRepayModal', 'loanRepayModal', 'merchantReceivableModal', 'cashAdjustModal', 'homeExpenseModal', 'internalTransferModal', 'confirmModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.top = '0px'; el.style.height = height + 'px'; el.style.bottom = 'auto'; }
       });
@@ -13191,7 +13191,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v80</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v82</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
