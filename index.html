@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v83</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v84</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v83</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v84</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -5541,7 +5541,16 @@ service cloud.firestore {
           }
         }
         if (meta.dailyRestoreHold) { appData.updatedAt = Date.now(); saveLocalDataOnly(); backupStartedUpdatedAt = appData.updatedAt; }
-        const encrypted = await encryptPayloadWithPin(appData, sessionPin);
+        // v84: اضغط قبل التشفير زي نسخة الإيميل — الخام كان بيعدي حد مستند
+        // Firestore (1MiB) مع نمو البيانات ويرجع «invalid nested entity».
+        // الاستعادة بتفك المضغوط والخام القديم بـunpackBackupPayloadObject.
+        const toEncrypt = await prepareBackupPayloadObject();
+        const encrypted = await encryptPayloadWithPin(toEncrypt, sessionPin);
+        if (encrypted.ciphertext.length > 1000000) {
+          updateCloudStatusBadge('error', 'النسخة أكبر من حد Firestore');
+          if (!silent) showToast('النسخة السحابية أكبر من حد Firestore (1 ميجا) — ما اترفعش حاجة والنسخة اللي على السحابة زي ما هي. صدّر نسخة JSON من الإعدادات دلوقتي.', 'error');
+          return;
+        }
         const writtenAt = appData.updatedAt || Date.now();
         // حارس سباق: لو أثناء الرفع حصلت استعادة يومية (ظهر hold) أو البيانات
         // اتغيرت، ما نكتبش فوق السحابة ولا نلمس الـmeta — المزامنة الجاية هترفع الصح
@@ -13178,7 +13187,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v83</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v84</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
