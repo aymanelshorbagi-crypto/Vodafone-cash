@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v82</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v83</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v82</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v83</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -6738,14 +6738,21 @@ service cloud.firestore {
       const warnEl = document.getElementById('wizardLimitWarning');
       const warns = [];
 
-      if (wizardState.type === 'topup' && (wizardState.paySource || 'drawer') === 'drawer' && myPaid > (Number(appData.cashDrawer) || 0)) {
-        warns.push(`تنبيه الدرج: تكلفة التغذية (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(Number(appData.cashDrawer) || 0)} ج.م).`);
+      // v83: العملية الأكبر من الرصيد بتتسجل عادي والباقي سالب (بطلب المستخدم) —
+      // التنبيه هنا بيقول الرصيد هيبقى سالب بكام، مش بيمنع الحفظ.
+      const drawerBal = Number(appData.cashDrawer) || 0;
+      if (wizardState.type === 'topup' && (wizardState.paySource || 'drawer') === 'drawer' && myPaid > drawerBal) {
+        warns.push(`تنبيه الدرج: تكلفة التغذية (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(drawerBal)} ج.م) — العملية هتتسجل والدرج هيبقى بالسالب ${formatMoney(drawerBal - myPaid)} ج.م.`);
+      }
+      if (wizardState.type === 'in' && settlementVal === 'cash' && myPaid > drawerBal) {
+        warns.push(`تنبيه الدرج: الكاش اللي هتسلّمه (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(drawerBal)} ج.م) — العملية هتتسجل والدرج هيبقى بالسالب ${formatMoney(drawerBal - myPaid)} ج.م.`);
       }
       if (wizardState.type === 'out') {
         if ((wizardState.paySource || 'wallet') === 'drawer') {
-          if (myPaid > (Number(appData.cashDrawer) || 0)) warns.push(`تنبيه الدرج: المبلغ (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(Number(appData.cashDrawer) || 0)} ج.م).`);
+          const drawerAfter = drawerBal - myPaid + (settlementVal === 'cash' ? customerPaid : 0);
+          if (drawerAfter < 0) warns.push(`تنبيه الدرج: المبلغ (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(drawerBal)} ج.م) — العملية هتتسجل والدرج هيبقى بالسالب ${formatMoney(drawerAfter)} ج.م.`);
         } else {
-          if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)}) أكبر من رصيد ${ch.name} (${formatMoney(st.balance)}).`);
+          if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)} ج.م) أكبر من رصيد ${ch.name} (${formatMoney(st.balance)} ج.م) — العملية هتتسجل ورصيده هيبقى بالسالب ${formatMoney(st.balance - myPaid)} ج.م.`);
           if (myPaid > st.dailyRemaining) warns.push(`تنبيه الليمت اليومي: يتجاوز المتبقي اليومي (${formatMoney(st.dailyRemaining)} ج.م).`);
           if (myPaid > st.monthlyRemaining) warns.push(`تنبيه الليمت الشهري: يتجاوز المتبقي الشهري (${formatMoney(st.monthlyRemaining)} ج.م).`);
         }
@@ -6855,32 +6862,24 @@ service cloud.firestore {
 
       let baseAmount = wizardState.type === 'out' ? myPaid : customerPaid;
 
+      // v83: تسجيل العملية ما بيقفش عشان الرصيد مش كافي — الباقي بيتحسب سالب
+      // على نفس الحساب/الدرج اللي خرجت منه الفلوس، وكل رجل زي ما هي بالظبط.
       if (wizardState.type === 'out') {
         if (paySource === 'drawer') {
-          if (myPaid > (Number(appData.cashDrawer) || 0)) {
-            showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
-            return;
-          }
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         } else {
-          if (!checkRepaySourceBalance(ch.id, myPaid)) return;
           ch.balance = Math.round(((Number(ch.balance) || 0) - myPaid) * 100) / 100;
         }
         if (settlement === 'cash') {
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) + customerPaid) * 100) / 100;
         }
       } else if (wizardState.type === 'in') {
-        if (settlement === 'cash' && !checkRepaySourceBalance('drawer', myPaid)) return;
         ch.balance = Math.round(((Number(ch.balance) || 0) + customerPaid) * 100) / 100;
         if (settlement === 'cash') {
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         }
       } else {
         if (paySource === 'drawer') {
-          if (myPaid > (Number(appData.cashDrawer) || 0)) {
-            showToast(`فلوس الدرج لا تكفي — الدرج فيه ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م بس.`, 'error');
-            return;
-          }
           appData.cashDrawer = Math.round(((Number(appData.cashDrawer) || 0) - myPaid) * 100) / 100;
         }
         ch.balance = Math.round(((Number(ch.balance) || 0) + customerPaid) * 100) / 100;
@@ -11191,10 +11190,6 @@ service cloud.firestore {
       if (newType === 'in') newPaySource = 'wallet';
       if (newType === 'out' && newPaySource === 'external') newPaySource = 'wallet';
       if (newType === 'topup' && newPaySource === 'wallet') newPaySource = 'external';
-      const oldTxCopy = { ...tx };
-      const oldDrawer = appData.cashDrawer;
-      const oldChannelBalances = appData.channels.map(c => c.balance);
-
       reverseTransactionBalanceEffect(tx);
 
       const newProfit = Math.round((custPaid - myPaid) * 100) / 100;
@@ -11216,16 +11211,8 @@ service cloud.firestore {
       tx.note = document.getElementById('editTxNote').value.trim();
       if (dateRaw) tx.date = new Date(dateRaw).toISOString();
 
-      const deductSource = (newType === 'out' && newPaySource !== 'drawer') ? newChannel
-        : ((newType === 'out' || newType === 'topup') && newPaySource === 'drawer') ? 'drawer'
-        : (newType === 'in' && newSettlement === 'cash') ? 'drawer' : null;
-      if (deductSource && !checkRepaySourceBalance(deductSource, myPaid)) {
-        Object.assign(tx, oldTxCopy);
-        appData.cashDrawer = oldDrawer;
-        appData.channels.forEach((c, i) => { c.balance = oldChannelBalances[i]; });
-        return;
-      }
-
+      // v83: تعديل العملية زي تسجيلها — المبلغ الأكبر من الرصيد بعد العكس
+      // بيعدي والباقي سالب، من غير ما التعديل يقف أو يرجع للقديم.
       applyTransactionBalanceEffect(tx);
 
       persistDataAndSync();
@@ -13191,7 +13178,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v82</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v83</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
