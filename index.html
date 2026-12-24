@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v85</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v86</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v85</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v86</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -5772,25 +5772,69 @@ service cloud.firestore {
         : 'لم تُرسل نسخة بالإيميل بعد';
     }
 
+    function readEmailBackupFields() {
+      const g = id => document.getElementById(id);
+      if (!g('emailBackupNotifyInput') || !g('emailBackupKeyInput') || !g('emailBackupServiceInput') || !g('emailBackupTemplateInput')) return null;
+      return {
+        enabled: !!(g('emailBackupEnabledCheck') && g('emailBackupEnabledCheck').checked),
+        notifyEmail: g('emailBackupNotifyInput').value.trim(),
+        emailjsKey: g('emailBackupKeyInput').value.trim(),
+        emailjsPrivateKey: g('emailBackupPrivateKeyInput') ? g('emailBackupPrivateKeyInput').value.trim() : '',
+        emailjsService: g('emailBackupServiceInput').value.trim(),
+        emailjsTemplate: g('emailBackupTemplateInput').value.trim()
+      };
+    }
+
+    function persistEmailBackupFields(f) {
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, emailEnabled: f.enabled, notifyEmail: f.notifyEmail, emailjsKey: f.emailjsKey, emailjsPrivateKey: f.emailjsPrivateKey, emailjsService: f.emailjsService, emailjsTemplate: f.emailjsTemplate }));
+    }
+
     function saveEmailBackupSettings() {
-      const enabled = document.getElementById('emailBackupEnabledCheck').checked;
-      const notifyEmail = document.getElementById('emailBackupNotifyInput').value.trim();
-      const emailjsKey = document.getElementById('emailBackupKeyInput').value.trim();
-      const emailjsPrivateKey = document.getElementById('emailBackupPrivateKeyInput').value.trim();
-      const emailjsService = document.getElementById('emailBackupServiceInput').value.trim();
-      const emailjsTemplate = document.getElementById('emailBackupTemplateInput').value.trim();
-      if (enabled && (!notifyEmail || !emailjsKey || !emailjsService || !emailjsTemplate)) {
+      const f = readEmailBackupFields();
+      if (!f) return;
+      if (f.enabled && (!f.notifyEmail || !f.emailjsKey || !f.emailjsService || !f.emailjsTemplate)) {
         showToast('لتشغيل النسخة اليومية املأ الإيميل والـ Public Key والـ Service ID والـ Template ID.', 'error');
         return;
       }
-      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
-      localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, emailEnabled: enabled, notifyEmail, emailjsKey, emailjsPrivateKey, emailjsService, emailjsTemplate }));
+      persistEmailBackupFields(f);
       updateEmailBackupLabels();
-      showToast(enabled ? 'تم حفظ إعدادات النسخة اليومية وتفعيلها.' : 'تم حفظ إعدادات النسخة اليومية (متوقفة).', 'success');
+      showToast(f.enabled ? 'تم حفظ إعدادات النسخة اليومية وتفعيلها.' : 'تم حفظ إعدادات النسخة اليومية (متوقفة).', 'success');
+    }
+
+    // v86: مكتبة @emailjs/browser ما عندهاش خيار privateKey أصلًا وبتتجاهله،
+    // فمع وجود المفتاح بنبعت REST مباشر بـaccessToken، ومن غيره مسار SDK القديم.
+    async function sendEmailBackupPart(em, templateParams) {
+      if (em.emailjsPrivateKey) {
+        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: em.emailjsService,
+            template_id: em.emailjsTemplate,
+            user_id: em.emailjsKey,
+            accessToken: em.emailjsPrivateKey,
+            template_params: templateParams
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(errText || ('EmailJS HTTP ' + res.status));
+        }
+        return;
+      }
+      emailjs.init({ publicKey: em.emailjsKey });
+      await emailjs.send(em.emailjsService, em.emailjsTemplate, templateParams);
     }
 
     async function sendEmailBackupNow(manual = false) {
       if (emailBackupSending) return;
+      // v86: الإرسال اليدوي يقرأ الخانات الحالية ويحفظها الأول لو مكتملة،
+      // عشان لصق المفتاح ثم الإرسال على طول يشتغل من غير خطوة حفظ منفصلة.
+      if (manual) {
+        const f = readEmailBackupFields();
+        if (f && f.notifyEmail && f.emailjsKey && f.emailjsService && f.emailjsTemplate) persistEmailBackupFields(f);
+      }
       const em = getEmailBackupMeta();
       if (!em.emailEnabled && !manual) return;
       if (!em.notifyEmail || !em.emailjsKey || !em.emailjsService || !em.emailjsTemplate) {
@@ -5801,7 +5845,7 @@ service cloud.firestore {
         return;
       }
       if (!sessionPin) { if (manual) showToast('افتح قفل الدفتر بالرقم السري أولاً.', 'error'); return; }
-      if (typeof emailjs === 'undefined') { if (manual) showToast('مكتبة EmailJS لم تُحمّل — تأكد من الاتصال بالإنترنت.', 'error'); return; }
+      if (!em.emailjsPrivateKey && typeof emailjs === 'undefined') { if (manual) showToast('مكتبة EmailJS لم تُحمّل — تأكد من الاتصال بالإنترنت.', 'error'); return; }
       emailBackupSending = true;
       try {
         const toEncrypt = await prepareBackupPayloadObject();
@@ -5809,12 +5853,10 @@ service cloud.firestore {
         const blob = JSON.stringify(payload);
         const total = Math.max(1, Math.ceil(blob.length / EMAIL_BACKUP_CHUNK));
         const bid = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
-        // v85: حساب EmailJS اللي مفعّل Private Key بيطلبه في كل إرسال
-        emailjs.init(em.emailjsPrivateKey ? { publicKey: em.emailjsKey, privateKey: em.emailjsPrivateKey } : { publicKey: em.emailjsKey });
         for (let i = 0; i < total; i++) {
           const chunk = blob.slice(i * EMAIL_BACKUP_CHUNK, (i + 1) * EMAIL_BACKUP_CHUNK);
           const partBlob = total === 1 ? blob : JSON.stringify({ bid, part: i + 1, total, chunk });
-          await emailjs.send(em.emailjsService, em.emailjsTemplate, {
+          await sendEmailBackupPart(em, {
             to_email: em.notifyEmail,
             backup_date: new Date().toLocaleString('ar-EG'),
             tx_count: appData.transactions.length,
@@ -13202,7 +13244,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v85</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v86</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
