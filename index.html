@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v84</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v85</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v84</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v85</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -2355,6 +2355,11 @@
           <div>
             <label for="emailBackupKeyInput" class="text-[11px] font-extrabold">EmailJS Public Key</label>
             <input type="text" id="emailBackupKeyInput" dir="ltr" placeholder="Public Key" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+          </div>
+          <div>
+            <label for="emailBackupPrivateKeyInput" class="text-[11px] font-extrabold">EmailJS Private Key (اختياري)</label>
+            <input type="password" id="emailBackupPrivateKeyInput" dir="ltr" placeholder="Private Key" autocomplete="off" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+            <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">مطلوب بس لو مفعّل Private Key في حساب EmailJS. بيتخزن على التليفون ده بس ومش بيطلع في أي نسخة. ما تبعتهوش في الشات ولا تصوّره.</p>
           </div>
           <div>
             <label for="emailBackupServiceInput" class="text-[11px] font-extrabold">EmailJS Service ID</label>
@@ -5303,6 +5308,7 @@ service cloud.firestore {
       document.getElementById('emailBackupEnabledCheck').checked = !!em.emailEnabled;
       document.getElementById('emailBackupNotifyInput').value = em.notifyEmail || '';
       document.getElementById('emailBackupKeyInput').value = em.emailjsKey || '';
+      document.getElementById('emailBackupPrivateKeyInput').value = em.emailjsPrivateKey || '';
       document.getElementById('emailBackupServiceInput').value = em.emailjsService || '';
       document.getElementById('emailBackupTemplateInput').value = em.emailjsTemplate || '';
       updateEmailBackupLabels();
@@ -5750,6 +5756,7 @@ service cloud.firestore {
         emailEnabled: !!meta.emailEnabled,
         notifyEmail: meta.notifyEmail || 'aymanelshorbagi@gmail.com',
         emailjsKey: meta.emailjsKey || '',
+        emailjsPrivateKey: meta.emailjsPrivateKey || '',
         emailjsService: meta.emailjsService || '',
         emailjsTemplate: meta.emailjsTemplate || '',
         lastEmailBackupAt: meta.lastEmailBackupAt || 0
@@ -5769,6 +5776,7 @@ service cloud.firestore {
       const enabled = document.getElementById('emailBackupEnabledCheck').checked;
       const notifyEmail = document.getElementById('emailBackupNotifyInput').value.trim();
       const emailjsKey = document.getElementById('emailBackupKeyInput').value.trim();
+      const emailjsPrivateKey = document.getElementById('emailBackupPrivateKeyInput').value.trim();
       const emailjsService = document.getElementById('emailBackupServiceInput').value.trim();
       const emailjsTemplate = document.getElementById('emailBackupTemplateInput').value.trim();
       if (enabled && (!notifyEmail || !emailjsKey || !emailjsService || !emailjsTemplate)) {
@@ -5776,7 +5784,7 @@ service cloud.firestore {
         return;
       }
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
-      localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, emailEnabled: enabled, notifyEmail, emailjsKey, emailjsService, emailjsTemplate }));
+      localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, emailEnabled: enabled, notifyEmail, emailjsKey, emailjsPrivateKey, emailjsService, emailjsTemplate }));
       updateEmailBackupLabels();
       showToast(enabled ? 'تم حفظ إعدادات النسخة اليومية وتفعيلها.' : 'تم حفظ إعدادات النسخة اليومية (متوقفة).', 'success');
     }
@@ -5801,7 +5809,8 @@ service cloud.firestore {
         const blob = JSON.stringify(payload);
         const total = Math.max(1, Math.ceil(blob.length / EMAIL_BACKUP_CHUNK));
         const bid = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
-        emailjs.init({ publicKey: em.emailjsKey });
+        // v85: حساب EmailJS اللي مفعّل Private Key بيطلبه في كل إرسال
+        emailjs.init(em.emailjsPrivateKey ? { publicKey: em.emailjsKey, privateKey: em.emailjsPrivateKey } : { publicKey: em.emailjsKey });
         for (let i = 0; i < total; i++) {
           const chunk = blob.slice(i * EMAIL_BACKUP_CHUNK, (i + 1) * EMAIL_BACKUP_CHUNK);
           const partBlob = total === 1 ? blob : JSON.stringify({ bid, part: i + 1, total, chunk });
@@ -5821,7 +5830,13 @@ service cloud.firestore {
           ? 'تم إرسال نسخة دفتر الكاش إلى ' + em.notifyEmail + ' بنجاح!'
           : 'تم إرسال نسخة دفتر الكاش إلى ' + em.notifyEmail + ' في ' + total + ' أجزاء!', 'success');
       } catch (e) {
-        showToast('تعذر إرسال نسخة الإيميل: ' + (e && e.text ? e.text : 'تأكد من إعدادات EmailJS'), 'error');
+        const errText = (e && (e.text || e.message)) || '';
+        if (/private key/i.test(errText)) {
+          showToast('تعذر إرسال نسخة الإيميل: حساب EmailJS طالب Private Key. حطه في إعدادات نسخة الإيميل من EmailJS ← Account ← API Keys، وما تبعتهوش في الشات ولا تصوّره.', 'error');
+          if (manual) openCloudModalAndScrollEmail();
+        } else {
+          showToast('تعذر إرسال نسخة الإيميل: ' + (errText || 'تأكد من إعدادات EmailJS'), 'error');
+        }
       } finally {
         emailBackupSending = false;
       }
@@ -13187,7 +13202,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v84</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v85</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
