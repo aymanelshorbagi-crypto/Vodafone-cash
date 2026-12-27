@@ -942,7 +942,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v86</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v87</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +984,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v86</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v87</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -4203,6 +4203,7 @@ service cloud.firestore {
           storeShipping: Number(s.storeShipping) || 0,
           storeGrandTotal: Number(s.storeGrandTotal) || 0,
           storeDepositRequired: Number(s.storeDepositRequired) || 0,
+          storeAmountPaid: (s.storeAmountPaid==null||String(s.storeAmountPaid).trim()==='') ? null : (Number.isFinite(Number(s.storeAmountPaid)) && Number(s.storeAmountPaid)>=0 ? Number(s.storeAmountPaid) : null),
           storeItems: v74SafeStoreItems(s.storeItems),
           storeCreatedAtTs: Number(s.storeCreatedAtTs) || 0,
           storeUpdatedAt: Number(s.storeUpdatedAt) || 0,
@@ -13244,7 +13245,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v86</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v87</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
@@ -13346,6 +13347,7 @@ service cloud.firestore {
         subtotal:v74Round(raw.subtotal), discount:v74Round(raw.discount),
         shipping:v74Round(raw.shipping), grandTotal:v74Round(raw.grandTotal),
         depositRequired:v74Round(raw.depositRequired),
+        amountPaid:(raw.amountPaid==null||String(raw.amountPaid).trim()==='')?null:(Number.isFinite(Number(raw.amountPaid))?v74Round(raw.amountPaid):-1),
         paidInFull:raw.paidInFull===true,
         createdAtTs:Number(raw.createdAtTs)||0,
         updatedAt:Number(raw.updatedAt)||0
@@ -13377,6 +13379,7 @@ service cloud.firestore {
       if(!o.items.length || o.items.some(i=>!i.productId||!(i.qty>0)||i.price<0)) return false;
       if([o.subtotal,o.discount,o.shipping,o.grandTotal,o.depositRequired].some(n=>!Number.isFinite(n)||n<0)) return false;
       if(o.discount>o.subtotal || o.depositRequired>o.grandTotal) return false;
+      if(o.amountPaid!=null && (!Number.isFinite(o.amountPaid) || o.amountPaid<0)) return false;
       return Math.abs(v74Round(o.subtotal-o.discount+o.shipping)-o.grandTotal)<=0.01;
     }
     function v74LinkedProduct(rz,storeProductId){
@@ -13393,7 +13396,13 @@ service cloud.firestore {
       }
       return out;
     }
-    function v74StoreReceived(o){ return o.paidInFull ? o.grandTotal : Math.min(o.grandTotal,o.depositRequired); }
+    function v74StoreReceived(o){
+      // v87: «تم دفع» المسجل في الموقع هو المستلم فعلًا، حتى لو أكبر من
+      // العربون أو أقل منه. من غيره يفضل السلوك القديم: خالص = الإجمالي،
+      // وغير كده العربون المطلوب. السقف الإجمالي دايمًا.
+      if(o.amountPaid!=null && Number.isFinite(o.amountPaid) && o.amountPaid>=0) return Math.min(o.grandTotal,o.amountPaid);
+      return o.paidInFull ? o.grandTotal : Math.min(o.grandTotal,o.depositRequired);
+    }
     function v74ManualPaymentsTotal(s){ return v74Round((Array.isArray(s.payments)?s.payments:[]).reduce((a,p)=>a+(Number(p.amount)||0),0)); }
     function v74ImportedReceived(storeReceived,manualTotal,grandTotal){
       // الدفعة اليدوية والموقع ممكن يوصفوا نفس باقي الفلوس: نجمع بسقف
@@ -13414,7 +13423,7 @@ service cloud.firestore {
         paidInFull:storeReceived>=o.grandTotal, standalone:true, payments:[],
         storeOrderId:o.orderId, storeStatus:o.status, storeReceived,
         storeSubtotal:o.subtotal, storeDiscount:o.discount, storeShipping:o.shipping,
-        storeGrandTotal:o.grandTotal, storeDepositRequired:o.depositRequired,
+        storeGrandTotal:o.grandTotal, storeDepositRequired:o.depositRequired, storeAmountPaid:o.amountPaid,
         storeItems:v74SafeStoreItems(o.items), storeCreatedAtTs:o.createdAtTs,
         storeUpdatedAt:o.updatedAt, storeCancelledReview:false, storeConflict:'',
         note:'', date:new Date(ts).toISOString(), createdAt:ts
@@ -13439,6 +13448,7 @@ service cloud.firestore {
         return JSON.stringify(s)!==before;
       }
       s.storeConflict=''; s.customerName=o.customerName;
+      s.storeAmountPaid=o.amountPaid;
       s.storeReceived=v74StoreReceived(o);
       s.received=v74ImportedReceived(s.storeReceived,v74ManualPaymentsTotal(s),o.grandTotal);
       s.paidInFull=s.received>=o.grandTotal;
