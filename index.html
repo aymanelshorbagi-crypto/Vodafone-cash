@@ -685,22 +685,25 @@
     html.dark .seg button.seg-active { background: rgba(255, 255, 255, 0.2); color: #fff; }
   </style>
 <style id="ledger-redesign">
-  /* Ledger look: visual layer only. Delete this block to restore. Glass mode is left as it was. */
-  html:not(.glass){--bg-app:#F2F4EF;--bg-card:#FFFFFF;--bg-subtle:#F7F8F4;--border-color:#DCE1D6;--text-main:#14211B;--text-muted:#5C6B62}
-  html.dark:not(.glass){--bg-app:#0A1210;--bg-card:#121D19;--bg-subtle:#1B2924;--border-color:#263832;--text-main:#F1F6F2;--text-muted:#9BADA4}
-  html:not(.glass) body{background-color:var(--bg-app);color:var(--text-main)}
-  html:not(.glass) body .bg-white, html.dark:not(.glass) body .dark\:bg-\[\#111827\]{background-color:var(--bg-card)}
-  html.dark:not(.glass) body .dark\:bg-\[\#090d16\]{background-color:var(--bg-app)}
-  html.dark:not(.glass) body .dark\:bg-\[\#1e293b\]{background-color:var(--bg-subtle)}
-  html:not(.glass) body .border-slate-200, html.dark:not(.glass) body .dark\:border-slate-800, html.dark:not(.glass) body .dark\:border-slate-700{border-color:var(--border-color)}
+  /* Ledger look: visual layer only. Delete this block to restore. Applies in glass mode too. */
+  html{--bg-app:#F2F4EF;--bg-card:#FFFFFF;--bg-subtle:#F7F8F4;--border-color:#DCE1D6;--text-main:#14211B;--text-muted:#5C6B62}
+  html.dark{--bg-app:#0A1210;--bg-card:#121D19;--bg-subtle:#1B2924;--border-color:#263832;--text-main:#F1F6F2;--text-muted:#9BADA4}
+  html body{background-color:var(--bg-app) !important;color:var(--text-main)}
+  html body .bg-white, html.dark body .dark\:bg-\[\#111827\]{background-color:var(--bg-card) !important}
+  html.dark body .dark\:bg-\[\#090d16\]{background-color:var(--bg-app) !important}
+  html.dark body .dark\:bg-\[\#1e293b\]{background-color:var(--bg-subtle) !important}
+  html body .border-slate-200, html.dark body .dark\:border-slate-800, html.dark body .dark\:border-slate-700{border-color:var(--border-color) !important}
   /* cards read like ledger pages: tighter corners, a margin rule on the right */
-  html:not(.glass) body .rounded-3xl{border-radius:16px}
-  html:not(.glass) body .rounded-2xl{border-radius:12px}
-  html:not(.glass) body :not(#pinOverlay *).rounded-3xl.border{box-shadow:inset -4px 0 0 #0F8A63}
+  html body .rounded-3xl{border-radius:16px !important}
+  html body .rounded-2xl{border-radius:12px !important}
+  html body :not(#pinOverlay *).rounded-3xl.border{box-shadow:inset -4px 0 0 #0F8A63 !important}
   /* money first: heavy, aligned digits */
   body .num-inline, body .num-font{font-variant-numeric:tabular-nums lining-nums}
   body .text-lg .num-inline, body .num-inline.text-lg, body .num-inline.text-2xl, body .num-inline.text-3xl{font-weight:900;letter-spacing:-.01em}
   body :focus-visible{outline:2px solid #10B981;outline-offset:2px}
+  /* replace the colourful glass backdrop with ruled ledger paper */
+  html.glass body{background:repeating-linear-gradient(transparent 0 31px,rgba(15,138,99,.13) 31px 32px),var(--bg-app) !important}
+  html body header{border-top:4px solid #0F8A63 !important}
 </style>
 </head>
 <body class="min-h-screen bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-24 lg:pb-10 select-none">
