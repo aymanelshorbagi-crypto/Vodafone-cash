@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- v88: CSP — inline handlers/scripts لسه موجودة في الملف الواحد، فالهدف حصر مصادر التحميل والاتصال في الجهات اللي الدفتر بيستخدمها فعلًا -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.emailjs.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>دفتر الكاش — إدارة المحافظ وانستاباي وفوري</title>
 
   <!-- وسوم تثبيت التطبيق كتطبيق مستقل (PWA / Apple Web App) على الموبايل -->
@@ -743,7 +746,7 @@
       <button type="button" id="pinForgotLink" onclick="showPinForgot()" class="mt-3 text-xs font-bold text-rose-400 hover:text-rose-300 hover:underline">نسيت الرقم السري؟</button>
 
       <div id="pinForgotBox" class="hidden mt-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 p-3 text-right">
-        <p class="text-xs font-bold text-rose-200 leading-relaxed">الرقم السري مش محفوظ في أي مكان، ولو نسيته مفيش استرجاع — حتى النسخة السحابية مشفرة بنفس الرقم ومش هتتفتح من غيره. الحل الوحيد هو مسح كل البيانات المحلية والبدء من جديد.</p>
+        <p class="text-xs font-bold text-rose-200 leading-relaxed">بيانات الدفتر على الجهاز ده مشفرة برقمك السري نفسه، والرقم مش محفوظ في أي مكان. لو نسيته مفيش استرجاع للبيانات المحلية، ونسخة السحابة/الجيميل مش هتتفتح إلا بنفس الرقم القديم. الحل الوحيد هو مسح كل البيانات المحلية والبدء من جديد، وبعدها الاستعادة من نسخة سحابية/إيميل بالرقم القديم لو افتكرته.</p>
         <div class="flex gap-2 mt-3">
           <button type="button" onclick="confirmWipeAllData()" class="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">امسح كل البيانات وابدأ من جديد</button>
           <button type="button" onclick="hidePinForgot()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">إلغاء</button>
@@ -942,7 +945,7 @@
   <div id="toolsModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="z-index:70;">
     <div class="w-full max-w-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 text-slate-900 dark:text-slate-100" style="max-height:100%; display:flex; flex-direction:column;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v87</span></h3>
+        <h3 class="text-base font-black">🧰 أدوات الدفتر <span class="text-[10px] text-emerald-500">v89</span></h3>
         <button type="button" onclick="closeModal('toolsModal')" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1e293b] flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="flex gap-1.5">
@@ -984,7 +987,7 @@
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v87</span></h1>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">دفتر الكاش <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 align-middle">v89</span></h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">إدارة المحافظ الإلكترونية وانستاباي وماكينات فوري</p>
         </div>
       </div>
@@ -2324,6 +2327,16 @@
         <span id="cloudLastSyncLabel" class="num-inline text-[11px] text-slate-400">—</span>
       </div>
 
+      <div class="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-500/5 p-3 space-y-2.5">
+        <h4 class="text-xs font-extrabold">🔐 تسجيل دخول Google للمزامنة</h4>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">المزامنة والنسخ اليومية والاستعادة بقوا ورا تسجيل دخولك بحسابك في مشروع Firebase بتاع الدفتر نفسه، عشان محدش غيرك يقدر يقرأ أو يمسح أو يستبدل النسخ المشفرة. سجّل دخول هنا الأول واتأكد إن «رفع نسخة الآن» شغال، وبعدين بس انشر قواعد Firestore الجديدة تحت.</p>
+        <p id="v89LedgerAuthStatus" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">لسه ما سجلتش دخول Google للمزامنة.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="v89LedgerSignInBtn" onclick="v89LedgerSignIn()" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">تسجيل دخول Google</button>
+          <button type="button" id="v89LedgerSignOutBtn" onclick="v89LedgerSignOut()" class="hidden min-h-[44px] px-4 rounded-xl bg-slate-200 dark:bg-[#1e293b] text-slate-800 dark:text-slate-200 text-xs font-extrabold transition">تسجيل خروج</button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
         <button type="button" onclick="saveCloudSettings()" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">حفظ وتفعيل</button>
         <button type="button" onclick="cloudTestConnection()" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">اختبار الاتصال</button>
@@ -2359,7 +2372,7 @@
           <div>
             <label for="emailBackupPrivateKeyInput" class="text-[11px] font-extrabold">EmailJS Private Key (اختياري)</label>
             <input type="password" id="emailBackupPrivateKeyInput" dir="ltr" placeholder="Private Key" autocomplete="off" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-700 text-xs font-mono" />
-            <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">مطلوب بس لو مفعّل Private Key في حساب EmailJS. بيتخزن على التليفون ده بس ومش بيطلع في أي نسخة. ما تبعتهوش في الشات ولا تصوّره.</p>
+            <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">مطلوب بس لو مفعّل Private Key في حساب EmailJS. بيتخزن مشفرًا برقمك السري على التليفون ده بس ومش بيطلع في أي نسخة. ما تبعتهوش في الشات ولا تصوّره.</p>
           </div>
           <div>
             <label for="emailBackupServiceInput" class="text-[11px] font-extrabold">EmailJS Service ID</label>
@@ -2387,18 +2400,32 @@
         <pre id="cloudRulesText" dir="ltr" class="bg-slate-950 text-emerald-300 text-[11px] leading-relaxed p-3 overflow-x-auto text-left">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        &amp;&amp; request.auth.token.email == 'aymanelshorbagi@gmail.com'
+        &amp;&amp; request.auth.token.email_verified == true;
+    }
     match /daftar_cash/backup_v1 {
-      allow read, write: if true;
+      allow read, write: if isOwner();
     }
     match /daftar_cash/{docId} {
-      allow read, write: if docId.matches('^backup_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow read, write: if isOwner()
+        &amp;&amp; docId.matches('^backup_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }</pre>
-        <p class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">القواعد الجديدة بتسمح بالنسخة الرئيسية والنسخ اليومية بتاريخها بس، وبتقفل باقي قاعدة البيانات. الصقها مرة واحدة عشان النسخ اليومية تشتغل؛ المزامنة الأساسية شغالة من غيرها. الأمان الحقيقي هو التشفير بالرقم السري.</p>
+        <div class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed space-y-1">
+          <p class="font-extrabold text-slate-600 dark:text-slate-300">الترتيب الآمن — ما تنشرش القواعد قبل الخطوة 4:</p>
+          <p>1) Firebase Console ← مشروع الدفتر (vodafone-cash-efcdc) ← Authentication ← Sign-in method ← فعّل Google واحفظ.</p>
+          <p>2) Authentication ← Settings ← Authorized domains ← Add domain واكتب دومين الدفتر بس من غير https.</p>
+          <p>3) ارفع v89 وافتحه وسجّل دخول Google من فوق بحسابك، ودوس «رفع نسخة الآن» واتأكد إنه نجح.</p>
+          <p>4) بعدها بس: Firestore Database ← Rules ← الصق القواعد دي ← Publish.</p>
+          <p>5) ارجع للدفتر ودوس «رفع نسخة الآن» و«فحص نسخ آخر 7 أيام» تاني للتأكد.</p>
+          <p>القواعد دي بتقفل النسخة الرئيسية واليومية على حسابك الموثق بس، وباقي قاعدة البيانات مقفول. قبل نشرها v89 بيشتغل بالقواعد القديمة عادي بعد تسجيل الدخول.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -3498,8 +3525,8 @@ service cloud.firestore {
       if (channelObj?.id === 'none' || channelObj?.id === 'deleted') {
         return `<span class="${sizeClass} shrink-0 rounded-2xl bg-slate-500/15 text-slate-500 dark:text-slate-400 flex items-center justify-center text-lg font-black">${channelObj.id === 'none' ? '🧾' : '❔'}</span>`;
       }
-      if (channelObj && channelObj.customLogo) {
-        return `<img src="${channelObj.customLogo}" alt="${escapeHtml(channelObj.name)}" class="${sizeClass} shrink-0 rounded-2xl object-cover border border-slate-200 dark:border-slate-700" />`;
+      if (channelObj && channelObj.customLogo && /^data:image\//i.test(String(channelObj.customLogo))) {
+        return `<img src="${escapeHtml(channelObj.customLogo)}" alt="${escapeHtml(channelObj.name)}" class="${sizeClass} shrink-0 rounded-2xl object-cover border border-slate-200 dark:border-slate-700" />`;
       }
       let brand = channelObj?.brand || channelObj?.id || 'vodafone';
       if (!OFFICIAL_LOGOS[brand]) {
@@ -3549,6 +3576,16 @@ service cloud.firestore {
 
     let appData = getDefaultAppData();
     let sessionPin = null;
+    // v89: تشفير البيانات المحلية — مفتاح البيانات (DEK) ملفوف بمفتاح مشتق
+    // من الـPIN، وبيفضل في الذاكرة بس طول ما الدفتر مفتوح.
+    const ENC_STORAGE_KEY = 'daftar_cash_eg_v5_enc';
+    let v89DataKey = null;
+    let v89DekRaw = null;
+    let v89LastPersistedJson = null;
+    let v89SaveQueue = Promise.resolve();
+    let v89LocalEncFailed = false;
+    let v89LockPromise = null;
+    let v89SaveErrorShown = false;
     let pinMode = 'unlock';
     let pendingSetupPin = '';
     let currentPinInput = '';
@@ -3740,7 +3777,7 @@ service cloud.firestore {
         const head = document.createElement('button');
         head.type = 'button';
         head.className = 'dropdown-section-title';
-        head.innerHTML = `<span>${label}</span><span class="dropdown-chevron">⌄</span>`;
+        head.innerHTML = `<span>${escapeHtml(label)}</span><span class="dropdown-chevron">⌄</span>`;
         list.parentNode.insertBefore(head, list);
         const apply = (open) => {
           list.style.display = open ? '' : 'none';
@@ -4300,10 +4337,18 @@ service cloud.firestore {
     }
 
     function loadLocalData() {
+      // v89: لو فيه PIN، البيانات ما تتفكش ولا تتحمّل إلا بعد فتح ناجح
+      // (v89UnlockLocalData). قبل كده appData افتراضية فاضية ورا شاشة القفل.
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) appData = normalizeAppData(JSON.parse(raw));
-        else appData = normalizeAppData(getDefaultAppData());
+        if (localStorage.getItem(PIN_KEY)) {
+          appData = normalizeAppData(getDefaultAppData());
+          v89LastPersistedJson = null;
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) appData = normalizeAppData(JSON.parse(raw));
+          else appData = normalizeAppData(getDefaultAppData());
+          v89LastPersistedJson = JSON.stringify(appData);
+        }
       } catch (e) {
         console.error('Failed to load local data:', e);
       }
@@ -4313,8 +4358,32 @@ service cloud.firestore {
     }
 
     function saveLocalDataOnly() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      const snapshot = JSON.stringify(appData);
+      v89LastPersistedJson = snapshot;
+      if (v89DataKey) {
+        // تشفير غير متزامن في طابور: كل حفظ بيكتب أحدث لقطة، والترتيب محفوظ.
+        v89SaveQueue = v89SaveQueue.then(async () => {
+          const rec = await v89EncryptLocalJson(snapshot, v89DataKey);
+          localStorage.setItem(ENC_STORAGE_KEY, JSON.stringify(rec));
+          if (localStorage.getItem(STORAGE_KEY)) localStorage.removeItem(STORAGE_KEY);
+        }).catch(e => {
+          console.error('v89 encrypted save failed:', e);
+          if (!v89SaveErrorShown) {
+            v89SaveErrorShown = true;
+            showToast('تعذر حفظ البيانات مشفرة على الجهاز — ما تقفلش الدفتر وصدّر نسخة JSON دلوقتي.', 'error');
+          }
+        });
+        return;
+      }
+      if (localStorage.getItem(PIN_KEY) && !v89LocalEncFailed) {
+        // مقفول أو لسه ما اتفكش: ممنوع كتابة نص صريح فوق المشفر.
+        console.error('v89: save blocked while locked');
+        return;
+      }
+      // قبل إنشاء PIN، أو لو ترحيل التشفير فشل ولسه على الصريح بتحذير ظاهر.
+      localStorage.setItem(STORAGE_KEY, snapshot);
     }
+    async function v89FlushLocalSave() { try { await v89SaveQueue; } catch (e) {} }
 
     /* تراجع فوري: الحالة المحفوظة قبل آخر تغيير فعلي، في الذاكرة بس */
     let undoBeforeRaw = null;
@@ -4357,7 +4426,7 @@ service cloud.firestore {
     }
 
     function persistDataAndSync(options) {
-      const beforeRaw = localStorage.getItem(STORAGE_KEY);
+      const beforeRaw = v89LastPersistedJson;
       if (beforeRaw && !(options && options.skipUndo)) v59CaptureTrash(beforeRaw);
       appData.updatedAt = Date.now();
       saveLocalDataOnly();
@@ -4390,6 +4459,27 @@ service cloud.firestore {
       return bufToHex(digest);
     }
 
+    // v88: بصمة الرقم السري بقت PBKDF2 (310 ألف دورة) بدل SHA-256 مرة واحدة،
+    // والقديمة بتترقى لوحدها مع أول فتح ناجح — من غير تغيير الرقم نفسه.
+    async function v88HashPinV2(pin, saltHex) {
+      const saltBytes = new Uint8Array((saltHex.match(/.{2}/g) || []).map(h => parseInt(h, 16)));
+      const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), { name: 'PBKDF2' }, false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: saltBytes, iterations: V88_PBKDF2_ITERATIONS, hash: 'SHA-256' },
+        keyMaterial, 256);
+      return bufToHex(bits);
+    }
+    async function v88VerifyPin(pin, saved) {
+      if (!saved || !saved.hash) return false;
+      const hash = saved.v >= 2 ? await v88HashPinV2(pin, saved.salt || '') : await hashPinWithSalt(pin, saved.salt || ''); // v89: v3 نفس بصمة v2 + مفتاح بيانات ملفوف
+      return hash === saved.hash;
+    }
+    async function v88StorePinV2(pin) {
+      const saltHex = bufToHex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+      const hashHex = await v88HashPinV2(pin, saltHex);
+      localStorage.setItem(PIN_KEY, JSON.stringify({ v: 2, salt: saltHex, hash: hashHex }));
+    }
+
     function validatePinStrength(pin) {
       if (!/^\d{4}$/.test(pin)) return { valid: false, reason: 'يجب إدخال 4 أرقام.' };
       if (WEAK_PINS.has(pin) || /^(\d)\1{3}$/.test(pin)) {
@@ -4404,10 +4494,11 @@ service cloud.firestore {
       return { valid: true, reason: '' };
     }
 
-    async function deriveAesKey(pin, saltBytes) {
+    const V88_PBKDF2_ITERATIONS = 310000;
+    async function deriveAesKey(pin, saltBytes, iterations) {
       const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), { name: 'PBKDF2' }, false, ['deriveKey']);
       return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        { name: 'PBKDF2', salt: saltBytes, iterations: iterations || 100000, hash: 'SHA-256' },
         keyMaterial,
         { name: 'AES-GCM', length: 256 },
         false,
@@ -4418,10 +4509,11 @@ service cloud.firestore {
     async function encryptPayloadWithPin(plainObj, pin) {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(pin, salt);
+      const key = await deriveAesKey(pin, salt, V88_PBKDF2_ITERATIONS);
       const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(plainObj)));
       return {
         alg: 'AES-256-GCM',
+        iterations: V88_PBKDF2_ITERATIONS,
         salt: bufToBase64(salt.buffer),
         iv: bufToBase64(iv.buffer),
         ciphertext: bufToBase64(cipherBuf)
@@ -4431,9 +4523,108 @@ service cloud.firestore {
     async function decryptPayloadWithPin(pkg, pin) {
       const salt = new Uint8Array(base64ToBuf(pkg.salt));
       const iv = new Uint8Array(base64ToBuf(pkg.iv));
-      const key = await deriveAesKey(pin, salt);
+      const key = await deriveAesKey(pin, salt, Number(pkg.iterations) || 100000);
       const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, base64ToBuf(pkg.ciphertext));
       return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    /* ==================== v89: تشفير البيانات المحلية ==================== */
+    // مفتاح بيانات عشوائي (DEK) بيشفّر appData على الجهاز، وملفوف بمفتاح
+    // مشتق من الـPIN (PBKDF2 310k) في سجل الـPIN نفسه (v3). تغيير الـPIN
+    // بيعيد لف الـDEK بس، من غير إعادة تشفير البيانات كلها.
+    async function v89ImportDek(rawBytes) {
+      return crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }
+    async function v89MakePinRecordV3(pin, dekRaw) {
+      const saltHex = bufToHex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+      const hashHex = await v88HashPinV2(pin, saltHex);
+      const dekSalt = crypto.getRandomValues(new Uint8Array(16));
+      const kek = await deriveAesKey(pin, dekSalt, V88_PBKDF2_ITERATIONS);
+      const dekIv = crypto.getRandomValues(new Uint8Array(12));
+      const dekCt = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: dekIv }, kek, dekRaw);
+      return {
+        v: 3, salt: saltHex, hash: hashHex,
+        dekSalt: bufToBase64(dekSalt.buffer), dekIv: bufToBase64(dekIv.buffer),
+        dekCt: bufToBase64(dekCt), dekIterations: V88_PBKDF2_ITERATIONS
+      };
+    }
+    async function v89UnwrapDek(pin, saved) {
+      if (!saved || saved.v !== 3 || !saved.dekCt) return null;
+      const kek = await deriveAesKey(pin, new Uint8Array(base64ToBuf(saved.dekSalt)), Number(saved.dekIterations) || V88_PBKDF2_ITERATIONS);
+      const rawBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(base64ToBuf(saved.dekIv)) }, kek, base64ToBuf(saved.dekCt));
+      return new Uint8Array(rawBuf);
+    }
+    async function v89EncryptLocalJson(json, key) {
+      const gz = await gzipCompressToBase64(json);
+      const payload = gz ? JSON.stringify({ gz: 1, data: gz }) : JSON.stringify({ raw: json });
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
+      return { v: 1, alg: 'AES-256-GCM', iv: bufToBase64(iv.buffer), ciphertext: bufToBase64(ct) };
+    }
+    async function v89DecryptLocalRecord(rec, key) {
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(base64ToBuf(rec.iv)) }, key, base64ToBuf(rec.ciphertext));
+      const payload = JSON.parse(new TextDecoder().decode(plainBuf));
+      if (payload && payload.gz === 1) {
+        const json = await gzipDecompressFromBase64(payload.data);
+        if (json == null) throw new Error('gzip-unavailable');
+        return json;
+      }
+      if (payload && typeof payload.raw === 'string') return payload.raw;
+      throw new Error('bad-local-payload');
+    }
+    // كتابة مشفرة + تحقق بفكها ومقارنتها قبل اعتمادها (للترحيل وتغيير الـPIN).
+    async function v89WriteEncryptedVerified(json, key) {
+      const rec = await v89EncryptLocalJson(json, key);
+      localStorage.setItem(ENC_STORAGE_KEY, JSON.stringify(rec));
+      const back = JSON.parse(localStorage.getItem(ENC_STORAGE_KEY) || 'null');
+      const roundTrip = await v89DecryptLocalRecord(back, key);
+      if (roundTrip !== json) throw new Error('local-encrypt-verify-failed');
+    }
+    // بيتنده بعد تحقق PIN/Face ID وقبل unlockSuccess. بيرمي خطأ لو المشفر
+    // موجود ومش بيتفك (ما يفتحش على بيانات فاضية فوقه أبدًا).
+    async function v89UnlockLocalData(pin) {
+      if (v89LockPromise) { try { await v89LockPromise; } catch (e) {} }
+      const saved = JSON.parse(localStorage.getItem(PIN_KEY) || '{}');
+      const encRaw = localStorage.getItem(ENC_STORAGE_KEY);
+      const plainRaw = localStorage.getItem(STORAGE_KEY);
+      let dekRaw = null;
+      if (saved.v === 3 && saved.dekCt) dekRaw = await v89UnwrapDek(pin, saved);
+      if (encRaw) {
+        if (!dekRaw) throw new Error('local-key-missing');
+        const key = await v89ImportDek(dekRaw);
+        const json = await v89DecryptLocalRecord(JSON.parse(encRaw), key);
+        appData = normalizeAppData(JSON.parse(json));
+        v89DekRaw = dekRaw; v89DataKey = key; v89LocalEncFailed = false;
+        v89LastPersistedJson = JSON.stringify(appData);
+        if (plainRaw) localStorage.removeItem(STORAGE_KEY);
+        return { migrated: false };
+      }
+      // ترحيل من النص الصريح (أو أول تشغيل): شفّر واتحقق قبل مسح الصريح.
+      const data = plainRaw ? normalizeAppData(JSON.parse(plainRaw)) : normalizeAppData(getDefaultAppData());
+      const json = JSON.stringify(data);
+      try {
+        if (!dekRaw) dekRaw = crypto.getRandomValues(new Uint8Array(32));
+        const key = await v89ImportDek(dekRaw);
+        await v89WriteEncryptedVerified(json, key);
+        const record = await v89MakePinRecordV3(pin, dekRaw);
+        localStorage.setItem(PIN_KEY, JSON.stringify(record));
+        if (plainRaw) localStorage.removeItem(STORAGE_KEY);
+        appData = data;
+        v89DekRaw = dekRaw; v89DataKey = key; v89LocalEncFailed = false;
+        v89LastPersistedJson = json;
+        return { migrated: !!plainRaw };
+      } catch (e) {
+        // فشل الترحيل: الصريح يفضل زي ما هو والدفتر يفتح عليه بتحذير،
+        // والمحاولة تتكرر مع الفتح الجاي. ما نمسحش أي حاجة.
+        console.error('v89 migration failed:', e);
+        try { localStorage.removeItem(ENC_STORAGE_KEY); } catch (_) {}
+        appData = data;
+        if (!saved.hash) { try { await v88StorePinV2(pin); } catch (_) {} }
+        v89DekRaw = null; v89DataKey = null; v89LocalEncFailed = true;
+        v89LastPersistedJson = json;
+        setTimeout(() => showToast('تعذر تشفير البيانات المحلية — لسه محفوظة زي ما هي من غير تشفير. صدّر نسخة JSON وحاول تفتح الدفتر تاني.', 'error'), 400);
+        return { migrated: false, failed: true };
+      }
     }
 
     /* ==================== شاشة القفل (PIN) ==================== */
@@ -4559,10 +4750,9 @@ service cloud.firestore {
           setPinError('الرقمان غير متطابقين! حاول مرة أخرى.');
           return;
         }
-        const saltHex = bufToHex(crypto.getRandomValues(new Uint8Array(16)).buffer);
-        const hashHex = await hashPinWithSalt(entered, saltHex);
-        localStorage.setItem(PIN_KEY, JSON.stringify({ salt: saltHex, hash: hashHex }));
         sessionPin = entered;
+        try { await v89UnlockLocalData(entered); }
+        catch (e) { sessionPin = null; setPinError('تعذر تجهيز تشفير البيانات المحلية.'); return; }
         unlockSuccess('تم إنشاء الرقم السري القوي وفتح الدفتر');
         return;
       }
@@ -4576,12 +4766,19 @@ service cloud.firestore {
         }
         try {
           const saved = JSON.parse(localStorage.getItem(PIN_KEY) || '{}');
-          const hash = await hashPinWithSalt(entered, saved.salt || '');
-          if (hash === saved.hash) {
+          if (await v88VerifyPin(entered, saved)) {
             pinAttempts = 0;
             try { localStorage.removeItem(PIN_LOCKOUT_KEY); } catch (e) {}
             sessionPin = entered;
-            unlockSuccess();
+            try {
+              const res = await v89UnlockLocalData(entered);
+              unlockSuccess(res && res.migrated ? 'تم تشفير بيانات الدفتر على الجهاز برقمك السري ✅' : undefined);
+            } catch (e) {
+              sessionPin = null;
+              currentPinInput = '';
+              updatePinDots();
+              setPinError('الرقم صح بس تعذر فك تشفير البيانات المحلية. ما تمسحش بيانات الموقع — جرّب تاني، ولو فضلت كده استعيد من نسخة السحابة/الجيميل بنفس الرقم.');
+            }
           } else {
             currentPinInput = '';
             updatePinDots();
@@ -4608,10 +4805,13 @@ service cloud.firestore {
       maybeShowMonthlyLimitResetToast();
       if (msg) showToast(msg, 'success');
       checkCloudForNewerBackup();
-      maybeSendDailyEmailBackup();
+      // v88: ترحيل/فك مفتاح EmailJS المشفر الأول، وبعدها النسخة التلقائية لو مستحقة.
+      v88LoadEmailPrivateKey().then(() => maybeSendDailyEmailBackup()).catch(() => {});
       // v75: جهز Firebase Auth لمتجر رزان بعد الفتح بوقت قصير، من غير قراءة
       // طلبات، عشان ضغطة جوجل بعد كده ما تستناش تهيئة iframe وتفقد إذن Safari.
       setTimeout(() => { try { v75PrewarmStoreAuth(); } catch (_) {} }, 600);
+      // v89: جهز Auth مشروع الدفتر وحدّث حالة تسجيل الدخول من غير أي قراءة سحابية.
+      setTimeout(() => { try { v89WaitLedgerUser().then(u => v89RefreshLedgerAuthUi(u)).catch(() => {}); } catch (_) {} }, 300);
     }
 
     /* ---- تنبيه تصفير الليمت الشهري: مرة واحدة مع أول فتح في الشهر الجديد ---- */
@@ -4654,14 +4854,26 @@ service cloud.firestore {
     }
 
     /* ---- قفل مؤقت بعد 5 محاولات غلط (محفوظ في localStorage عشان إعادة تحميل الصفحة متلغيهوش) ---- */
+    // v88: عدد المحاولات الغلط بيتحفظ على الجهاز، فإعادة تحميل الصفحة ما تصفّروش.
+    function v88PinLockState() {
+      try {
+        const raw = localStorage.getItem(PIN_LOCKOUT_KEY) || '';
+        if (!raw) return { count: 0, until: 0 };
+        if (raw[0] === '{') { const o = JSON.parse(raw); return { count: Number(o.count) || 0, until: Number(o.until) || 0 }; }
+        return { count: 0, until: Number(raw) || 0 };
+      } catch (e) { return { count: 0, until: 0 }; }
+    }
+    function v88SavePinLockState(st) {
+      try { localStorage.setItem(PIN_LOCKOUT_KEY, JSON.stringify(st)); } catch (e) {}
+    }
     function getPinLockoutUntil() {
-      try { return Number(localStorage.getItem(PIN_LOCKOUT_KEY) || 0) || 0; } catch (e) { return 0; }
+      return v88PinLockState().until;
     }
     function isPinLockedOut() {
       const until = getPinLockoutUntil();
       if (!until) return false;
       if (Date.now() >= until) {
-        try { localStorage.removeItem(PIN_LOCKOUT_KEY); } catch (e) {}
+        v88SavePinLockState({ count: 0, until: 0 });
         return false;
       }
       return true;
@@ -4670,12 +4882,15 @@ service cloud.firestore {
       return Math.max(0, Math.ceil((getPinLockoutUntil() - Date.now()) / 1000));
     }
     function registerWrongPinAttempt() {
-      pinAttempts++;
-      if (pinAttempts >= MAX_PIN_ATTEMPTS) {
-        try { localStorage.setItem(PIN_LOCKOUT_KEY, String(Date.now() + PIN_LOCKOUT_MS)); } catch (e) {}
+      const st = v88PinLockState();
+      st.count = (Number(st.count) || 0) + 1;
+      pinAttempts = st.count;
+      if (st.count >= MAX_PIN_ATTEMPTS) {
+        v88SavePinLockState({ count: 0, until: Date.now() + PIN_LOCKOUT_MS });
         pinAttempts = 0;
         return true; // اتقفل دلوقتي
       }
+      v88SavePinLockState(st);
       return false;
     }
 
@@ -4698,6 +4913,7 @@ service cloud.firestore {
     function wipeAllData() {
       try {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(ENC_STORAGE_KEY);
         localStorage.removeItem(PIN_KEY);
         localStorage.removeItem(CLOUD_KEY);
         localStorage.removeItem(PIN_LOCKOUT_KEY);
@@ -4992,7 +5208,7 @@ service cloud.firestore {
         const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(rec.iv) }, key, b64ToBytes(rec.ct));
         const pin = new TextDecoder().decode(plain);
         const saved = JSON.parse(localStorage.getItem(PIN_KEY) || '{}');
-        if ((await hashPinWithSalt(pin, saved.salt || '')) !== saved.hash) {
+        if (!(await v88VerifyPin(pin, saved))) {
           disableBiometricUnlock(true);
           initPinScreen();
           setPinError('الرقم السري اتغير — اكتبه يدوي وفعّل البصمة تاني من الإعدادات.');
@@ -5000,7 +5216,13 @@ service cloud.firestore {
         }
         pinAttempts = 0;
         sessionPin = pin;
-        unlockSuccess();
+        try {
+          const res = await v89UnlockLocalData(pin);
+          unlockSuccess(res && res.migrated ? 'تم تشفير بيانات الدفتر على الجهاز برقمك السري ✅' : undefined);
+        } catch (e) {
+          sessionPin = null;
+          setPinError('تعذر فك تشفير البيانات المحلية — اكتب الرقم السري يدوي.');
+        }
       } catch (e) {
         setPinError(e && (e.name === 'NotAllowedError' || e.name === 'AbortError') ? 'اتلغى — جرّب تاني أو اكتب الرقم السري.' : 'تعذر الفتح بالبصمة — اكتب الرقم السري.');
       }
@@ -5027,11 +5249,26 @@ service cloud.firestore {
     }
 
     function lockApp(reason) {
-      sessionPin = null;
       currentPinInput = '';
       if (autoLockTimer) clearTimeout(autoLockTimer);
       initPinScreen();
       if (reason) setPinError(reason);
+      // v89: احفظ آخر تغيير مشفر الأول، وبعدين امسح المفتاح والبيانات
+      // من الذاكرة والشاشة. الفتح اللي بعده بيستنى القفل يخلص.
+      v89LockPromise = (async () => {
+        await v89FlushLocalSave();
+        sessionPin = null;
+        emailPrivateKeyCache = '';
+        v89DataKey = null;
+        if (v89DekRaw) { v89DekRaw.fill(0); v89DekRaw = null; }
+        clearUndoOffer();
+        appData = normalizeAppData(getDefaultAppData());
+        v89LastPersistedJson = null;
+        try { renderAll(); } catch (e) {}
+        initPinScreen();
+        if (reason) setPinError(reason);
+      })();
+      return v89LockPromise;
     }
 
     function resetAutoLockTimer() {
@@ -5097,8 +5334,7 @@ service cloud.firestore {
       const errEl = document.getElementById('changePinError');
 
       const saved = JSON.parse(localStorage.getItem(PIN_KEY) || '{}');
-      const oldHash = await hashPinWithSalt(oldPin, saved.salt || '');
-      if (oldHash !== saved.hash) {
+      if (!(await v88VerifyPin(oldPin, saved))) {
         errEl.textContent = 'الرقم السري الحالي غير صحيح.';
         return;
       }
@@ -5111,10 +5347,28 @@ service cloud.firestore {
         errEl.textContent = 'الرقم السري الجديد وتأكيده غير متطابقين.';
         return;
       }
-      const newSalt = bufToHex(crypto.getRandomValues(new Uint8Array(16)).buffer);
-      const newHash = await hashPinWithSalt(newPin, newSalt);
-      localStorage.setItem(PIN_KEY, JSON.stringify({ salt: newSalt, hash: newHash }));
+      await v88LoadEmailPrivateKey(); // بالمفتاح القديم قبل ما يتغير
+      const hadEncKey = (() => { try { return !!JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}').emailjsPrivateKeyEnc; } catch (e) { return false; } })();
+      // v89: إعادة لف مفتاح البيانات بالرقم الجديد في نفس سجل الـPIN (v3).
+      // لو التشفير المحلي كان فاشل ولسه صريح، الرقم الجديد بيجهز الترحيل
+      // مع الفتح الجاي، فبنخزن v2 زي ما كان.
+      if (v89DekRaw) {
+        const record = await v89MakePinRecordV3(newPin, v89DekRaw);
+        localStorage.setItem(PIN_KEY, JSON.stringify(record));
+      } else {
+        await v88StorePinV2(newPin);
+      }
       sessionPin = newPin;
+      if (emailPrivateKeyCache) {
+        try {
+          const enc = await encryptPayloadWithPin({ k: emailPrivateKeyCache }, newPin);
+          const m = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+          delete m.emailjsPrivateKey; m.emailjsPrivateKeyEnc = enc;
+          localStorage.setItem(CLOUD_KEY, JSON.stringify(m));
+        } catch (e) {}
+      } else if (hadEncKey) {
+        showToast('تنبيه: مفتاح EmailJS المشفر ما اتفكش بالرقم القديم، فهتحتاج تلصقه تاني في إعدادات نسخة الإيميل.', 'error');
+      }
       closeModal('changePinModal');
       const hadBio = Boolean(getBioRecord());
       if (hadBio) disableBiometricUnlock(true);
@@ -5302,6 +5556,117 @@ service cloud.firestore {
       if (modal) modal.classList.remove('hidden');
     }
 
+    /* ==================== v89: تسجيل دخول Google لمشروع الدفتر ==================== */
+    // منفصل تمامًا عن ربط طلبات رزان: ده Auth مشروع الدفتر نفسه، والقواعد
+    // الجديدة مربوطة بإيميله الموثق. قبل نشر القواعد بيشتغل بالقواعد
+    // القديمة عادي، وبعدها محدش غيره يقدر يلمس مستندات النسخ.
+    const V89_LEDGER_EMAIL = 'aymanelshorbagi@gmail.com';
+    let v89LedgerAuthWait = null;
+    function v89LedgerAuth(configObj) {
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      const cfg = configObj || meta.config;
+      if (!cfg) return null;
+      initFirebaseFromConfig(cfg);
+      if (typeof firebase === 'undefined' || !firebase.auth) return null;
+      const auth = firebase.auth(firebaseAppInstance);
+      try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch (e) {}
+      return auth;
+    }
+    function v89RefreshLedgerAuthUi(user) {
+      const status = document.getElementById('v89LedgerAuthStatus');
+      const inBtn = document.getElementById('v89LedgerSignInBtn');
+      const outBtn = document.getElementById('v89LedgerSignOutBtn');
+      if (!status) return;
+      const ok = !!(user && user.email === V89_LEDGER_EMAIL && user.emailVerified);
+      status.textContent = ok
+        ? 'مسجل دخول بحسابك ✅ — المزامنة والنسخ اليومية والاستعادة مفتوحين ليك بس.'
+        : 'لسه ما سجلتش دخول Google للمزامنة.';
+      if (inBtn) inBtn.classList.toggle('hidden', ok);
+      if (outBtn) outBtn.classList.toggle('hidden', !ok);
+    }
+    async function v89WaitLedgerUser(configObj) {
+      const auth = v89LedgerAuth(configObj);
+      if (!auth) return null;
+      if (auth.currentUser) return auth.currentUser;
+      if (!v89LedgerAuthWait) {
+        v89LedgerAuthWait = new Promise(resolve => {
+          let done = false;
+          const finish = u => { if (!done) { done = true; resolve(u || null); } };
+          const unsub = auth.onAuthStateChanged(u => { try { unsub(); } catch (e) {} finish(u); }, () => finish(null));
+          setTimeout(() => finish(auth.currentUser || null), 6000);
+        }).finally(() => { v89LedgerAuthWait = null; });
+      }
+      return v89LedgerAuthWait;
+    }
+    // بوابة كل عمليات السحابة: من غير تسجيل دخول بحسابه مفيش قراءة ولا كتابة.
+    async function v89RequireLedgerAuth(interactive, configObj) {
+      const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+      if (!configObj && !meta.config) return null;
+      const user = await v89WaitLedgerUser(configObj);
+      if (user && user.email === V89_LEDGER_EMAIL && user.emailVerified) {
+        v89RefreshLedgerAuthUi(user);
+        return user;
+      }
+      if (user) {
+        try { await v89LedgerAuth(configObj).signOut(); } catch (e) {}
+        if (interactive) showToast('الحساب المسجل مش حسابك الموثق — سجّل دخول بحسابك إنت عشان المزامنة تشتغل.', 'error');
+      }
+      v89RefreshLedgerAuthUi(null);
+      updateCloudStatusBadge('error', 'سجل دخول Google');
+      if (interactive) {
+        showToast('سجّل دخول Google بحسابك الأول من إعدادات السحابة عشان المزامنة والنسخ تشتغل.', 'error');
+        openCloudModal();
+      }
+      return null;
+    }
+    async function v89LedgerSignIn() {
+      try {
+        let meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        if (!meta.config) {
+          const raw = document.getElementById('cloudConfigInput').value.trim();
+          if (!raw) { showToast('الصق إعدادات Firebase الأول ودوس «حفظ وتفعيل».', 'error'); return; }
+          const configObj = parseFirebaseConfigInput(raw);
+          localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, enabled: true, config: configObj }));
+          meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        }
+        const auth = v89LedgerAuth(meta.config);
+        if (!auth) { showToast('مكتبة Firebase Auth مش محملة — اتأكد من النت.', 'error'); return; }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ login_hint: V89_LEDGER_EMAIL });
+        const res = await auth.signInWithPopup(provider);
+        const user = res && res.user;
+        if (!user || user.email !== V89_LEDGER_EMAIL || !user.emailVerified) {
+          try { await auth.signOut(); } catch (e) {}
+          showToast('الحساب ده مش حسابك الموثق — سجّل دخول بحسابك إنت.', 'error');
+          v89RefreshLedgerAuthUi(null);
+          return;
+        }
+        v89RefreshLedgerAuthUi(user);
+        showToast('تم تسجيل دخول Google ✅ بنجرب المزامنة دلوقتي…', 'success');
+        await cloudBackupNow(false);
+      } catch (e) {
+        const code = e && e.code;
+        if (code === 'auth/unauthorized-domain') {
+          showToast(`دومين الدفتر (${location.hostname}) مش مضاف في مشروع الدفتر. Firebase Console ← Authentication ← Settings ← Authorized domains ← Add domain واكتبه من غير https، وبعدين جرّب تاني.`, 'error');
+        } else if (code === 'auth/operation-not-allowed') {
+          showToast('تسجيل Google لسه مش مفعّل في مشروع الدفتر. Firebase Console ← Authentication ← Sign-in method ← فعّل Google واحفظ، وبعدين جرّب تاني.', 'error');
+        } else if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          showToast('نافذة جوجل اتقفلت قبل تسجيل الدخول. دوس الزرار تاني مباشرة.', 'error');
+        } else {
+          showToast('تعذر تسجيل دخول Google: ' + ((e && e.message) || e), 'error');
+        }
+      }
+    }
+    async function v89LedgerSignOut() {
+      try {
+        const auth = v89LedgerAuth();
+        if (auth) await auth.signOut();
+      } catch (e) {}
+      v89RefreshLedgerAuthUi(null);
+      updateCloudStatusBadge('error', 'سجل دخول Google');
+      showToast('تم تسجيل الخروج. المزامنة واقفة لحد ما تسجل دخول تاني.', 'info');
+    }
+
     function openCloudModal() {
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
       if (meta.config) document.getElementById('cloudConfigInput').value = JSON.stringify(meta.config, null, 2);
@@ -5314,6 +5679,7 @@ service cloud.firestore {
       document.getElementById('emailBackupTemplateInput').value = em.emailjsTemplate || '';
       updateEmailBackupLabels();
       renderDailyBackupStatus();
+      v89WaitLedgerUser().then(u => v89RefreshLedgerAuthUi(u)).catch(() => {});
       document.getElementById('cloudModal').classList.remove('hidden');
     }
 
@@ -5403,11 +5769,11 @@ service cloud.firestore {
       if (meta.dailyRestoreHold) {
         el.innerHTML = `<span class="font-black text-amber-600 dark:text-amber-400">المزامنة التلقائية واقفة:</span> انت رجعت لنسخة يومية (${escapeHtml(meta.restoredDailyDate || '')}) على الجهاز ده بس، والسحابة الرئيسية لسه زي ما هي. لو عايز النسخة المستعادة تبقى هي الأساسية، دوس «رفع نسخة الآن» فوق.`;
       } else if (meta.dailyBackupError) {
-        el.innerHTML = `<span class="font-black text-rose-600 dark:text-rose-400">النسخة اليومية ما اتكتبتش:</span> غالبًا قواعد Firestore لسه القديمة. الصق القواعد الجديدة تحت مرة واحدة، وبعدين دوس «رفع نسخة الآن». المزامنة الأساسية شغالة عادي.`;
+        el.innerHTML = `<span class="font-black text-rose-600 dark:text-rose-400">النسخة اليومية ما اتكتبتش:</span> اتأكد إنك مسجل دخول Google فوق، وإن قواعد Firestore الجديدة اتنشرت بعد تسجيل الدخول، وبعدين دوس «رفع نسخة الآن».`;
       } else if (meta.lastDailyBackupDate) {
         el.textContent = `آخر نسخة يومية: ${meta.lastDailyBackupDate} — بنحتفظ بآخر 7 أيام.`;
       } else {
-        el.textContent = 'لسه مفيش نسخة يومية من الجهاز ده. هتتكتب مع أول مزامنة ناجحة بعد لصق قواعد Firestore الجديدة تحت.';
+        el.textContent = 'لسه مفيش نسخة يومية من الجهاز ده. هتتكتب مع أول مزامنة ناجحة بعد تسجيل دخول Google فوق.';
       }
     }
 
@@ -5415,6 +5781,7 @@ service cloud.firestore {
       const box = document.getElementById('dailyBackupList');
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
       if (!meta.config) { showToast('أدخل إعدادات Firebase أولاً.', 'error'); return; }
+      if (!(await v89RequireLedgerAuth(true))) { box.innerHTML = ''; return; }
       box.innerHTML = '<p class="text-[11px] text-slate-500 dark:text-slate-400">بفحص آخر 7 أيام…</p>';
       const db = initFirebaseFromConfig(meta.config);
       let errors = 0;
@@ -5426,14 +5793,14 @@ service cloud.firestore {
       }));
       const found = rows.filter(Boolean);
       if (!found.length) {
-        box.innerHTML = `<p class="text-[11px] font-bold ${errors ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}">${errors ? 'مش قادر أقرأ النسخ اليومية — غالبًا قواعد Firestore لسه القديمة. الصق القواعد الجديدة تحت مرة واحدة.' : 'مفيش نسخ يومية لسه.'}</p>`;
+        box.innerHTML = `<p class="text-[11px] font-bold ${errors ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}">${errors ? 'مش قادر أقرأ النسخ اليومية — سجّل دخول Google فوق الأول، واتأكد إن القواعد الجديدة اتنشرت بعده.' : 'مفيش نسخ يومية لسه.'}</p>`;
         return;
       }
       box.innerHTML = found.map(({ day, data }) => `
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
           <div class="min-w-0"><div class="text-xs font-black num-inline">${escapeHtml(day)}</div>
           <div class="text-[10px] text-slate-500 dark:text-slate-400 num-inline">${Number(data.txCount) || 0} عملية${data.updatedAt ? ' • ' + new Date(Number(data.updatedAt)).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</div></div>
-          <button type="button" onclick="confirmRestoreDailyBackup('${day}')" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-black">استعادة…</button>
+          <button type="button" onclick="confirmRestoreDailyBackup('${v88JsArg(day)}')" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-black">استعادة…</button>
         </div>`).join('');
     }
 
@@ -5452,6 +5819,7 @@ service cloud.firestore {
       try {
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
         if (!meta.config || !sessionPin) { showToast('أدخل إعدادات Firebase وافتح القفل أولاً.', 'error'); return; }
+        if (!(await v89RequireLedgerAuth(true))) return;
         updateCloudStatusBadge('syncing', 'جاري الاستعادة...');
         const db = initFirebaseFromConfig(meta.config);
         const snap = await db.collection('daftar_cash').doc(dailyBackupDocId(day)).get();
@@ -5489,6 +5857,7 @@ service cloud.firestore {
           if (!meta.config) throw new Error('الصق كود إعدادات Firebase أولاً.');
           configObj = meta.config;
         }
+        if (!(await v89RequireLedgerAuth(true, configObj))) return;
         updateCloudStatusBadge('syncing', 'جاري الاختبار...');
         const db = initFirebaseFromConfig(configObj);
         const snap = await db.collection('daftar_cash').doc('backup_v1').get();
@@ -5532,6 +5901,7 @@ service cloud.firestore {
         if (!meta.config) { if (!silent) showToast('أدخل إعدادات Firebase أولاً.', 'error'); return; }
         if (!sessionPin) { if (!silent) showToast('افتح قفل التطبيق أولاً.', 'error'); return; }
         if (silent && meta.dailyRestoreHold) return;
+        if (!(await v89RequireLedgerAuth(!silent))) return;
         const hadHoldAtStart = !!meta.dailyRestoreHold;
         let backupStartedUpdatedAt = appData.updatedAt;
 
@@ -5600,6 +5970,7 @@ service cloud.firestore {
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
         if (!meta.config) { if (!silent) showToast('لا توجد إعدادات Firebase محفوظة.', 'error'); return; }
         if (!sessionPin) { if (!silent) showToast('أدخل الرقم السري أولاً.', 'error'); return; }
+        if (!(await v89RequireLedgerAuth(true))) return;
 
         updateCloudStatusBadge('syncing', 'جاري الاستعادة...');
         const db = initFirebaseFromConfig(meta.config);
@@ -5632,6 +6003,7 @@ service cloud.firestore {
       try {
         const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
         if (!meta.enabled || !meta.config || !sessionPin || meta.dailyRestoreHold) return;
+        if (!(await v89RequireLedgerAuth(false))) return;
         const db = initFirebaseFromConfig(meta.config);
         const snap = await db.collection('daftar_cash').doc('backup_v1').get();
         if (!snap.exists) { updateCloudStatusBadge('ok', 'متصل'); return; }
@@ -5750,6 +6122,29 @@ service cloud.firestore {
     /* ==================== النسخة اليومية على الجيميل (EmailJS) ==================== */
     const EMAIL_BACKUP_INTERVAL_MS = 48 * 60 * 60 * 1000;
     let emailBackupSending = false;
+    // v88: الـPrivate Key بيتخزن مشفرًا بالرقم السري (emailjsPrivateKeyEnc) وبيتفك
+    // في الذاكرة بس بعد الفتح. النص الصريح القديم بيترحّل لوحده مع أول فتح.
+    let emailPrivateKeyCache = '';
+    async function v88LoadEmailPrivateKey() {
+      try {
+        if (!sessionPin) return;
+        const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+        if (meta.emailjsPrivateKey) {
+          emailPrivateKeyCache = String(meta.emailjsPrivateKey);
+          const enc = await encryptPayloadWithPin({ k: emailPrivateKeyCache }, sessionPin);
+          const m2 = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
+          delete m2.emailjsPrivateKey; m2.emailjsPrivateKeyEnc = enc;
+          localStorage.setItem(CLOUD_KEY, JSON.stringify(m2));
+          return;
+        }
+        if (meta.emailjsPrivateKeyEnc && !emailPrivateKeyCache) {
+          try {
+            const d = await decryptPayloadWithPin(meta.emailjsPrivateKeyEnc, sessionPin);
+            emailPrivateKeyCache = d && d.k ? String(d.k) : '';
+          } catch (e) { /* يفضل المشفر زي ما هو — ممكن الرقم اتغير من جهاز تاني */ }
+        }
+      } catch (e) {}
+    }
 
     function getEmailBackupMeta() {
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
@@ -5757,7 +6152,7 @@ service cloud.firestore {
         emailEnabled: !!meta.emailEnabled,
         notifyEmail: meta.notifyEmail || 'aymanelshorbagi@gmail.com',
         emailjsKey: meta.emailjsKey || '',
-        emailjsPrivateKey: meta.emailjsPrivateKey || '',
+        emailjsPrivateKey: emailPrivateKeyCache || meta.emailjsPrivateKey || '',
         emailjsService: meta.emailjsService || '',
         emailjsTemplate: meta.emailjsTemplate || '',
         lastEmailBackupAt: meta.lastEmailBackupAt || 0
@@ -5786,19 +6181,31 @@ service cloud.firestore {
       };
     }
 
-    function persistEmailBackupFields(f) {
+    async function persistEmailBackupFields(f) {
       const meta = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}');
-      localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...meta, emailEnabled: f.enabled, notifyEmail: f.notifyEmail, emailjsKey: f.emailjsKey, emailjsPrivateKey: f.emailjsPrivateKey, emailjsService: f.emailjsService, emailjsTemplate: f.emailjsTemplate }));
+      const next = { ...meta, emailEnabled: f.enabled, notifyEmail: f.notifyEmail, emailjsKey: f.emailjsKey, emailjsService: f.emailjsService, emailjsTemplate: f.emailjsTemplate };
+      delete next.emailjsPrivateKey;
+      if (f.emailjsPrivateKey) {
+        emailPrivateKeyCache = f.emailjsPrivateKey;
+        if (sessionPin) next.emailjsPrivateKeyEnc = await encryptPayloadWithPin({ k: f.emailjsPrivateKey }, sessionPin);
+        else next.emailjsPrivateKey = f.emailjsPrivateKey; // مقفول: هيترحّل مع أول فتح
+      } else if (emailPrivateKeyCache) {
+        // الخانة كانت مليانة والمستخدم مسحها بنفسه = حذف المفتاح
+        emailPrivateKeyCache = '';
+        delete next.emailjsPrivateKeyEnc;
+      }
+      // خانة فاضية من غير كاش (المشفر ما اتفكش): المشفر يفضل زي ما هو
+      localStorage.setItem(CLOUD_KEY, JSON.stringify(next));
     }
 
-    function saveEmailBackupSettings() {
+    async function saveEmailBackupSettings() {
       const f = readEmailBackupFields();
       if (!f) return;
       if (f.enabled && (!f.notifyEmail || !f.emailjsKey || !f.emailjsService || !f.emailjsTemplate)) {
         showToast('لتشغيل النسخة اليومية املأ الإيميل والـ Public Key والـ Service ID والـ Template ID.', 'error');
         return;
       }
-      persistEmailBackupFields(f);
+      await persistEmailBackupFields(f);
       updateEmailBackupLabels();
       showToast(f.enabled ? 'تم حفظ إعدادات النسخة اليومية وتفعيلها.' : 'تم حفظ إعدادات النسخة اليومية (متوقفة).', 'success');
     }
@@ -5834,8 +6241,9 @@ service cloud.firestore {
       // عشان لصق المفتاح ثم الإرسال على طول يشتغل من غير خطوة حفظ منفصلة.
       if (manual) {
         const f = readEmailBackupFields();
-        if (f && f.notifyEmail && f.emailjsKey && f.emailjsService && f.emailjsTemplate) persistEmailBackupFields(f);
+        if (f && f.notifyEmail && f.emailjsKey && f.emailjsService && f.emailjsTemplate) await persistEmailBackupFields(f);
       }
+      await v88LoadEmailPrivateKey();
       const em = getEmailBackupMeta();
       if (!em.emailEnabled && !manual) return;
       if (!em.notifyEmail || !em.emailjsKey || !em.emailjsService || !em.emailjsTemplate) {
@@ -6507,7 +6915,7 @@ service cloud.firestore {
         const selected = ch.id === wizardState.channelId;
         const st = computeChannelStats(ch.id);
         return `
-          <button type="button" onclick="selectWizardChannel('${ch.id}')" class="w-full min-h-[64px] p-3 rounded-2xl border text-right transition flex items-center justify-between gap-3 ${selected ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16]'}">
+          <button type="button" onclick="selectWizardChannel('${v88JsArg(ch.id)}')" class="w-full min-h-[64px] p-3 rounded-2xl border text-right transition flex items-center justify-between gap-3 ${selected ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16]'}">
             <span class="flex items-center gap-3 min-w-0">
               ${getChannelLogoHtml(ch, 'w-10 h-10 shrink-0')}
               <span class="min-w-0">
@@ -6819,7 +7227,7 @@ service cloud.firestore {
           const drawerAfter = drawerBal - myPaid + (settlementVal === 'cash' ? customerPaid : 0);
           if (drawerAfter < 0) warns.push(`تنبيه الدرج: المبلغ (${formatMoney(myPaid)} ج.م) أكبر من فلوس الدرج (${formatMoney(drawerBal)} ج.م) — العملية هتتسجل والدرج هيبقى بالسالب ${formatMoney(drawerAfter)} ج.م.`);
         } else {
-          if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)} ج.م) أكبر من رصيد ${ch.name} (${formatMoney(st.balance)} ج.م) — العملية هتتسجل ورصيده هيبقى بالسالب ${formatMoney(st.balance - myPaid)} ج.م.`);
+          if (myPaid > st.balance) warns.push(`تنبيه الرصيد: تكلفة الخدمة (${formatMoney(myPaid)} ج.م) أكبر من رصيد ${escapeHtml(ch.name)} (${formatMoney(st.balance)} ج.م) — العملية هتتسجل ورصيده هيبقى بالسالب ${formatMoney(st.balance - myPaid)} ج.م.`);
           if (myPaid > st.dailyRemaining) warns.push(`تنبيه الليمت اليومي: يتجاوز المتبقي اليومي (${formatMoney(st.dailyRemaining)} ج.م).`);
           if (myPaid > st.monthlyRemaining) warns.push(`تنبيه الليمت الشهري: يتجاوز المتبقي الشهري (${formatMoney(st.monthlyRemaining)} ج.م).`);
         }
@@ -7027,7 +7435,7 @@ service cloud.firestore {
       const opts = [`<option value="drawer">الدرج (${formatMoney(appData.cashDrawer)} ج.م)</option>`];
       for (const c of appData.channels) {
         if (c.id === targetId) continue;
-        opts.push(`<option value="${c.id}">${escapeHtml(c.name)} (${formatMoney(c.balance)} ج.م)</option>`);
+        opts.push(`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${formatMoney(c.balance)} ج.م)</option>`);
       }
       sel.innerHTML = opts.join('');
       sel.value = 'drawer';
@@ -7135,7 +7543,7 @@ service cloud.firestore {
       let html = `<option value="drawer">💵 الدرج النقدي — ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م</option>`;
       html += appData.channels
         .filter(c => !excluded.includes(c.id))
-        .map(c => `<option value="${c.id}">${escapeHtml(c.name)} — ${formatMoney(Number(c.balance) || 0)} ج.م</option>`)
+        .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${formatMoney(Number(c.balance) || 0)} ج.م</option>`)
         .join('');
       sel.innerHTML = html;
       if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
@@ -7308,7 +7716,7 @@ service cloud.firestore {
                 <div class="text-xs text-slate-500 dark:text-slate-400 num-inline truncate">${escapeHtml(ch.phone || 'اضغط تعديل لإضافة الرقم/الكود')}</div>
               </div>
             </div>
-            <button type="button" onclick="openEditWalletModal('${ch.id}', ${isDefaultProtected})" class="min-h-[34px] px-3 py-1 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold shrink-0">
+            <button type="button" onclick="openEditWalletModal('${v88JsArg(ch.id)}', ${isDefaultProtected})" class="min-h-[34px] px-3 py-1 rounded-xl bg-slate-100 dark:bg-[#1e293b] hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold shrink-0">
               تعديل
             </button>
           </div>
@@ -7368,23 +7776,23 @@ service cloud.firestore {
 
           ${isPurchases ? `
           <div class="pt-1 grid grid-cols-2 gap-2">
-            <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+            <button type="button" onclick="quickStartTxForChannel('${v88JsArg(ch.id)}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
               + تسجيل عملية
             </button>
-            <button type="button" onclick="openPurchasesTopupModal('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-extrabold transition">
+            <button type="button" onclick="openPurchasesTopupModal('${v88JsArg(ch.id)}')" class="w-full min-h-[40px] py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-extrabold transition">
               💰 تغذية من حساباتي
             </button>
           </div>` : isPosMachine ? `
           <div class="pt-1 grid grid-cols-2 gap-2">
-            <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+            <button type="button" onclick="quickStartTxForChannel('${v88JsArg(ch.id)}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
               + تسجيل عملية
             </button>
-            <button type="button" onclick="openFawryFeedModal('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">
+            <button type="button" onclick="openFawryFeedModal('${v88JsArg(ch.id)}')" class="w-full min-h-[40px] py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">
               ⚡ تغذية المكن
             </button>
           </div>` : `
           <div class="pt-1">
-            <button type="button" onclick="quickStartTxForChannel('${ch.id}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
+            <button type="button" onclick="quickStartTxForChannel('${v88JsArg(ch.id)}')" class="w-full min-h-[40px] py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition">
               + تسجيل عملية على ${escapeHtml(ch.name)}
             </button>
           </div>`}
@@ -7451,11 +7859,11 @@ service cloud.firestore {
             </div>
             ${l.note ? `<div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1e293b]/50 px-2.5 py-1.5 rounded-lg">${escapeHtml(l.note)}</div>` : ''}
             <div class="flex items-center justify-end gap-1.5 pt-1">
-              ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${l.id}')" title="ادفع له بالنيابة" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold transition">💳 ادفع له</button>` : ''}
-              ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${l.id}')" title="استلمت منه فلوس" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">💰 استلمت منه</button>` : ''}
-              <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">${Number(l.amount) === 0 ? '➕ إضافة مبلغ' : '✏️ تعديل'}</button>
-              ${Number(l.amount) > 0 ? `<button type="button" onclick="openLoanRepayModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>` : ''}
-              <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف من القائمة" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">🗑️ حذف</button>
+              ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${v88JsArg(l.id)}')" title="ادفع له بالنيابة" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold transition">💳 ادفع له</button>` : ''}
+              ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${v88JsArg(l.id)}')" title="استلمت منه فلوس" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">💰 استلمت منه</button>` : ''}
+              <button type="button" onclick="openEditExternalLoan('${v88JsArg(l.id)}')" title="تعديل المبلغ" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-extrabold transition">${Number(l.amount) === 0 ? '➕ إضافة مبلغ' : '✏️ تعديل'}</button>
+              ${Number(l.amount) > 0 ? `<button type="button" onclick="openLoanRepayModal('${v88JsArg(l.id)}')" class="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold transition">💰 سداد</button>` : ''}
+              <button type="button" onclick="deleteExternalLoan('${v88JsArg(l.id)}')" title="حذف من القائمة" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-extrabold transition">🗑️ حذف</button>
             </div>
           </div>
         `;
@@ -7470,7 +7878,7 @@ service cloud.firestore {
       const prev = sel.value;
       sel.innerHTML = [
         `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+        ...appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
       if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
     }
@@ -7582,10 +7990,10 @@ service cloud.firestore {
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <strong class="text-sm font-black num-inline ${l.amount < 0 ? 'text-rose-600 dark:text-rose-400' : (isUsd ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400')}">${formattedAmt}</strong>
-              ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${l.id}')" title="ادفع له بالنيابة" class="min-h-[32px] px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold">💳 ادفع له</button>` : ''}
-              ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${l.id}')" title="استلمت منه فلوس" class="min-h-[32px] px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-[11px] font-extrabold">💰 استلمت منه</button>` : ''}
-              <button type="button" onclick="openEditExternalLoan('${l.id}')" title="تعديل" class="w-8 h-8 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">✏️</button>
-              <button type="button" onclick="deleteExternalLoan('${l.id}')" title="حذف القرض" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
+              ${!isUsd ? `<button type="button" onclick="openPayForLoanModal('${v88JsArg(l.id)}')" title="ادفع له بالنيابة" class="min-h-[32px] px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold">💳 ادفع له</button>` : ''}
+              ${!isUsd ? `<button type="button" onclick="openReceiveFromLoanModal('${v88JsArg(l.id)}')" title="استلمت منه فلوس" class="min-h-[32px] px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-[11px] font-extrabold">💰 استلمت منه</button>` : ''}
+              <button type="button" onclick="openEditExternalLoan('${v88JsArg(l.id)}')" title="تعديل" class="w-8 h-8 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">✏️</button>
+              <button type="button" onclick="deleteExternalLoan('${v88JsArg(l.id)}')" title="حذف القرض" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
             </div>
           </div>
         `;
@@ -7596,18 +8004,18 @@ service cloud.firestore {
        لو نسخة قديمة مفتوحة كتبت فوق البيانات، نرجّع الرقم الصح ونحفظ تاني.
        expectedAmount = null معناها الشخص اتشال من القائمة (سداد كامل). */
     function verifyPersonBalanceSaved(loanId, expectedAmount) {
+      // v89: التخزين المحلي بقى مشفر، فالتحقق على البيانات في الذاكرة
+      // وإعادة الحفظ المشفر عند أي اختلاف.
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        const savedLoan = (saved.externalLoans || []).find(l => l.id === loanId);
+        const current = (appData.externalLoans || []).find(l => l.id === loanId);
         const mismatch = expectedAmount === null
-          ? !!savedLoan
-          : (!savedLoan || Math.abs((Number(savedLoan.amount) || 0) - expectedAmount) > 0.005);
+          ? !!current
+          : (!current || Math.abs((Number(current.amount) || 0) - expectedAmount) > 0.005);
         if (!mismatch) return;
         if (expectedAmount === null) {
           appData.externalLoans = (appData.externalLoans || []).filter(l => l.id !== loanId);
-        } else {
-          const current = (appData.externalLoans || []).find(l => l.id === loanId);
-          if (current) current.amount = expectedAmount;
+        } else if (current) {
+          current.amount = expectedAmount;
         }
         persistDataAndSync();
       } catch (e) { /* الحفظ الأساسي تم */ }
@@ -7921,9 +8329,9 @@ service cloud.firestore {
           action = `<button type="button" onclick="switchView('razan')" title="احذفها من تبويب رزان" class="px-2.5 min-h-[36px] rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-300 text-[10px] font-extrabold shrink-0">من رزان ←</button>`;
         } else if (tx.type === 'internal_transfer') {
           const trId = tx.transferId || String(tx.id).replace(/^tx_/, '');
-          action = `<button type="button" onclick="deleteInternalTransfer('${trId}')" title="إلغاء وعكس التحويل" class="px-3 min-h-[36px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1 text-[11px] font-extrabold shrink-0">🗑 حذف</button>`;
+          action = `<button type="button" onclick="deleteInternalTransfer('${v88JsArg(trId)}')" title="إلغاء وعكس التحويل" class="px-3 min-h-[36px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1 text-[11px] font-extrabold shrink-0">🗑 حذف</button>`;
         } else {
-          action = `<button type="button" onclick="deleteTransaction('${tx.id}')" title="حذف العملية وعكس أثرها" class="px-3 min-h-[36px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1 text-[11px] font-extrabold shrink-0">🗑 حذف</button>`;
+          action = `<button type="button" onclick="deleteTransaction('${v88JsArg(tx.id)}')" title="حذف العملية وعكس أثرها" class="px-3 min-h-[36px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1 text-[11px] font-extrabold shrink-0">🗑 حذف</button>`;
         }
         return `
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -8245,7 +8653,7 @@ service cloud.firestore {
       const channelCards = appData.channels.map(ch => {
         const isSel = selectedHomeExpenseSourceId === ch.id;
         return `
-          <button type="button" onclick="selectHomeExpenseSource('${ch.id}')" class="snap-start shrink-0 w-[165px] min-h-[82px] p-3 rounded-2xl border text-right transition flex flex-col justify-between gap-2 ${
+          <button type="button" onclick="selectHomeExpenseSource('${v88JsArg(ch.id)}')" class="snap-start shrink-0 w-[165px] min-h-[82px] p-3 rounded-2xl border text-right transition flex flex-col justify-between gap-2 ${
             isSel
               ? 'border-orange-500 bg-orange-500/15 dark:bg-orange-950/50 ring-2 ring-orange-500/35'
               : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090d16] hover:border-orange-400/50'
@@ -8350,7 +8758,7 @@ service cloud.firestore {
               <strong class="text-base font-black num-inline text-orange-600 dark:text-orange-400">-${formatMoney(exp.amount)} ج.م</strong>
             </div>
             <div class="flex justify-end pt-0.5">
-              <button type="button" onclick="deleteHomeExpense('${exp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1e293b] hover:bg-rose-500/15 text-[11px] font-bold text-slate-500 hover:text-rose-500 transition">حذف وإرجاع المبلغ للحساب</button>
+              <button type="button" onclick="deleteHomeExpense('${v88JsArg(exp.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1e293b] hover:bg-rose-500/15 text-[11px] font-bold text-slate-500 hover:text-rose-500 transition">حذف وإرجاع المبلغ للحساب</button>
             </div>
           </div>
         `;
@@ -8405,7 +8813,7 @@ service cloud.firestore {
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <strong class="text-sm font-black num-inline text-orange-600 dark:text-orange-400">-${formatMoney(exp.amount)} ج.م</strong>
-              <button type="button" onclick="deleteHomeExpense('${exp.id}')" title="حذف وإرجاع المبلغ للحساب" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
+              <button type="button" onclick="deleteHomeExpense('${v88JsArg(exp.id)}')" title="حذف وإرجاع المبلغ للحساب" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
             </div>
           </div>
         `;
@@ -8518,7 +8926,7 @@ service cloud.firestore {
 
       const optionsHtml = [
         `<option value="drawer">💵 الفلوس النقدى (الدرج) — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+        ...appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
 
       const prevFrom = fromSel.value;
@@ -8707,7 +9115,7 @@ service cloud.firestore {
                 <div class="font-black num-inline text-sky-600 dark:text-sky-400">${formatMoney(tr.amount)} ج.م</div>
                 ${tr.fee > 0 ? `<div class="text-[10px] font-bold num-inline text-rose-500">رسوم: -${formatMoney(tr.fee)}</div>` : ''}
               </div>
-              <button type="button" onclick="deleteInternalTransfer('${tr.id}')" title="إلغاء وعكس التحويل" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
+              <button type="button" onclick="deleteInternalTransfer('${v88JsArg(tr.id)}')" title="إلغاء وعكس التحويل" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">✕</button>
             </div>
           </div>
         `;
@@ -9582,7 +9990,7 @@ service cloud.firestore {
     function buildRepaySourceOptions() {
       const opts = [`<option value="drawer">💵 الدرج النقدي — ${formatMoney(Number(appData.cashDrawer) || 0)} ج.م</option>`];
       for (const c of appData.channels) {
-        opts.push(`<option value="${c.id}">${escapeHtml(c.name)} — ${formatMoney(Number(c.balance) || 0)} ج.م</option>`);
+        opts.push(`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${formatMoney(Number(c.balance) || 0)} ج.م</option>`);
       }
       return opts.join('');
     }
@@ -9724,7 +10132,7 @@ service cloud.firestore {
       const sel = document.getElementById('historyChannelFilter');
       const current = sel.value;
       sel.innerHTML = `<option value="all">كل الحسابات والمحافظ</option>` +
-        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+        appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('') +
         (appData.deletedChannels || []).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (محذوف)</option>`).join('');
       if ([...sel.options].some(o => o.value === current)) sel.value = current;
     }
@@ -9796,7 +10204,7 @@ service cloud.firestore {
         const profitChip = Math.abs(profit) > 0.005 ? `<span class="dh-chip dh-profit">ربح ${profit > 0 ? '+' : '-'}${formatMoney(Math.abs(profit))} ج.م</span>` : '';
         return `
           <section class="space-y-2.5">
-            <div role="button" tabindex="0" onclick="toggleHistoryDay('${k}')" class="day-head ${open ? 'open' : ''}">
+            <div role="button" tabindex="0" onclick="toggleHistoryDay('${v88JsArg(k)}')" class="day-head ${open ? 'open' : ''}">
               <div class="min-w-0">
                 <span class="dh-title">📅 ${escapeHtml(label)}</span>
                 <div class="dh-sub"><span class="dh-chip">${txs.length} عملية</span>${profitChip}</div>
@@ -9855,7 +10263,7 @@ service cloud.firestore {
                 <div class="text-[11px] font-bold num-inline ${feeAbs > 0 ? 'text-rose-500' : 'text-slate-400'}">${feeAbs > 0 ? `رسوم: -${formatMoney(feeAbs)} ج.م` : 'بدون رسوم'}</div>
               </div>
               ${allowDelete ? `
-                <button type="button" onclick="deleteInternalTransfer('${trId}')" title="إلغاء وعكس التحويل" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+                <button type="button" onclick="deleteInternalTransfer('${v88JsArg(trId)}')" title="إلغاء وعكس التحويل" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
               ` : ''}
             </div>
           </div>
@@ -9894,7 +10302,7 @@ service cloud.firestore {
                 ${feedFee !== 0 ? `<div class="text-[11px] font-bold num-inline ${feedFee > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">عمولة الربح: ${feedFee > 0 ? '+' : ''}${formatMoney(feedFee)} ج.م</div>` : `<div class="text-[11px] font-bold num-inline text-slate-400">بدون عمولة</div>`}
               </div>
               ${allowDelete ? `
-                <button type="button" onclick="deleteTransaction('${tx.id}')" title="حذف التغذية وعكس الأرصدة" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+                <button type="button" onclick="deleteTransaction('${v88JsArg(tx.id)}')" title="حذف التغذية وعكس الأرصدة" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
               ` : ''}
             </div>
           </div>
@@ -9973,8 +10381,8 @@ service cloud.firestore {
             </div>
             ${allowDelete ? `
               <div class="flex items-center gap-1">
-                <button type="button" onclick="openEditTransactionModal('${tx.id}')" title="تعديل العملية" class="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs transition">✏️</button>
-                <button type="button" onclick="deleteTransaction('${tx.id}')" title="حذف العملية" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
+                <button type="button" onclick="openEditTransactionModal('${v88JsArg(tx.id)}')" title="تعديل العملية" class="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs transition">✏️</button>
+                <button type="button" onclick="deleteTransaction('${v88JsArg(tx.id)}')" title="حذف العملية" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs transition">✕</button>
               </div>
             ` : ''}
           </div>
@@ -9987,7 +10395,7 @@ service cloud.firestore {
       const sel = document.getElementById('salaryTargetSelect');
       sel.innerHTML = [
         `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+        ...appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
     }
 
@@ -10038,7 +10446,7 @@ service cloud.firestore {
               <div class="font-extrabold text-xs sm:text-sm">💰 ${formatMoney(t.amount)} ج.م <span class="text-slate-400 font-bold">→</span> ${escapeHtml(targetName)}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">${v67DateWithYear(t.date || t.createdAt)}${t.note ? ` • ${escapeHtml(t.note)}` : ''}</div>
             </div>
-            <button type="button" onclick="deleteTransaction('${t.id}')" title="حذف وعكس الأثر" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+            <button type="button" onclick="deleteTransaction('${v88JsArg(t.id)}')" title="حذف وعكس الأثر" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
           </div>
         `;
       }).join('') + v67CapNote(selMonth.count);
@@ -10088,7 +10496,7 @@ service cloud.firestore {
       const sel = document.getElementById('manualProfitTargetSelect');
       sel.innerHTML = [
         `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+        ...appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
     }
 
@@ -10122,7 +10530,7 @@ service cloud.firestore {
               <div class="font-extrabold text-xs sm:text-sm">📈 ${formatMoney(t.amount)} ج.م <span class="text-slate-400 font-bold">→</span> ${escapeHtml(targetName)}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')}${t.note ? ` • ${escapeHtml(t.note)}` : ''}</div>
             </div>
-            <button type="button" onclick="deleteTransaction('${t.id}')" title="حذف وعكس الأثر" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+            <button type="button" onclick="deleteTransaction('${v88JsArg(t.id)}')" title="حذف وعكس الأثر" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
           </div>
         `;
       }).join('');
@@ -10279,8 +10687,8 @@ service cloud.firestore {
               <div class="text-[11px] text-slate-400 mt-0.5">تكلفة <span class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(pr.cost)} ج.م</span> • بيع <span class="num-inline text-emerald-600 dark:text-emerald-400">${formatMoney(pr.price)} ج.م</span> • هامش <span class="num-inline font-black ${margin < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(margin)} ج.م (${marginPct}٪)</span>${pr.note ? ` • ${escapeHtml(pr.note)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openEditRazanProduct('${pr.id}')" title="تعديل" class="w-8 h-8 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">✏️</button>
-              <button type="button" onclick="deleteRazanProduct('${pr.id}')" title="حذف" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">🗑️</button>
+              <button type="button" onclick="openEditRazanProduct('${v88JsArg(pr.id)}')" title="تعديل" class="w-8 h-8 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center">✏️</button>
+              <button type="button" onclick="deleteRazanProduct('${v88JsArg(pr.id)}')" title="حذف" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">🗑️</button>
             </div>
           </div>`;
         }).join('');
@@ -10317,8 +10725,8 @@ service cloud.firestore {
               <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')} • تكلفة ${formatMoney((Number(s.cost) || 0) * (Number(s.qty) || 0))} + شحن ${formatMoney(s.shipPaid)}${s.shipSourceName ? ` (من ${escapeHtml(s.shipSourceName)})` : ''} • ربح <span class="num-inline font-black ${profit < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatMoney(profit)} ج.م</span>${recvText}${(s.standalone || standalonePayTotal > 0) ? ' • 🏬 منفصل' : ''}${s.note ? ` • ${escapeHtml(s.note)}` : ''}</div>${storeHtml}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${paidFull ? '' : `<button type="button" onclick="openRazanSalePayment('${s.id}')" title="تسجيل دفعة" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center">💰</button>`}
-              <button type="button" onclick="deleteRazanSale('${s.id}')" title="حذف البيع" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">🗑️</button>
+              ${paidFull ? '' : `<button type="button" onclick="openRazanSalePayment('${v88JsArg(s.id)}')" title="تسجيل دفعة" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center">💰</button>`}
+              <button type="button" onclick="deleteRazanSale('${v88JsArg(s.id)}')" title="حذف البيع" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center">🗑️</button>
             </div>
           </div>`;
         }).join('');
@@ -10336,7 +10744,7 @@ service cloud.firestore {
               <div class="font-extrabold text-xs sm:text-sm">${razanExpenseCategoryLabel(e.category)} — <span class="num-inline text-rose-600 dark:text-rose-400">${formatMoney(e.amount)} ج.م</span></div>
               <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')}${e.sourceName ? ` • من ${escapeHtml(e.sourceName)}` : ''}${e.note ? ` • ${escapeHtml(e.note)}` : ''}</div>
             </div>
-            <button type="button" onclick="deleteRazanExpense('${e.id}')" title="حذف المصروف" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+            <button type="button" onclick="deleteRazanExpense('${v88JsArg(e.id)}')" title="حذف المصروف" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
           </div>`;
         }).join('');
       }
@@ -10352,7 +10760,7 @@ service cloud.firestore {
               <div class="font-extrabold text-xs sm:text-sm">💰 رأس مال — <span class="num-inline text-amber-600 dark:text-amber-400">${formatMoney(c.amount)} ج.م</span></div>
               <div class="text-[11px] text-slate-400 mt-0.5">${dObj.toLocaleDateString('ar-EG')}${c.sourceName ? ` • من ${escapeHtml(c.sourceName)}` : ''}${c.note ? ` • ${escapeHtml(c.note)}` : ''}</div>
             </div>
-            <button type="button" onclick="deleteRazanCapital('${c.id}')" title="حذف رأس المال" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
+            <button type="button" onclick="deleteRazanCapital('${v88JsArg(c.id)}')" title="حذف رأس المال" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center shrink-0">🗑️</button>
           </div>`;
         }).join('');
       }
@@ -10366,7 +10774,7 @@ service cloud.firestore {
       const current = sel.value;
       sel.innerHTML = [
         `<option value="">— منتج آخر (يدوي) —</option>`,
-        ...rz.products.map(pr => `<option value="${pr.id}">${escapeHtml(pr.name)} — بيع ${formatMoney(pr.price)} / تكلفة ${formatMoney(pr.cost)}</option>`)
+        ...rz.products.map(pr => `<option value="${escapeHtml(pr.id)}">${escapeHtml(pr.name)} — بيع ${formatMoney(pr.price)} / تكلفة ${formatMoney(pr.cost)}</option>`)
       ].join('');
       if ([...sel.options].some(o => o.value === current)) sel.value = current;
     }
@@ -10766,7 +11174,7 @@ service cloud.firestore {
       const sel = document.getElementById('loanPaySourceSelect');
       sel.innerHTML = [
         `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+        ...appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
     }
 
@@ -10871,7 +11279,7 @@ service cloud.firestore {
       const sel = document.getElementById('loanReceiveDestSelect');
       sel.innerHTML = [
         `<option value="drawer">💵 الدرج النقدي — (${formatMoney(appData.cashDrawer)} ج.م)</option>`,
-        ...appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
+        ...appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — (${formatMoney(c.balance)} ج.م)</option>`)
       ].join('');
     }
 
@@ -10930,16 +11338,7 @@ service cloud.firestore {
         createdAt: Date.now()
       });
       persistDataAndSync();
-      // تأكيد إن رصيد الشخص اتحفظ فعلاً: لو نسخة قديمة كتبت فوق البيانات، نرجّع الرقم الصح ونحفظ تاني
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        const savedLoan = (saved.externalLoans || []).find(l => l.id === loan.id);
-        if (!savedLoan || Math.abs((Number(savedLoan.amount) || 0) - loan.amount) > 0.005) {
-          const current = (appData.externalLoans || []).find(l => l.id === loan.id);
-          if (current) current.amount = loan.amount;
-          persistDataAndSync();
-        }
-      } catch (e) { /* الحفظ الأساسي تم */ }
+      verifyPersonBalanceSaved(loan.id, loan.amount);
       closeModal('receiveFromLoanModal');
       renderAll();
       renderExternalLoansModalList();
@@ -11176,7 +11575,7 @@ service cloud.firestore {
         return;
       }
       const chSelect = document.getElementById('editTxChannel');
-      chSelect.innerHTML = appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      chSelect.innerHTML = appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
       if ([...chSelect.options].some(o => o.value === tx.channel)) {
         chSelect.value = tx.channel;
       }
@@ -11344,7 +11743,7 @@ service cloud.firestore {
     function openGlobalSearchModal() {
       const chSel = document.getElementById('globalSearchChannelFilter');
       chSel.innerHTML = `<option value="all">كل المحافظ والحسابات</option>` +
-        appData.channels.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') +
+        appData.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('') +
         (appData.deletedChannels || []).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (محذوف)</option>`).join('');
       document.getElementById('globalSearchModal').classList.remove('hidden');
       runGlobalSearch();
@@ -11739,6 +12138,13 @@ service cloud.firestore {
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
+    // v88: قيمة جوه onclick="fn('...')" — تهريب لسياق نص JS جوه خاصية HTML معًا
+    function v88JsArg(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+        .replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+        .replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+    }
 
     /* ==================== التصدير CSV / JSON ==================== */
     function exportToCSV() {
@@ -11767,7 +12173,7 @@ service cloud.firestore {
           tx.customerPhone || '',
           tx.settlement || 'cash',
           (tx.note || '').replace(/,/g, ' ')
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+        ].map(v => { const t = String(v); return `"${(/^[=+\-@\t\r]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; }).join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -11778,6 +12184,15 @@ service cloud.firestore {
     }
 
     function exportToJSON() {
+      showConfirmModal({
+        title: 'تصدير نسخة JSON؟',
+        message: 'الملف ده فيه كل بيانات الدفتر من غير تشفير. احفظه في مكان آمن وما تبعتهوش لحد. النسخ المشفرة هي نسخة السحابة ونسخة الجيميل.',
+        confirmText: 'صدّر الملف',
+        confirmClass: 'bg-sky-600 hover:bg-sky-500',
+        onConfirm: () => v88DoExportJSON()
+      });
+    }
+    function v88DoExportJSON() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -12736,7 +13151,7 @@ service cloud.firestore {
       }
       const url=v70WhatsAppUrl(r.text,phone);
       if(!url){ await v70CopyDebtReport(); return; } // طويل: نسخ كامل بدل إرسال مقصوص
-      window.open(url,'_blank');
+      window.open(url,'_blank','noopener');
     }
     function v59ShareStatement(name){ v70OpenDebtReport(name); }
     function v59ShareCurrentStatement(){
@@ -13220,7 +13635,7 @@ service cloud.firestore {
         body.innerHTML=`<p class="text-[11px] text-slate-500 dark:text-slate-400">الحدود الحالية: ليمت 80% و95%، رصيد منخفض أقل من ${formatMoney(p.lowBalance)} ج.م لحساب له عمليات، آجل من ${p.oldDebtDays} يوم، سحابة 24 ساعة، جيميل 48 ساعة. تتغير من الخصوصية.</p>`+
           (alerts.length?alerts.map(a=>`<div class="p-3 rounded-2xl border ${a.level==='high'?'bg-rose-500/10 border-rose-500/40':'bg-amber-500/10 border-amber-500/30'} text-xs font-bold space-y-2">
             <div>${a.level==='high'?'🔴':'🟠'} ${escapeHtml(a.text)}</div>
-            <div class="flex gap-2"><button type="button" onclick="v59GoAlert('${a.view}','${a.customerName?v73EncodeName(a.customerName):''}')" class="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">افتح</button>
+            <div class="flex gap-2"><button type="button" onclick="v59GoAlert('${v88JsArg(a.view)}','${a.customerName?v73EncodeName(a.customerName):''}')" class="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">افتح</button>
             ${a.customerName?`<button type="button" onclick="v59ShareStatement(decodeURIComponent('${v73EncodeName(a.customerName)}'))" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white font-black">كشف PDF</button>`:''}</div></div>`).join('')
           :'<div class="text-center py-8 text-xs text-slate-400">✅ مفيش تنبيهات دلوقتي.</div>');
       } else if(v59ToolsTab==='trash'){
@@ -13228,8 +13643,8 @@ service cloud.firestore {
         body.innerHTML=`<p class="text-[11px] text-slate-500 dark:text-slate-400">آخر 20 حذف خلال 30 يوم. الاسترجاع بيرجع العنصر وفرق أرصدته بس، من غير مسح الشغل اللي بعده؛ ولو عنصر مربوط اتغير بعد الحذف بيقف حمايةً للفلوس.</p>`+
           (items.length?items.map(x=>`<div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-2">
             <div class="font-extrabold">${escapeHtml(x.label)}</div><div class="text-[11px] text-slate-500">${new Date(x.at).toLocaleString('ar-EG')}</div>
-            <div class="flex gap-2"><button type="button" onclick="v59RestoreTrash('${x.id}')" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-black">استرجاع</button>
-            <button type="button" onclick="v59DeleteTrashEntry('${x.id}')" class="min-h-[44px] px-4 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-black">مسح نهائي</button></div></div>`).join('')
+            <div class="flex gap-2"><button type="button" onclick="v59RestoreTrash('${v88JsArg(x.id)}')" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-black">استرجاع</button>
+            <button type="button" onclick="v59DeleteTrashEntry('${v88JsArg(x.id)}')" class="min-h-[44px] px-4 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-300 font-black">مسح نهائي</button></div></div>`).join('')
           :'<div class="text-center py-8 text-xs text-slate-400">السلة فاضية.</div>');
       } else if(v59ToolsTab==='reports'){
         let meta={}; try{meta=JSON.parse(localStorage.getItem(CLOUD_KEY)||'{}')}catch(e){}
@@ -13245,7 +13660,7 @@ service cloud.firestore {
         body.innerHTML=`
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
             <div class="font-black">🩺 صحة الدفتر — قراءة بس</div>
-            <div>النسخة: <strong>v87</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
+            <div>النسخة: <strong>v88</strong> • العمليات: <span class="num-inline">${appData.transactions.length}</span> • الحسابات: <span class="num-inline">${appData.channels.length}</span></div>
             <div>آخر مزامنة: ${meta.lastSyncAt?new Date(meta.lastSyncAt).toLocaleString('ar-EG'):'مفيش'} • آخر جيميل: ${em.lastEmailBackupAt?new Date(em.lastEmailBackupAt).toLocaleString('ar-EG'):'مفيش'}</div>
             <div>أرصدة سالبة: ${negatives.length?escapeHtml(negatives.join('، ')):'مفيش'} • مكررات محتملة: <span class="num-inline">${v59PossibleDuplicates(appData.transactions)}</span></div>
             <div>آخر مطابقة درج: ${lastRecon?new Date(lastRecon.createdAt).toLocaleString('ar-EG')+' — فرق '+formatMoney(lastRecon.diff)+' ج.م':'لسه مفيش'}</div>
@@ -13772,7 +14187,7 @@ service cloud.firestore {
         <div class="text-[10px] font-black text-pink-700 dark:text-pink-300">🔗 موقع رزان • ${escapeHtml(V74_STORE_STATUS_AR[s.storeStatus]||s.storeStatus||'')} • مستلم موقع ${formatMoney(s.storeReceived)} ج.م</div>
         <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">${items}</div>
         ${s.storeCancelledReview?`<div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[10px] font-bold text-rose-700 dark:text-rose-300">الطلب اتلغى في الموقع، والدفتر ما حذفش فلوسه وحده. راجع الفلوس واختار:
-          <div class="flex gap-2 mt-1.5"><button type="button" onclick="deleteRazanSale('${escapeHtml(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-rose-600 text-white font-black">حذف البيع</button><button type="button" onclick="v74DismissCancelled('${v74Encode(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">سيبه زي ما هو</button></div></div>`:''}
+          <div class="flex gap-2 mt-1.5"><button type="button" onclick="deleteRazanSale('${v88JsArg(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-rose-600 text-white font-black">حذف البيع</button><button type="button" onclick="v74DismissCancelled('${v74Encode(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 font-black">سيبه زي ما هو</button></div></div>`:''}
         ${s.storeConflict?`<div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300">${escapeHtml(s.storeConflict)}</div>`:''}
         <button type="button" onclick="v74OpenStoreShipPaid('${v74Encode(s.id)}')" class="min-h-[38px] px-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-black">🚚 شحن الشركة: ${formatMoney(s.shipPaid)} ج.م</button>
       </div>`;
@@ -13800,12 +14215,24 @@ service cloud.firestore {
     function initV59(){
       v59ApplyHideBalances(); updateAlertsBadge();
       let hiddenAt=0;
+      // v88: ستارة خصوصية فورية أول ما الدفتر يروح الخلفية، عشان صورة التطبيقات
+      // المفتوحة ما تبينش الأرصدة. بتتشال مع الرجوع لو القفل التلقائي ما استحقش.
+      const privacy=document.createElement('div');
+      privacy.id='v88PrivacyOverlay';
+      privacy.style.cssText='position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;background:#090d16;color:#e2e8f0;font-family:Tajawal,sans-serif;font-weight:800;font-size:18px;';
+      privacy.textContent='🔒 دفتر الكاش';
+      document.body.appendChild(privacy);
+      const showPrivacy=()=>{ if(sessionPin) privacy.style.display='flex'; };
+      const hidePrivacy=()=>{ privacy.style.display='none'; };
       document.addEventListener('visibilitychange',()=>{
-        if(document.hidden){hiddenAt=Date.now();return;}
+        if(document.hidden){hiddenAt=Date.now();showPrivacy();return;}
         const mins=v59Prefs().autoLockMin;
         if(sessionPin && mins && hiddenAt && Date.now()-hiddenAt>=mins*60000 && !v59UserBusy()) lockApp('تم قفل التطبيق تلقائياً بعد الرجوع من الخلفية');
         hiddenAt=0;
+        hidePrivacy();
       });
+      window.addEventListener('pagehide',showPrivacy);
+      window.addEventListener('pageshow',()=>{ if(!document.hidden) hidePrivacy(); });
       if(location.protocol==='https:' && 'serviceWorker' in navigator){
         navigator.serviceWorker.register('sw.js').catch(()=>{});
       }
